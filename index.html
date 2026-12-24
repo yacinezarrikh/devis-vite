@@ -116,6 +116,26 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .doc .tot div{display:flex;justify-content:space-between;padding:4px 0}
 .doc .tot .g{font-weight:750;border-top:1px solid #999;margin-top:5px;padding-top:7px}
 .doc .cond{font-size:.78rem;color:#333;border-top:1px solid #ddd;margin-top:14px;padding-top:10px;white-space:pre-line}
+/* ---------- phones ---------- */
+@media(max-width:560px){
+  .top-in{padding:8px 12px;gap:8px}
+  .brand{white-space:nowrap}
+  .brand small{display:none}
+  .tabs button{padding:7px 9px;font-size:.8rem}
+  .line{grid-template-columns:1fr}
+  .line .wide{grid-column:1/-1}
+  .mini .in{flex:1 1 auto;min-width:0}
+  .grphead h3{font-size:.95rem}
+  .doc{padding:13px;border-radius:10px}
+  .doc h1{font-size:1.05rem}
+  .doc .dhead{gap:8px}
+  .doc table{font-size:.76rem}
+  .doc th,.doc td{padding:5px 4px}
+  .doc tbody td:first-child,.doc thead tr:last-child th:first-child{display:none}
+  .doc .tot{max-width:none}
+  .doc .cond{font-size:.72rem}
+  .noprint .btn{padding:9px 12px;font-size:.85rem}
+}
 @media print{
   body{background:#fff}
   body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast{display:none!important}
