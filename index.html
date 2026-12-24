@@ -135,6 +135,98 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc .cond{font-size:.72rem}
   .noprint .btn{padding:9px 12px;font-size:.85rem}
 }
+
+/* ---------- modeles de devis (layouts) ---------- */
+.laypick{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.laypick{grid-template-columns:repeat(3,1fr)}}
+.layopt{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px;text-align:left;display:block}
+.layopt.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green-soft)}
+.layopt .nm{font-weight:700;font-size:.86rem}
+.layopt .ds{font-size:.72rem;color:var(--ink-2);line-height:1.3;margin-top:2px}
+.layopt .th{height:44px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fbfcfb;position:relative;overflow:hidden}
+.layopt .th i{position:absolute;background:#d9e2dc;border-radius:2px;display:block}
+.layopt .th .a{left:6px;top:6px;width:44%;height:5px}
+.layopt .th .b{right:6px;top:6px;width:24%;height:5px}
+.layopt .th .c{left:6px;top:15px;width:88%;height:3px}
+.layopt .th .d{left:6px;top:21px;width:88%;height:3px}
+.layopt .th .e{left:6px;top:27px;width:88%;height:3px}
+.layopt .th .f{right:6px;bottom:5px;width:34%;height:6px;background:#b9c8c0}
+.layopt .th.band{background:#12211c}
+.layopt .th.band .a{background:#e8f0eb;top:8px;left:6px;height:6px}
+.layopt .th.band .c,.layopt .th.band .d,.layopt .th.band .e{background:#cfdad4}
+.layopt .th.band .f{background:#e8f0eb}
+.layopt .th.compact .a{width:38%}.layopt .th.compact .c{top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:.78rem;font-weight:600;color:var(--ink-2);text-align:left}
+.chip.on{background:var(--green-soft);border-color:#bcd9cb;color:var(--green)}
+.chip .bx{width:13px;height:13px;border:1.5px solid #b9c4be;border-radius:4px;display:inline-block;position:relative}
+.chip.on .bx{background:var(--green);border-color:var(--green)}
+.chip.on .bx:after{content:"";position:absolute;left:3px;top:0px;width:5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(40deg)}
+.laybar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.laybar .chip{padding:6px 10px;font-size:.78rem}
+/* layout compact */
+.doc.lay-compact{padding:18px}
+.doc.lay-compact .chead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #12211c;padding-bottom:8px}
+.doc.lay-compact .cname{font-size:1.02rem;font-weight:800;letter-spacing:-.01em}
+.doc.lay-compact .cmeta{font-size:.72rem;color:#555;line-height:1.35}
+.doc.lay-compact .cright{text-align:right}
+.doc.lay-compact .cdevis{font-size:.66rem;letter-spacing:.16em;color:#666;text-transform:uppercase}
+.doc.lay-compact .cnum{font-size:1.02rem;font-weight:800}
+.doc.lay-compact .cinfo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.76rem;padding:7px 0;border-bottom:1px solid #e3e3e3}
+.doc.lay-compact table{font-size:.8rem;margin:6px 0}
+.doc.lay-compact th,.doc.lay-compact td{padding:5px 5px;border-bottom:1px solid #eee}
+.doc.lay-compact th{background:#f6f7f6}
+.doc.lay-compact .cat{font-size:.62rem;font-weight:700;letter-spacing:.04em;color:#0f6b4f;text-transform:uppercase;white-space:nowrap}
+.doc.lay-compact .cat.mo{color:#25566e}
+.doc.lay-compact .cfoot{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;margin-top:8px}
+.doc.lay-compact .ccond{flex:1 1 220px;font-size:.7rem;color:#444;white-space:pre-line;line-height:1.4}
+.doc.lay-compact .ctot{flex:0 0 auto;min-width:190px}
+.doc.lay-compact .ctot div{display:flex;justify-content:space-between;font-size:.78rem;padding:3px 0;gap:14px}
+.doc.lay-compact .ctot .g{font-weight:800;border-top:1.5px solid #12211c;margin-top:4px;padding-top:5px;font-size:.92rem}
+.doc.lay-compact .csig{display:flex;justify-content:space-between;gap:16px;font-size:.72rem;margin-top:12px;border-top:1px dashed #bbb;padding-top:8px}
+.doc.lay-compact .cment{font-size:.62rem;color:#666;margin-top:8px;line-height:1.45;border-top:1px solid #eee;padding-top:6px}
+/* layout bandeau */
+.doc.lay-bandeau{padding:0;overflow:hidden}
+.doc.lay-bandeau .bband{background:#12211c;color:#fff;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.doc.lay-bandeau .bband .bco{flex:1 1 auto;min-width:0}
+.doc.lay-bandeau .bband .bco b{font-size:1.06rem;letter-spacing:-.01em;display:block}
+.doc.lay-bandeau .bband .bco span{font-size:.72rem;color:#cfdad4;display:block;line-height:1.4}
+.doc.lay-bandeau .bband .bno{text-align:right;white-space:nowrap}
+.doc.lay-bandeau .bband .bno span{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:#a9bcb3;display:block}
+.doc.lay-bandeau .bband .bno b{font-size:1.18rem;display:block}
+.doc.lay-bandeau .bband .bno i{font-size:.7rem;font-style:normal;color:#cfdad4;display:block}
+.doc.lay-bandeau .bband img{max-height:46px;max-width:110px;object-fit:contain}
+.doc.lay-bandeau .bin{padding:14px 18px 18px}
+.doc.lay-bandeau .bgrid{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.doc.lay-bandeau .bgrid>div{flex:1 1 200px;border:1px solid #e3e3e3;border-radius:8px;padding:8px 10px;font-size:.76rem;background:#fafbfa}
+.doc.lay-bandeau .bgrid .lb{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:#6b7a74;font-weight:700;margin-bottom:3px}
+.doc.lay-bandeau table{font-size:.84rem;margin:4px 0 10px}
+.doc.lay-bandeau th{background:#eef1ef;color:#12211c}
+.doc.lay-bandeau tbody tr:nth-child(even){background:#fafbfa}
+.doc.lay-bandeau .btot{background:#12211c;color:#fff;border-radius:8px;padding:10px 12px;margin-left:auto;max-width:320px}
+.doc.lay-bandeau .btot div{display:flex;justify-content:space-between;font-size:.8rem;padding:3px 0;gap:16px;color:#dfe8e3}
+.doc.lay-bandeau .btot .g{color:#fff;font-weight:800;font-size:.98rem;border-top:1px solid #3a4b44;margin-top:4px;padding-top:6px}
+.doc.lay-bandeau .bcond{font-size:.72rem;color:#333;white-space:pre-line;margin-top:12px;border-top:1px solid #e3e3e3;padding-top:8px;line-height:1.45}
+.doc.lay-bandeau .bsig{display:flex;justify-content:space-between;gap:16px;font-size:.74rem;margin-top:12px}
+.doc.lay-bandeau .bment{font-size:.62rem;color:#6b7a74;margin-top:10px;border-top:1px solid #e3e3e3;padding-top:6px;line-height:1.45}
+.doc .ment{font-size:.66rem;color:#5c6b65;line-height:1.45;border-top:1px solid #e3e3e3;margin-top:10px;padding-top:7px}
+.doc .pay{font-size:.8rem;margin-top:8px}
+.doc .pay b{font-weight:700}
+@media(max-width:560px){
+  .doc.lay-compact{padding:12px}
+  .doc.lay-compact .cfoot{flex-direction:column}
+  .doc.lay-compact .ctot{width:100%}
+  .doc.lay-bandeau .bband{padding:12px;flex-wrap:wrap}
+  .doc.lay-bandeau .bin{padding:10px 12px 14px}
+  .doc.lay-bandeau .btot{max-width:none}
+  .doc.lay-bandeau table{font-size:.76rem}
+  .doc.lay-bandeau .bcond,.doc.lay-compact .ccond{font-size:.68rem}
+}
+@media print{
+  .doc.lay-bandeau .bband{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc.lay-bandeau .btot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .doc.lay-bandeau .bin{padding:0}
+  .doc.lay-compact,.doc.lay-bandeau{padding:0}
+}
 @media print{
   body{background:#fff}
   body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast{display:none!important}
@@ -145,7 +237,14 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc table{page-break-inside:auto}
   .doc tr{page-break-inside:avoid}
-  @page{size:A4;margin:14mm}
+  .doc{font-size:.94em}
+  .doc .dhead{margin-bottom:10px;padding-bottom:8px}
+  .doc th,.doc td{padding:5px 5px}
+  .doc table{margin:6px 0}
+  .doc .cond{margin-top:10px;padding-top:8px}
+  .doc .ment,.doc .cment,.doc .bment{break-inside:avoid;page-break-inside:avoid}
+  .doc .tot,.doc .ctot,.doc .btot{break-inside:avoid;page-break-inside:avoid}
+  @page{size:A4;margin:12mm}
 }
 </style>
 </head>
@@ -272,10 +371,27 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <h2>Le prix</h2>
         <div class="row" style="margin-top:8px">
           <div><label class="f" for="disc">Remise (%)</label><input id="disc" class="in" type="number" min="0" max="100" step="1" value="0" oninput="recalc()"></div>
-          <div><label class="f" for="tvaOn">TVA</label><select id="tvaOn" class="in" onchange="recalc()"><option value="1">TVA 20%</option><option value="0">Sans TVA</option></select></div>
+          <div><label class="f" for="tvaRate">TVA</label><select id="tvaRate" class="in" onchange="setTvaRate(this.value)"><option value="20">TVA 20 %</option><option value="14">TVA 14 %</option><option value="10">TVA 10 %</option><option value="7">TVA 7 %</option><option value="0">Sans TVA</option></select></div>
         </div>
         <div id="totals" style="margin-top:12px"></div>
         <div id="marginWarn" class="warn hide" style="margin-top:10px"></div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><div class="num">6</div><div style="flex:1">
+        <h2>Présentation et conditions</h2>
+        <p class="muted small">Ce qui s'imprime en bas du devis. Modifiable ici, et encore après, depuis le devis.</p>
+        <div class="sec-h">Modèle de devis</div>
+        <div class="laypick" id="formLayouts"></div>
+        <div class="row" style="margin-top:10px">
+          <div><label class="f" for="fVal">Validité</label><select id="fVal" class="in" onchange="setFormVal(this.value)"><option value="15">15 jours</option><option value="30">30 jours</option><option value="60">60 jours</option><option value="90">90 jours</option></select></div>
+          <div><label class="f" for="fPay">Paiement</label><select id="fPay" class="in" onchange="setFormPay(this.value)"></select></div>
+        </div>
+        <div style="margin-top:10px"><label class="f" for="fDelay">Délai d'exécution</label><input id="fDelay" class="in" dir="auto" placeholder="Ex : 5 jours ouvrables après la commande" oninput="setFormDelay(this.value)"></div>
+        <div class="sec-h">Clauses</div>
+        <div class="chips" id="formClauses"></div>
+        <div style="margin-top:10px"><label class="f" for="fCondExtra">Une phrase à ajouter (optionnel)</label><textarea id="fCondExtra" class="in" dir="auto" style="min-height:64px" placeholder="Ex : le prix ne comprend pas la fourniture du carrelage." oninput="setFormCondExtra(this.value)"></textarea></div>
       </div></div>
     </div>
 
@@ -314,13 +430,29 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <div class="card">
       <h2>Votre entreprise</h2>
       <p class="muted small">Ces informations s'impriment en haut de chaque devis.</p>
+      <p class="hint" style="margin-top:8px">Sur une facture, le CGI (art. 145) exige : raison sociale et forme juridique, adresse, ICE, identifiant fiscal (IF), RC avec sa ville, taxe professionnelle (TP), numéro et date, désignation, quantités, prix HT, TVA et totaux. L'ICE du client est exigé quand c'est une entreprise. CNSS et RIB : usage courant, pas obligatoires. Sur un devis, seuls l'ICE et l'IF sont vraiment attendus, le reste évite les questions.</p>
       <div class="row" style="margin-top:8px">
         <div><label class="f" for="sName">Votre nom (artisan)</label><input id="sName" class="in" dir="auto"></div>
         <div><label class="f" for="sCompany">Nom de l'entreprise</label><input id="sCompany" class="in" dir="auto"></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div><label class="f" for="sIce">ICE</label><input id="sIce" class="in" inputmode="numeric"></div>
+        <div><label class="f" for="sIce">ICE (15 chiffres)</label><input id="sIce" class="in" inputmode="numeric"></div>
+        <div><label class="f" for="sIf">Identifiant fiscal (IF)</label><input id="sIf" class="in"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
         <div><label class="f" for="sRc">RC</label><input id="sRc" class="in"></div>
+        <div><label class="f" for="sRcCity">Ville du RC</label><input id="sRcCity" class="in" dir="auto" placeholder="Ex : Kénitra"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div><label class="f" for="sTp">Taxe professionnelle (TP)</label><input id="sTp" class="in"></div>
+        <div><label class="f" for="sCnss">CNSS (facultatif)</label><input id="sCnss" class="in"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div><label class="f" for="sLegalForm">Forme juridique</label><input id="sLegalForm" class="in" dir="auto" placeholder="SARL, auto-entrepreneur…"></div>
+        <div><label class="f" for="sCapital">Capital (DH)</label><input id="sCapital" class="in" placeholder="Ex : 100 000"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div><label class="f" for="sRib">RIB / compte bancaire</label><input id="sRib" class="in" placeholder="24 chiffres"></div>
       </div>
       <div class="row" style="margin-top:8px">
         <div><label class="f" for="sAddress">Adresse</label><input id="sAddress" class="in" dir="auto"></div>
@@ -339,13 +471,21 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       </div>
       <div class="row" style="margin-top:8px">
         <div><label class="f" for="sDep">Acompte demandé (%)</label><input id="sDep" class="in" type="number" min="0" max="100" step="5"></div>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <div><label class="f" for="sVal">Validité du devis (jours)</label><input id="sVal" class="in" type="number" min="1" max="120" step="1"></div>
+        <div><label class="f" for="sVal">Validité par défaut (jours)</label><input id="sVal" class="in" type="number" min="1" max="120" step="1"></div>
         <div><label class="f" for="sCur">Devise</label><select id="sCur" class="in"><option>MAD</option><option>EUR</option><option>USD</option></select></div>
+        <div><label class="f" for="sTvaRate">TVA par défaut</label><select id="sTvaRate" class="in"><option value="20">20 %</option><option value="14">14 %</option><option value="10">10 %</option><option value="7">7 %</option><option value="0">Sans TVA</option></select></div>
       </div>
-      <label class="f" style="margin-top:10px" for="sCond">Conditions imprimées</label>
+      <div class="sec-h">Modèle de devis par défaut</div>
+      <div class="laypick" id="setLayouts"></div>
+      <div class="row" style="margin-top:10px">
+        <div><label class="f" for="sPayPreset">Paiement par défaut</label><select id="sPayPreset" class="in"></select></div>
+        <div><label class="f" for="sDelay">Délai d'exécution</label><input id="sDelay" class="in" dir="auto" placeholder="Ex : 5 jours ouvrables"></div>
+      </div>
+      <div class="sec-h">Clauses par défaut</div>
+      <div class="chips" id="setClauses"></div>
+      <label class="f" style="margin-top:10px" for="sCond">Conditions imprimées (texte libre)</label>
       <textarea id="sCond" class="in" dir="auto" style="min-height:90px"></textarea>
+      <p class="tiny muted" style="margin-top:6px">Les clauses cochées, le délai et le mode de paiement s'ajoutent sous ce texte.</p>
       <div style="margin-top:10px"><button class="btn primary" onclick="saveSettings()">Enregistrer</button></div>
     </div>
 
@@ -373,7 +513,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn danger" onclick="wipe()">Tout effacer</button>
       </div>
       <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(this)">
-      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.1 · fait pour les artisans qui travaillent seuls.</p>
+      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.2 · trois modèles de devis, mentions marocaines, clauses prêtes.</p>
     </div>
   </section>
 </div>
@@ -392,6 +532,17 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <button class="btn" onclick="sendWhatsApp()">Envoyer sur WhatsApp</button>
     <button class="btn" onclick="copyQuoteText()">Copier le texte</button>
     <button class="btn" id="saveBtn" onclick="saveQuote()">Enregistrer et suivre</button>
+  </div>
+  <div class="noprint" id="docTools" style="max-width:820px;margin:0 auto 10px">
+    <div class="card tight" style="margin:0">
+      <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Modèle du devis</div>
+      <div class="laybar" id="docLayouts"></div>
+      <details style="margin-top:8px">
+        <summary class="tiny" style="cursor:pointer;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em">Modifier les conditions imprimées</summary>
+        <textarea id="docCond" class="in" dir="auto" style="min-height:92px;margin-top:6px" oninput="setDocCond(this.value)"></textarea>
+        <p class="tiny muted" style="margin-top:6px">Ce texte part tel quel sur le devis. Il est enregistré avec le devis.</p>
+      </details>
+    </div>
   </div>
   <div id="docNudge" class="noprint warn hide" style="max-width:820px;margin:0 auto 10px">Ajoutez le nom de votre entreprise (et votre téléphone) dans <b>Réglages</b> : c'est ce qui s'imprime en haut du devis.</div>
   <div id="docBody"></div>
@@ -421,6 +572,8 @@ var DEFAULT_CATALOG=[
 ];
 var DEFAULT_SETTINGS={
   ownerName:'', company:'', phone:'', email:'', address:'', ice:'', rc:'', logo:'',
+  legalForm:'', capital:'', ifNo:'', tp:'', rcCity:'', cnss:'', rib:'',
+  layout:'classique', payPreset:'acompte40', delay:'', clauses:['deplacement','garantie'], showMentions:1, tvaRate:20,
   dep:40, val:15, cur:'MAD',
   cond:'Devis valable 15 jours.\nAcompte de 40% à la commande, solde à la fin des travaux.\nDélai d\'exécution à confirmer après visite technique.\nPrix hors imprévus (reprise de support, amiante, accès difficile).'
 };
@@ -432,6 +585,76 @@ var DARIJA_LABEL={
   'serrure':'Serrure connectée','aluminium':'Menuiserie aluminium','verriere':'Verrière'
 };
 
+/* ---------- modèles, conditions et clauses ---------- */
+var LAYOUTS=[
+  {id:'classique',name:'Classique',desc:'En-tête entreprise à gauche, deux tableaux Matériaux / Main d’œuvre.'},
+  {id:'compact',name:'Compact',desc:'Un seul tableau dense : plus de lignes sur une page, pour les longs devis.'},
+  {id:'bandeau',name:'Bandeau',desc:'Bandeau foncé en haut, client et chantier en deux colonnes, totaux en encadré.'}
+];
+var PAY_PRESETS=[
+  {id:'acompte',label:'Acompte à la commande, solde à la fin',text:null},
+  {id:'etapes',label:'30 % commande, 40 % mi-chantier, 30 % à la fin',text:'Règlement en trois fois : 30 % à la commande, 40 % à mi-chantier, 30 % à la réception des travaux.'},
+  {id:'comptant',label:'Comptant à la livraison',text:'Paiement comptant à la livraison des travaux.'},
+  {id:'trente',label:'Paiement à 30 jours (entreprise)',text:'Paiement à 30 jours par virement ou chèque, à réception de la facture.'},
+  {id:'especes',label:'Espèces, en fin de journée',text:'Paiement en espèces à la fin de chaque journée de travail.'}
+];
+var CLAUSES=[
+  {id:'deplacement',label:'Déplacement et visite technique inclus',text:'Déplacement et visite technique inclus dans le prix.'},
+  {id:'deplacement_sus',label:'Déplacement hors ville en sus',text:'Déplacement hors ville en sus, à confirmer avant intervention.'},
+  {id:'compris_gravats',label:'Nettoyage et évacuation des gravats inclus',text:'Nettoyage du chantier et évacuation des gravats inclus.'},
+  {id:'excl_support',label:'Non compris : reprise de support dégradé',text:'Non compris : dépose et repose de meubles, reprise de support dégradé, évacuation des anciens revêtements.'},
+  {id:'excl_acces',label:'Non compris : échafaudage et accès difficile',text:'Non compris : échafaudage, nacelle et moyens d’accès particuliers.'},
+  {id:'garantie',label:'Garantie 1 an sur la main d’œuvre',text:'Garantie 1 an sur la main d’œuvre, hors usure normale et mauvaise utilisation.'},
+  {id:'materiaux_cours',label:'Prix des matériaux selon le cours',text:'Le prix des matériaux peut varier selon le cours du marché ; tout écart est signalé avant la commande.'},
+  {id:'acompte_avant',label:'Démarrage après encaissement de l’acompte',text:'Les travaux démarrent après encaissement de l’acompte.'},
+  {id:'tva_ae',label:'TVA non applicable (auto-entrepreneur)',text:'TVA non applicable — auto-entrepreneur inscrit au registre national (loi 114-13).'},
+  {id:'prix_ferme',label:'Prix ferme pendant la durée de validité',text:'Prix ferme pendant toute la durée de validité du devis.'},
+  {id:'chantier_horaires',label:'Chantier du lundi au samedi, 8h–18h',text:'Travaux réalisés du lundi au samedi, de 8h à 18h, sauf jours fériés.'}
+];
+var TRADE_CLAUSES={
+  peinture:{label:'Peinture : 2 couches + préparation',text:'Peinture en deux couches sur murs préparés (rebouchage des petits trous, ponçage). Ne comprend pas le traitement des fissures structurelles ni l’enduit complet.'},
+  carrelage:{label:'Carrelage : pose droite, colle et joints',text:'Pose droite au mortier-colle, joints inclus. Ne comprend pas la dépose de l’ancien carrelage ni le ragréage lourd.'},
+  placo:{label:'Faux plafond : ossature, plaques et bandes',text:'Faux plafond en plaques de plâtre sur ossature métallique, bandes et enduit de joint inclus. Points lumineux non compris (voir ligne électricité).'},
+  plomberie:{label:'Plomberie : points d’eau jusqu’à 3 m',text:'Points d’eau réalisés jusqu’à 3 m du réseau existant, fourniture et pose comprises. Tranchage et rebouchage en sus si le mur est carrelé.'},
+  electricite:{label:'Électricité : conforme aux règles de l’art',text:'Installation réalisée selon les règles de l’art, attestation de conformité fournie sur demande. Remplacement du tableau général non compris sauf ligne dédiée.'},
+  clim:{label:'Climatisation : pose + mise en service',text:'Pose de l’unité, liaison frigorifique jusqu’à 3 m, mise en service et test de charge inclus. Supports et goulottes en sus.'},
+  serrure:{label:'Serrure connectée : pose + configuration',text:'Pose, réglage et configuration de l’application inclus. Le client fournit l’accès Wi-Fi ; dépannage après 30 jours facturé.'},
+  aluminium:{label:'Aluminium : mesures sur place + pose',text:'Prise de mesures sur place, fourniture et pose. Délai de fabrication 3 à 4 semaines ; finitions et acrotère en sus.'},
+  etancheite:{label:'Étanchéité : préparation + relevés',text:'Nettoyage du support, primaire, relevés et protection inclus. Garantie 5 ans sur la membrane posée.'}
+};
+var CLAUSE_SHORT={
+  deplacement:'Déplacement inclus', deplacement_sus:'Déplacement en sus', compris_gravats:'Gravats évacués',
+  excl_support:'Sans reprise de support', excl_acces:'Sans échafaudage', garantie:'Garantie 1 an',
+  materiaux_cours:'Prix selon cours', acompte_avant:'Démarrage après acompte', tva_ae:'TVA non applicable',
+  prix_ferme:'Prix ferme', chantier_horaires:'Lun–sam, 8h–18h'
+};
+var TRADE_SHORT={
+  peinture:'Peinture : 2 couches', carrelage:'Carrelage : pose + joints', placo:'Placo : bandes incluses',
+  plomberie:'Plomberie : 3 m', electricite:'Élec. aux normes', clim:'Clim : pose + service',
+  serrure:'Serrure : configurée', aluminium:'Alu : mesures + pose', etancheite:'Étanchéité : relevés'
+};
+function clauseShort(id){
+  if(id.indexOf('trade:')===0) return TRADE_SHORT[id.slice(6)]||'';
+  return CLAUSE_SHORT[id]||'';
+}
+function tradeKeyFor(desc){
+  var d=String(desc||'').toLowerCase();
+  if(/peinture|sbaqa|sbagha/.test(d)) return 'peinture';
+  if(/carrelage|zellige|faïence|faience/.test(d)) return 'carrelage';
+  if(/plafond|placo|staff|plâtre|platre/.test(d)) return 'placo';
+  if(/plomberie|point d’eau|point d eau|robinet|wc|douche/.test(d)) return 'plomberie';
+  if(/électricité|electricite|prise|lumineux|tableau/.test(d)) return 'electricite';
+  if(/clim|split/.test(d)) return 'clim';
+  if(/serrure/.test(d)) return 'serrure';
+  if(/aluminium|verrière|verriere|fenêtre|fenetre|menuiserie/.test(d)) return 'aluminium';
+  if(/étanchéité|etancheite|terrasse|toiture/.test(d)) return 'etancheite';
+  return '';
+}
+function tradesInForm(){
+  var seen={},out=[];
+  (form&&form.lines?form.lines:[]).forEach(function(l){var k=tradeKeyFor(l.desc||'');if(k&&!seen[k]){seen[k]=1;out.push(k);}});
+  return out;
+}
 /* ---------- state ---------- */
 var S=null, form=null, currentDoc=null;
 
@@ -454,7 +677,10 @@ function migrate(){
   if(s.address==null) s.address=s.city||'';
   if(s.rc==null) s.rc='';
   if(s.logo==null) s.logo='';
-  Object.keys(DEFAULT_SETTINGS).forEach(function(k){ if(s[k]==null) s[k]=DEFAULT_SETTINGS[k]; });
+  Object.keys(DEFAULT_SETTINGS).forEach(function(k){ if(s[k]==null) s[k]=JSON.parse(JSON.stringify(DEFAULT_SETTINGS[k])); });
+  if(!Array.isArray(s.clauses)) s.clauses=[];
+  if(s.payPreset==='acompte40'||s.payPreset==='acompte30') s.payPreset='acompte';
+  if(!s.layout) s.layout='classique';
   S.settings=s;
   S.catalog.forEach(function(c){ if(!c.grp) c.grp='mo'; });
   (S.quotes||[]).forEach(function(q){
@@ -465,13 +691,25 @@ function migrate(){
     if(c.email==null) c.email='';
     q.client=c;
     (q.lines||[]).forEach(function(l){ if(!l.grp) l.grp='mo'; });
+    if(q.layout==null) q.layout='classique';
+    if(q.tvaRate==null) q.tvaRate=q.tvaOn?20:0;
+    if(q.pay==null) q.pay='';
+    if(q.pay==='acompte40'||q.pay==='acompte30') q.pay='acompte';
+    if(q.delay==null) q.delay='';
+    if(q.clauses==null) q.clauses=[];
+    if(q.condExtra==null) q.condExtra='';
     if(q.totals && q.totals.mat==null){ q.totals.mat=0; q.totals.mo=q.totals.sub||0; }
   });
   S.version=2;
 }
 function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){ toast('Stockage local bloqué : exportez vos devis.'); } }
 function newForm(){
-  return {client:{name:'',company:'',ice:'',address:'',phone:'',email:'',ref:''},lines:[],discount:0,tvaOn:1};
+  var st=(S&&S.settings)||DEFAULT_SETTINGS;
+  var rate=(st.tvaRate==null?20:Number(st.tvaRate))||0;
+  return {client:{name:'',company:'',ice:'',address:'',phone:'',email:'',ref:''},lines:[],discount:0,
+    tvaRate:rate, tvaOn:rate>0,
+    layout:st.layout||'classique', val:Number(st.val)||15, pay:st.payPreset||'acompte40',
+    delay:st.delay||'', clauses:(st.clauses||[]).slice(), condExtra:'', condBase:(st.cond||''), condManual:null};
 }
 function money(n){
   var cur=(S&&S.settings&&S.settings.cur)||'MAD';
@@ -502,13 +740,21 @@ function toast(msg){
 /* ---------- line math ---------- */
 function lineTotal(l){ return (Number(l.qty)||0)*(Number(l.price)||0); }
 function groupTotals(f,grp){ var s=0; (f.lines||[]).forEach(function(l){ if((l.grp||'mo')===grp) s+=lineTotal(l); }); return s; }
+function tvaRateOf(f){
+  if(!f) return 20;
+  if(f.tvaRate!=null) return Number(f.tvaRate)||0;
+  return f.tvaOn?20:0;
+}
+function tvaLabel(f){
+  var r=tvaRateOf(f);
+  return r?r+' %':'non applicable';
+}
 function totals(f){
   var mat=groupTotals(f,'mat'), mo=groupTotals(f,'mo');
   var sub=mat+mo;
   var disc=sub*((Number(f.discount)||0)/100);
   var ht=sub-disc;
-  var tvaRate=0.20;
-  var tva=f.tvaOn?ht*tvaRate:0;
+  var tva=ht*(tvaRateOf(f)/100);
   return {mat:mat,mo:mo,sub:sub,disc:disc,ht:ht,tva:tva,ttc:ht+tva};
 }
 
@@ -643,7 +889,7 @@ function recalc(){
     '<div class="total" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>Sous-total général</span><span>'+money(t.sub)+'</span></div>'+
     (t.disc>0?'<div class="total"><span>Remise '+form.discount+'%</span><span>−'+money(t.disc)+'</span></div>':'')+
     (t.disc>0?'<div class="total"><span>Total HT</span><span>'+money(t.ht)+'</span></div>':'')+
-    '<div class="total"><span>TVA '+(form.tvaOn?'20%':'0%')+'</span><span>'+money(t.tva)+'</span></div>'+
+    '<div class="total"><span>TVA '+tvaLabel(form)+'</span><span>'+money(t.tva)+'</span></div>'+
     '<div class="total big"><span>Total TTC</span><span>'+money(t.ttc)+'</span></div>'+
     (dep>0?'<div class="total small muted"><span>Acompte '+dep+'% à la commande</span><span>'+money(t.ttc*dep/100)+'</span></div>':'');
   document.getElementById('stickyTotal').textContent=money(t.ttc);
@@ -701,6 +947,112 @@ function ownerLogoHTML(sz){
   return S.settings.logo?'<img src="'+S.settings.logo+'" alt="" style="max-height:'+sz+'px;max-width:'+(sz*2.4)+'px;object-fit:contain">':'';
 }
 
+/* ---------- modèles, conditions, clauses (UI) ---------- */
+function payPresetById(id){
+  var r=PAY_PRESETS.filter(function(p){return p.id===id;})[0];
+  if(!r&&(id==='acompte40'||id==='acompte30'||id==null||id==='')) r=PAY_PRESETS[0];
+  return r||PAY_PRESETS[0];
+}
+function depPct(){ var d=Number(S&&S.settings?S.settings.dep:40); return isNaN(d)?40:d; }
+function payLabel(id){ var p=payPresetById(id); return p.id==='acompte'?('Acompte '+depPct()+' % à la commande, solde à la fin'):p.label; }
+function payText(id){ var p=payPresetById(id); return p.id==='acompte'?('Acompte de '+depPct()+' % à la commande, solde à la fin des travaux.'):p.text; }
+function clauseById(id){ return CLAUSES.filter(function(c){return c.id===id;})[0]||null; }
+function layoutById(id){ return LAYOUTS.filter(function(l){return l.id===id;})[0]||LAYOUTS[0]; }
+function layoutThumb(id){
+  var cls=id==='bandeau'?'band':(id==='compact'?'compact':'');
+  return '<div class="th '+cls+'"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="e"></i><i class="f"></i></div>';
+}
+function layoutPickerHTML(cur,fn){
+  return LAYOUTS.map(function(l){
+    return '<button type="button" class="layopt'+(l.id===cur?' on':'')+'" onclick="'+fn+'(\''+l.id+'\')">'+layoutThumb(l.id)+'<div class="nm">'+esc(l.name)+'</div><div class="ds">'+esc(l.desc)+'</div></button>';
+  }).join('');
+}
+function renderFormLayouts(){
+  var host=document.getElementById('formLayouts'); if(!host) return;
+  host.innerHTML=layoutPickerHTML(form.layout,'setFormLayout');
+}
+function renderSetLayouts(){
+  var host=document.getElementById('setLayouts'); if(!host) return;
+  host.innerHTML=layoutPickerHTML(S.settings.layout,'setSetLayout');
+}
+function setFormLayout(id){ form.layout=id; renderFormLayouts(); }
+function setSetLayout(id){ S.settings.layout=id; save(); renderSetLayouts(); }
+function setTvaRate(v){ form.tvaRate=Number(v)||0; form.tvaOn=form.tvaRate>0; recalc(); }
+function setFormVal(v){ form.val=Number(v)||15; }
+function setFormPay(v){ form.pay=v; refreshCondText(); }
+function setFormDelay(v){ form.delay=v; refreshCondText(); }
+function setFormCondExtra(v){ form.condExtra=v; refreshCondText(); }
+function renderPaySelect(sel,cur){
+  if(!sel) return;
+  sel.innerHTML=PAY_PRESETS.map(function(p){return '<option value="'+p.id+'"'+(p.id===payPresetById(cur).id?' selected':'')+'>'+esc(payLabel(p.id))+'</option>';}).join('');
+}
+function clauseChipsHTML(ids,fn,extraTrades){
+  var list=CLAUSES.slice();
+  (extraTrades||[]).forEach(function(k){ if(TRADE_CLAUSES[k]) list.push({id:'trade:'+k,label:TRADE_CLAUSES[k].label}); });
+  return list.map(function(c){
+    var on=ids.indexOf(c.id)>=0;
+    return '<button type="button" class="chip'+(on?' on':'')+'" onclick="'+fn+'(\''+c.id+'\')"" title="'+esc(c.label)+'"><span class="bx"></span>'+esc(clauseShort(c.id)||c.label)+'</button>';
+  }).join('');
+}
+function toggleIn(arr,id){ var i=arr.indexOf(id); if(i>=0) arr.splice(i,1); else arr.push(id); return arr; }
+function setFormClause(id){ toggleIn(form.clauses,id); renderFormClauses(); refreshCondText(); }
+function setSetClause(id){ toggleIn(S.settings.clauses,id); save(); renderSetClauses(); }
+function renderFormClauses(){
+  var host=document.getElementById('formClauses'); if(!host) return;
+  host.innerHTML=clauseChipsHTML(form.clauses,'setFormClause',tradesInForm());
+}
+function renderSetClauses(){
+  var host=document.getElementById('setClauses'); if(!host) return;
+  host.innerHTML=clauseChipsHTML(S.settings.clauses,'setSetClause',[]);
+}
+function clauseText(id){
+  if(id.indexOf('trade:')===0){ var k=id.slice(6); return TRADE_CLAUSES[k]?TRADE_CLAUSES[k].text:''; }
+  var c=clauseById(id); return c?c.text:'';
+}
+function conditionsText(f,settings){
+  var st=settings||(S&&S.settings)||DEFAULT_SETTINGS;
+  var base=(f&&f.condBase!=null)?f.condBase:(st.cond||'');
+  var payLine=(f&&f.pay)?payText(f.pay):'';
+  var delayText=(f&&f.delay)?('Délai d’exécution : '+f.delay+'.'):'';
+  var extra=[];
+  (f&&f.clauses?f.clauses:[]).forEach(function(id){var t=clauseText(id);if(t)extra.push(t);});
+  if(f&&f.condExtra) extra.push(f.condExtra);
+  function norm(x){
+    return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^0-9a-z ]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+  var seen={},out=[];
+  function add(t){
+    if(!t) return;
+    var k=norm(t); if(!k||seen[k]) return; seen[k]=1; out.push(t);
+  }
+  String(base||'').split(/\n+/).forEach(function(raw){
+    var l=String(raw).trim(); if(!l) return;
+    var n=norm(l);
+    if(/^devis valable/.test(n)){ if(f&&f.val) l='Devis valable '+f.val+' jours.'; }
+    else if(payLine && /^(acompte|reglement|paiement|solde|le reglement|le paiement)/.test(n)) return;
+    else if(delayText && /^delai d execution/.test(n)) return;
+    add(l);
+  });
+  add(delayText); add(payLine);
+  extra.forEach(add);
+  return out.join('\n');
+}
+function refreshCondText(){
+  if(!currentDoc||currentDoc.id) return;
+  form.condManual=null;
+  currentDoc.cond=conditionsText(form);
+  var ta=document.getElementById('docCond');
+  if(ta) ta.value=currentDoc.cond;
+}
+function syncFormControls(){
+  renderPaySelect(document.getElementById('fPay'),form.pay);
+  var v=document.getElementById('fVal'); if(v) v.value=String(form.val);
+  var d=document.getElementById('fDelay'); if(d) d.value=form.delay||'';
+  var r=document.getElementById('tvaRate'); if(r) r.value=String(tvaRateOf(form));
+  var ex=document.getElementById('fCondExtra'); if(ex) ex.value=form.condExtra||'';
+  renderFormLayouts(); renderFormClauses();
+}
 /* ---------- navigation ---------- */
 function go(v){
   ['new','quotes','set'].forEach(function(k){
@@ -765,21 +1117,82 @@ function buildQuote(){
       ref:document.getElementById('cRef').value.trim()
     },
     lines:JSON.parse(JSON.stringify(form.lines)),
-    discount:Number(form.discount)||0, tvaOn:!!form.tvaOn,
-    totals:t, date:todayISO(), valid:addDays(todayISO(),Number(S.settings.val)||15),
+    discount:Number(form.discount)||0, tvaOn:tvaRateOf(form)>0, tvaRate:tvaRateOf(form),
+    totals:t, date:todayISO(), valid:addDays(todayISO(),Number(form.val)||Number(S.settings.val)||15),
+    layout:form.layout||'classique', pay:form.pay||'', delay:form.delay||'',
+    clauses:(form.clauses||[]).slice(), condExtra:form.condExtra||'',
+    cond:(form.condManual!=null?form.condManual:conditionsText(form)), condBase:(form.condBase||''),
     no:'D'+String(S.nextNo).padStart(3,'0')
   };
 }
-function docHTML(q){
-  var s=S.settings;
-  var dep=Number(s.dep)||0;
-  function rowsFor(grp){
-    return (q.lines||[]).filter(function(l){return (l.grp||'mo')===grp;});
+function legalMentionsHTML(q){
+  var s=S.settings, bits=[];
+  if(s.ice) bits.push('ICE : '+esc(s.ice));
+  if(s.ifNo) bits.push('IF : '+esc(s.ifNo));
+  if(s.rc) bits.push('RC : '+esc(s.rc)+(s.rcCity?' ('+esc(s.rcCity)+')':''));
+  if(s.tp) bits.push('TP : '+esc(s.tp));
+  if(s.cnss) bits.push('CNSS : '+esc(s.cnss));
+  if(s.rib) bits.push('RIB : '+esc(s.rib));
+  return bits;
+}
+function ownerBitsHTML(s){
+  var L=[];
+  if(s.ownerName) L.push(esc(s.ownerName));
+  if(s.address) L.push(esc(s.address));
+  return L;
+}
+function ownerContactHTML(s){
+  var L=[];
+  if(s.phone) L.push(esc(s.phone));
+  if(s.email) L.push(esc(s.email));
+  return L;
+}
+function legalFormHTML(s){
+  var L=[];
+  if(s.legalForm) L.push(esc(s.legalForm));
+  if(s.capital) L.push('capital '+esc(s.capital)+' DH');
+  return L.join(' · ');
+}
+function clientBitsHTML(q){
+  var c=q.client||{};
+  return [c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(c.ice):'', c.phone?esc(c.phone):'', c.email?esc(c.email):''].filter(Boolean);
+}
+function depositPct(q){
+  var p=payPresetById(q&&q.pay?q.pay:'').id;
+  if(p!=='acompte') return 0;
+  return Number(S.settings.dep)||0;
+}
+function totalsRowsHTML(q,skipSub){
+  var t=q.totals||{}, dep=depositPct(q), out='';
+  if(!skipSub){
+    out+='<div><span>Sous-total matériaux</span><span>'+money(t.mat||0)+'</span></div>';
+    out+='<div><span>Sous-total main d’œuvre</span><span>'+money(t.mo||0)+'</span></div>';
   }
+  out+='<div><span>Sous-total</span><span>'+money(t.sub||0)+'</span></div>';
+  if(t.disc>0) out+='<div><span>Remise '+q.discount+' %</span><span>−'+money(t.disc)+'</span></div>';
+  if(t.disc>0) out+='<div><span>Total HT</span><span>'+money(t.ht)+'</span></div>';
+  out+='<div><span>TVA '+tvaLabel(q)+'</span><span>'+money(t.tva||0)+'</span></div>';
+  out+='<div class="g"><span>Total TTC</span><span>'+money(t.ttc||0)+'</span></div>';
+  if(dep>0) out+='<div><span>Acompte ('+dep+' %)</span><span>'+money((t.ttc||0)*dep/100)+'</span></div>';
+  return out;
+}
+function signatureHTML(){
+  var s=S.settings;
+  return '<div>Bon pour accord (client)<br><br>Nom, date et signature :</div>'+
+    '<div>'+esc(s.company||'')+'<br><br>Cachet et signature :</div>';
+}
+function condHTML(q){
+  var c=q.cond;
+  if(c==null||c==='') c=conditionsText(null,S.settings);
+  return c;
+}
+function docClassique(q){
+  var s=S.settings, c=q.client||{}, dep=depositPct(q);
+  function rowsFor(grp){ return (q.lines||[]).filter(function(l){return (l.grp||'mo')===grp;}); }
   function tableHTML(grp,title,sub){
     var ls=rowsFor(grp);
     if(!ls.length) return '';
-    var body=ls.map(function(l,i){
+    var body=ls.map(function(l){
       return '<tr><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
     }).join('');
     return '<table><thead><tr><th colspan="4" style="background:#12211c;color:#fff;letter-spacing:.06em">'+title+'</th></tr>'+
@@ -787,22 +1200,16 @@ function docHTML(q){
       '<tr><td colspan="3" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr>'+
       '</tbody></table>';
   }
-  var c=q.client||{};
-  var ownerBits=[s.ownerName,s.address].filter(Boolean).map(esc).join(' · ');
-  var ownerContact=[s.phone,s.email].filter(Boolean).map(esc).join(' · ');
-  var legal=[];
-  if(s.ice) legal.push('ICE : '+esc(s.ice));
-  if(s.rc) legal.push('RC : '+esc(s.rc));
-  var clientBits=[c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(c.ice):'', c.phone?esc(c.phone):'', c.email?esc(c.email):''].filter(Boolean);
-  var tm=q.totals||{};
-  return '<div class="doc">'+
+  var bits=ownerBitsHTML(s), contact=ownerContactHTML(s), lf=legalFormHTML(s), ment=legalMentionsHTML(q), cl=clientBitsHTML(q), tm=q.totals||{};
+  return '<div class="doc lay-classique">'+
     '<div class="dhead">'+
       '<div style="flex:1 1 260px">'+
         (s.logo?'<div style="margin-bottom:6px">'+ownerLogoHTML(54)+'</div>':'')+
         '<h1>'+esc(s.company||'Votre entreprise')+'</h1>'+
-        (ownerBits?'<div class="small">'+ownerBits+'</div>':'')+
-        (ownerContact?'<div class="small">'+ownerContact+'</div>':'')+
-        (legal.length?'<div class="tiny muted">'+legal.join(' · ')+'</div>':'')+
+        (lf?'<div class="tiny muted">'+lf+'</div>':'')+
+        (bits.length?'<div class="small">'+bits.join(' · ')+'</div>':'')+
+        (contact.length?'<div class="small">'+contact.join(' · ')+'</div>':'')+
+        (ment.length?'<div class="tiny muted">'+ment.slice(0,4).join(' · ')+'</div>':'')+
       '</div>'+
       '<div style="text-align:right;flex:0 0 auto"><h2>DEVIS '+esc(q.no)+'</h2>'+
         '<div class="small">Date : '+frDate(q.date)+'</div>'+
@@ -810,39 +1217,140 @@ function docHTML(q){
     '</div>'+
     '<div style="border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin-bottom:14px;background:#fafafa">'+
       '<div class="tiny" style="text-transform:uppercase;letter-spacing:.06em;color:#4a5a54;font-weight:700;margin-bottom:3px">Devis établi pour</div>'+
-      '<div class="small">'+(clientBits.length?clientBits.join('<br>'):'—')+'</div>'+
+      '<div class="small">'+(cl.length?cl.join('<br>'):'—')+'</div>'+
       (c.ref?'<div class="small" style="margin-top:4px"><b>Chantier :</b> '+esc(c.ref)+'</div>':'')+
     '</div>'+
     tableHTML('mat','MATÉRIAUX',tm.mat||0)+
-    tableHTML('mo','MAIN D\'ŒUVRE',tm.mo||0)+
-    '<div class="tot">'+
-      '<div><span>Sous-total matériaux</span><span>'+money(tm.mat||0)+'</span></div>'+
-      '<div><span>Sous-total main d\'œuvre</span><span>'+money(tm.mo||0)+'</span></div>'+
-      '<div style="border-top:1px solid #ccc;margin-top:4px;padding-top:5px"><span>Sous-total</span><span>'+money(tm.sub||0)+'</span></div>'+
-      (tm.disc>0?'<div><span>Remise '+q.discount+'%</span><span>−'+money(tm.disc)+'</span></div>':'')+
-      (tm.disc>0?'<div><span>Total HT</span><span>'+money(tm.ht)+'</span></div>':'')+
-      '<div><span>TVA '+(q.tvaOn?'20%':'0%')+'</span><span>'+money(tm.tva||0)+'</span></div>'+
-      '<div class="g"><span>Total TTC</span><span>'+money(tm.ttc||0)+'</span></div>'+
-      (dep>0?'<div><span>Acompte ('+dep+'%)</span><span>'+money((tm.ttc||0)*dep/100)+'</span></div>':'')+
-    '</div>'+
-    '<div class="cond">'+esc(s.cond||'')+'</div>'+
-    '<div class="small" style="margin-top:16px;display:flex;justify-content:space-between;gap:20px">'+
-      '<div>Bon pour accord (client)<br><br>Nom et signature :</div>'+
-      '<div>'+esc(s.company||'')+'<br><br>Cachet et signature :</div></div>'+
+    tableHTML('mo','MAIN D’ŒUVRE',tm.mo||0)+
+    '<div class="tot">'+totalsRowsHTML(q)+'</div>'+
+    '<div class="cond">'+esc(condHTML(q))+'</div>'+
+    '<div class="small" style="margin-top:16px;display:flex;justify-content:space-between;gap:20px">'+signatureHTML()+'</div>'+
+    '<div class="ment">'+(ment.length?ment.join(' · '):'')+(ment.length?' · ':'')+'Devis gratuit, sans engagement.</div>'+
   '</div>';
+}
+function docCompact(q){
+  var s=S.settings, c=q.client||{}, tm=q.totals||{};
+  var ment=legalMentionsHTML(q), lf=legalFormHTML(s);
+  var rows=(q.lines||[]).map(function(l){
+    var grp=(l.grp||'mo');
+    return '<tr><td>'+esc(l.desc||'—')+'</td><td class="cat'+(grp==='mo'?' mo':'')+'">'+(grp==='mat'?'Mat.':'M.O.')+'</td>'+
+      '<td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+  }).join('');
+  var cl=clientBitsHTML(q);
+  return '<div class="doc lay-compact">'+
+    '<div class="chead">'+
+      '<div><div class="cname">'+esc(s.company||'Votre entreprise')+'</div>'+
+        (lf?'<div class="cmeta">'+lf+'</div>':'')+
+        '<div class="cmeta">'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</div></div>'+
+      '<div class="cright"><div class="cdevis">Devis</div><div class="cnum">'+esc(q.no)+'</div>'+
+        '<div class="cmeta">'+frDate(q.date)+' · valable jusqu\'au '+frDate(q.valid)+'</div></div>'+
+    '</div>'+
+    '<div class="cinfo"><div><b>Client :</b> '+(cl.length?cl.join(' · '):'—')+(c.ref?' — <b>Chantier :</b> '+esc(c.ref):'')+'</div></div>'+
+    '<table><thead><tr><th>Désignation</th><th>Type</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+rows+
+      '<tr><td colspan="4" class="n" style="font-weight:700">Sous-total matériaux</td><td class="n">'+money(tm.mat||0)+'</td></tr>'+
+      '<tr><td colspan="4" class="n" style="font-weight:700">Sous-total main d’œuvre</td><td class="n">'+money(tm.mo||0)+'</td></tr></tbody></table>'+
+    '<div class="cfoot">'+
+      '<div class="ccond">'+esc(condHTML(q))+'</div>'+
+      '<div class="ctot">'+totalsRowsHTML(q,true)+'</div>'+
+    '</div>'+
+    '<div class="csig">'+signatureHTML()+'</div>'+
+    '<div class="cment">'+(ment.length?ment.join(' · '):'')+'</div>'+
+  '</div>';
+}
+function docBandeau(q){
+  var s=S.settings, c=q.client||{}, tm=q.totals||{};
+  var ment=legalMentionsHTML(q), lf=legalFormHTML(s);
+  function tableHTML(grp,title,sub){
+    var ls=(q.lines||[]).filter(function(l){return (l.grp||'mo')===grp;});
+    if(!ls.length) return '';
+    var body=ls.map(function(l){
+      return '<tr><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+    }).join('');
+    return '<table><thead><tr><th colspan="4">'+title+'</th></tr><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+body+
+      '<tr><td colspan="3" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr></tbody></table>';
+  }
+  var cl=clientBitsHTML(q);
+  return '<div class="doc lay-bandeau">'+
+    '<div class="bband">'+
+      (s.logo?'<div>'+ownerLogoHTML(46)+'</div>':'')+
+      '<div class="bco"><b>'+esc(s.company||'Votre entreprise')+'</b>'+
+        (lf?'<span>'+lf+'</span>':'')+
+        '<span>'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</span></div>'+
+      '<div class="bno"><span>Devis</span><b>'+esc(q.no)+'</b><i>'+frDate(q.date)+'</i><i>valable jusqu\'au '+frDate(q.valid)+'</i></div>'+
+    '</div>'+
+    '<div class="bin">'+
+      '<div class="bgrid">'+
+        '<div><div class="lb">Devis établi pour</div>'+(cl.length?cl.join('<br>'):'—')+'</div>'+
+        '<div><div class="lb">Chantier</div>'+(c.ref?esc(c.ref):'—')+(c.city?'<br>'+esc(c.city):'')+'</div>'+
+      '</div>'+
+      tableHTML('mat','MATÉRIAUX',tm.mat||0)+
+      tableHTML('mo','MAIN D’ŒUVRE',tm.mo||0)+
+      '<div class="btot">'+totalsRowsHTML(q)+'</div>'+
+      '<div class="bcond">'+esc(condHTML(q))+'</div>'+
+      '<div class="bsig">'+signatureHTML()+'</div>'+
+      '<div class="bment">'+(ment.length?ment.join(' · '):'')+(ment.length?' · ':'')+'Devis gratuit, sans engagement.</div>'+
+    '</div>'+
+  '</div>';
+}
+function docHTML(q){
+  var lay=(q&&q.layout)||(S.settings&&S.settings.layout)||'classique';
+  if(lay==='compact') return docCompact(q);
+  if(lay==='bandeau') return docBandeau(q);
+  return docClassique(q);
+}
+function missingMentions(){
+  var s=S.settings, miss=[];
+  if(!s.company) miss.push('nom de l’entreprise');
+  if(!s.phone) miss.push('téléphone');
+  if(!s.ice) miss.push('ICE');
+  if(!s.ifNo) miss.push('IF');
+  if(!s.rc) miss.push('RC');
+  if(!s.tp) miss.push('taxe professionnelle');
+  return miss;
 }
 function preview(){
   if(!form.lines.length){ toast('Ajoutez au moins une ligne'); return; }
   var t=totals(form);
   if(t.ht<=0){ toast('Le total est à zéro : vérifiez les prix'); }
   currentDoc=buildQuote();
-  document.getElementById('docNudge').classList.toggle('hide',!!S.settings.company);
+  var nudge=document.getElementById('docNudge'), miss=missingMentions();
+  if(miss.length){
+    nudge.innerHTML='Il manque dans <b>Réglages</b> : '+esc(miss.join(', '))+'. Sur une facture ces mentions sont exigées (CGI art. 145) ; sur un devis elles évitent les questions du client.';
+    nudge.classList.remove('hide');
+  } else nudge.classList.add('hide');
   document.getElementById('docBody').innerHTML=docHTML(currentDoc);
+  renderDocTools();
   document.getElementById('docSheet').classList.remove('hide');
   document.getElementById('saveBtn').classList.remove('hide');
   window.scrollTo(0,0);
 }
 function closeDoc(){ document.getElementById('docSheet').classList.add('hide'); }
+function renderDocTools(){
+  var host=document.getElementById('docLayouts');
+  var cur=(currentDoc&&currentDoc.layout)||'classique';
+  if(host){
+    host.innerHTML=LAYOUTS.map(function(l){
+      return '<button type="button" class="chip'+(l.id===cur?' on':'')+'" onclick="setDocLayout(\''+l.id+'\')">'+esc(l.name)+'</button>';
+    }).join('');
+  }
+  var ta=document.getElementById('docCond');
+  if(ta) ta.value=(currentDoc&&currentDoc.cond!=null)?currentDoc.cond:conditionsText(form);
+}
+function setDocLayout(id){
+  if(!currentDoc) return;
+  currentDoc.layout=id;
+  if(currentDoc.id){ var q=byId(currentDoc.id); if(q){ q.layout=id; save(); } }
+  else { form.layout=id; renderFormLayouts(); }
+  document.getElementById('docBody').innerHTML=docHTML(currentDoc);
+  renderDocTools();
+}
+function setDocCond(v){
+  if(!currentDoc) return;
+  currentDoc.cond=v;
+  if(currentDoc.id){ var q=byId(currentDoc.id); if(q){ q.cond=v; save(); } }
+  else form.condManual=v;
+  document.getElementById('docBody').innerHTML=docHTML(currentDoc);
+}
 
 /* ---------- text versions ---------- */
 function quoteText(q){
@@ -867,12 +1375,14 @@ function quoteText(q){
   if(q.totals.disc>0) L.push('Remise : '+q.discount+'%');
   L.push('Sous-total général : '+money(q.totals.sub));
   L.push('Total HT : '+money(q.totals.ht));
-  if(q.tvaOn) L.push('TVA 20% : '+money(q.totals.tva));
+  if(tvaRateOf(q)>0) L.push('TVA '+tvaLabel(q)+' : '+money(q.totals.tva));
   L.push('*Total TTC : '+money(q.totals.ttc)+'*');
-  var dep=Number(s.dep)||0;
+  var dep=depositPct(q);
   if(dep>0) L.push('Acompte '+dep+'% à la commande : '+money(q.totals.ttc*dep/100));
   L.push('');
   L.push('Devis valable jusqu\'au '+frDate(q.valid)+'.');
+  if(q.delay) L.push('Délai : '+q.delay+'.');
+  if(q.pay) L.push(payPresetById(q.pay).text);
   if(s.phone) L.push('Une question ? '+s.phone);
   return L.join('\n');
 }
@@ -940,8 +1450,8 @@ function saveQuote(){
 function resetForm(){
   form=newForm(); currentDoc=null;
   ['cName','cCompany','cIce','cAddr','cPhone','cEmail','cRef'].forEach(function(id){document.getElementById(id).value='';});
-  document.getElementById('disc').value=0; document.getElementById('tvaOn').value='1';
-  clearPaste(); renderLines(); closeDoc();
+  document.getElementById('disc').value=0;
+  clearPaste(); syncFormControls(); renderLines(); closeDoc();
 }
 function nextDue(q){
   if(q.status!=='envoye') return null;
@@ -996,7 +1506,7 @@ function renderQuotes(){
   if(n){b.textContent=n;b.classList.remove('hide');} else b.classList.add('hide');
 }
 function byId(id){return S.quotes.filter(function(q){return q.id===id;})[0];}
-function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('docSheet').classList.remove('hide'); }
+function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); renderDocTools(); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('docSheet').classList.remove('hide'); }
 function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu'); }
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
 function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm('Supprimer le devis '+q.no+' ?')) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
@@ -1028,10 +1538,22 @@ function fillSettings(){
   document.getElementById('sAddress').value=s.address||'';
   document.getElementById('sPhone').value=s.phone||'';
   document.getElementById('sEmail').value=s.email||'';
+  document.getElementById('sIf').value=s.ifNo||'';
+  document.getElementById('sRcCity').value=s.rcCity||'';
+  document.getElementById('sTp').value=s.tp||'';
+  document.getElementById('sCnss').value=s.cnss||'';
+  document.getElementById('sLegalForm').value=s.legalForm||'';
+  document.getElementById('sCapital').value=s.capital||'';
+  document.getElementById('sRib').value=s.rib||'';
   document.getElementById('sDep').value=s.dep;
   document.getElementById('sVal').value=s.val;
   document.getElementById('sCur').value=s.cur||'MAD';
+  document.getElementById('sTvaRate').value=String(s.tvaRate==null?20:s.tvaRate);
+  document.getElementById('sPayPreset').value=s.payPreset||'acompte40';
+  document.getElementById('sDelay').value=s.delay||'';
   document.getElementById('sCond').value=s.cond||'';
+  renderPaySelect(document.getElementById('sPayPreset'),s.payPreset||'acompte40');
+  renderSetLayouts(); renderSetClauses();
   document.getElementById('oName').value=s.ownerName||'';
   document.getElementById('oCompany').value=s.company||'';
   document.getElementById('oIce').value=s.ice||'';
@@ -1051,9 +1573,19 @@ function saveSettings(){
   s.address=document.getElementById('sAddress').value.trim();
   s.phone=document.getElementById('sPhone').value.trim();
   s.email=document.getElementById('sEmail').value.trim();
+  s.ifNo=document.getElementById('sIf').value.trim();
+  s.rcCity=document.getElementById('sRcCity').value.trim();
+  s.tp=document.getElementById('sTp').value.trim();
+  s.cnss=document.getElementById('sCnss').value.trim();
+  s.legalForm=document.getElementById('sLegalForm').value.trim();
+  s.capital=document.getElementById('sCapital').value.trim();
+  s.rib=document.getElementById('sRib').value.trim();
   s.dep=Number(document.getElementById('sDep').value)||0;
   s.val=Number(document.getElementById('sVal').value)||15;
   s.cur=document.getElementById('sCur').value;
+  s.tvaRate=Number(document.getElementById('sTvaRate').value)||0;
+  s.payPreset=document.getElementById('sPayPreset').value;
+  s.delay=document.getElementById('sDelay').value.trim();
   s.cond=document.getElementById('sCond').value;
   save(); fillSettings(); recalc(); toast('Réglages enregistrés');
 }
@@ -1115,7 +1647,7 @@ function wipe(){
 /* ---------- init ---------- */
 function init(){
   load(); form=newForm();
-  renderCatalogPicker(); fillSettings(); renderLines(); renderQuotes(); go('new');
+  renderCatalogPicker(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
 }
 init();
 </script>
