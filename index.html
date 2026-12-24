@@ -954,7 +954,7 @@ function payPresetById(id){
   return r||PAY_PRESETS[0];
 }
 function depPct(){ var d=Number(S&&S.settings?S.settings.dep:40); return isNaN(d)?40:d; }
-function payLabel(id){ var p=payPresetById(id); return p.id==='acompte'?('Acompte '+depPct()+' % à la commande, solde à la fin'):p.label; }
+function payLabel(id){ var p=payPresetById(id); return p.id==='acompte'?('Acompte '+depPct()+' % puis solde à la fin'):p.label; }
 function payText(id){ var p=payPresetById(id); return p.id==='acompte'?('Acompte de '+depPct()+' % à la commande, solde à la fin des travaux.'):p.text; }
 function clauseById(id){ return CLAUSES.filter(function(c){return c.id===id;})[0]||null; }
 function layoutById(id){ return LAYOUTS.filter(function(l){return l.id===id;})[0]||LAYOUTS[0]; }
