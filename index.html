@@ -131,7 +131,6 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc .dhead{gap:8px}
   .doc table{font-size:.76rem}
   .doc th,.doc td{padding:5px 4px}
-  .doc tbody td:first-child,.doc thead tr:last-child th:first-child{display:none}
   .doc .tot{max-width:none}
   .doc .cond{font-size:.72rem}
   .noprint .btn{padding:9px 12px;font-size:.85rem}
@@ -781,11 +780,11 @@ function docHTML(q){
     var ls=rowsFor(grp);
     if(!ls.length) return '';
     var body=ls.map(function(l,i){
-      return '<tr><td>'+(i+1)+'</td><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+      return '<tr><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
     }).join('');
-    return '<table><thead><tr><th colspan="5" style="background:#12211c;color:#fff;letter-spacing:.06em">'+title+'</th></tr>'+
-      '<tr><th>#</th><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+body+
-      '<tr><td colspan="4" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr>'+
+    return '<table><thead><tr><th colspan="4" style="background:#12211c;color:#fff;letter-spacing:.06em">'+title+'</th></tr>'+
+      '<tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+body+
+      '<tr><td colspan="3" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr>'+
       '</tbody></table>';
   }
   var c=q.client||{};
