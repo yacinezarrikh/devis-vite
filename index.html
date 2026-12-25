@@ -27,6 +27,7 @@ a{color:var(--green)}
 button{font:inherit;cursor:pointer}
 input,select,textarea{font:inherit;color:var(--ink)}
 .wrap{max-width:920px;margin:0 auto;padding:0 14px 120px}
+html,body{max-width:100%;overflow-x:hidden}
 .top{position:sticky;top:0;z-index:20;background:rgba(242,244,242,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top-in{max-width:920px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em}
@@ -156,6 +157,29 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .layopt .th.band .c,.layopt .th.band .d,.layopt .th.band .e{background:#cfdad4}
 .layopt .th.band .f{background:#e8f0eb}
 .layopt .th.compact .a{width:38%}.layopt .th.compact .c{top:12px}
+/* produits */
+.prod{display:flex;flex-direction:column;gap:6px;padding:9px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fbfcfb}
+.prod .pname{font-weight:600}
+.prod .prow{display:flex;gap:6px;align-items:center}
+.prod .prow .in{flex:1 1 auto;min-width:0}
+.prod .prow .in[type=number]{flex:0 0 88px}
+.prod .prow select{flex:0 0 76px;padding:7px 6px;font-size:.82rem}
+.prod .prow .btn{flex:0 0 auto;padding:7px 10px}
+.pickbox{position:fixed;left:0;right:0;bottom:0;z-index:65;background:#fff;border-radius:16px 16px 0 0;padding:14px;box-shadow:0 -8px 30px rgba(18,33,28,.18);max-height:88vh;display:flex;flex-direction:column}
+.pickrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:6px}
+.pickrow .pl{flex:1;font-weight:600;min-width:0}
+.pickrow .pp{font-size:.82rem;font-weight:700;white-space:nowrap}
+.pickrow .pg{font-size:.66rem;font-weight:700;color:var(--ink-2);background:#eceeec;border-radius:6px;padding:2px 5px}
+#pickSheet.hide{display:none!important}
+#pickSheet{position:fixed;inset:0;background:rgba(18,33,28,.45);z-index:64}
+@media(max-width:560px){
+  .brand>div+div{display:none}
+  .top-in{gap:8px}
+  .tabs{margin-left:auto;gap:3px;padding:3px}
+  .tabs button{padding:7px 9px;font-size:.8rem}
+  .prod .prow select{flex:0 0 70px}
+  .prod .prow .in[type=number]{flex:0 0 76px}
+}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:.78rem;font-weight:600;color:var(--ink-2);text-align:left}
 .chip.on{background:var(--green-soft);border-color:#bcd9cb;color:var(--green)}
 .chip .bx{width:13px;height:13px;border:1.5px solid #b9c4be;border-radius:4px;display:inline-block;position:relative}
@@ -254,6 +278,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <div class="brand"><div class="logo">Dv</div><div>Devis Vite<small>du message au devis envoyé</small></div></div>
     <div class="tabs" role="tablist">
       <button id="tab-new" class="on" onclick="go('new')">Devis</button>
+      <button id="tab-prod" onclick="go('prod')">Produits</button>
       <button id="tab-quotes" onclick="go('quotes')">Suivi <span id="badgeDue" class="pill amber tiny hide"></span></button>
       <button id="tab-set" onclick="go('set')">Réglages</button>
     </div>
@@ -347,8 +372,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <div class="grpbox mat">
           <div class="grphead"><h3>Matériaux</h3><span class="grptot" id="totMat">0 MAD</span></div>
           <div class="mini" style="margin-bottom:8px">
-            <select id="catPickMat" class="in" style="flex:1"></select>
-            <button class="btn sm" onclick="addFromCatalog('mat')">+ Ajouter</button>
+            <button class="btn sm" style="flex:1" data-g="mat" onclick="openProdPicker(this)">+ Ajouter un produit</button>
           </div>
           <div id="linesMat"></div>
           <button class="btn ghost sm" onclick="addBlankLine('mat')">+ Ligne libre</button>
@@ -357,8 +381,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <div class="grpbox mo">
           <div class="grphead"><h3>Main d'œuvre</h3><span class="grptot" id="totMo">0 MAD</span></div>
           <div class="mini" style="margin-bottom:8px">
-            <select id="catPickMo" class="in" style="flex:1"></select>
-            <button class="btn sm" onclick="addFromCatalog('mo')">+ Ajouter</button>
+            <button class="btn sm" style="flex:1" data-g="mo" onclick="openProdPicker(this)">+ Ajouter un produit</button>
           </div>
           <div id="linesMo"></div>
           <button class="btn ghost sm" onclick="addBlankLine('mo')">+ Ligne libre</button>
@@ -401,6 +424,37 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <div class="row" style="margin-top:8px">
         <button class="btn primary" onclick="preview()">Voir le devis</button>
         <button class="btn" onclick="resetForm()">Nouveau</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUITS ============ -->
+  <section id="view-prod" class="hide">
+    <div class="card">
+      <h2>Vos produits et vos prix</h2>
+      <p class="muted small">Ce que vous vendez, avec votre prix. Le devis reprend le prix tel quel : plus rien à retaper.</p>
+      <div style="margin-top:10px">
+        <input id="newCatLabel" class="in" placeholder="Nouveau produit ou prestation" dir="auto">
+        <div class="mini" style="margin-top:6px">
+          <select id="newCatUnit" class="in" style="flex:1 1 70px"><option>m²</option><option>ml</option><option>u</option><option>h</option><option>forfait</option><option>jour</option></select>
+          <input id="newCatPrice" class="in" type="number" inputmode="decimal" placeholder="Prix" style="flex:1 1 80px">
+          <select id="newCatGrp" class="in" style="flex:1 1 70px"><option value="mo">M.O.</option><option value="mat">Mat.</option></select>
+          <button class="btn sm primary" style="flex:0 0 auto" onclick="addCatalog()">Ajouter</button>
+        </div>
+      </div>
+      <div class="mini" style="margin-top:10px;align-items:center">
+        <input id="prodSearch" class="in" placeholder="Chercher dans mes produits…" oninput="renderProd()" dir="auto" style="flex:1">
+        <span class="tiny muted" id="prodCount"></span>
+      </div>
+    </div>
+    <div class="card tight">
+      <div id="prodList"></div>
+    </div>
+    <div class="card tight">
+      <p class="tiny muted" style="margin:0">Le bouton <b>+</b> ajoute le produit au devis en cours. La croix le supprime de votre liste, pas des devis déjà enregistrés.</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm ghost" onclick="resetCatalog()">Remettre les prix par défaut</button>
+        <button class="btn sm" onclick="go('new')">Retour au devis</button>
       </div>
     </div>
   </section>
@@ -491,17 +545,10 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 
     <div class="card">
       <div class="row" style="align-items:center">
-        <h2 style="flex:1">Catalogue de prix</h2>
-        <button class="btn sm ghost" onclick="resetCatalog()">Prix par défaut</button>
+        <h2 style="flex:1">Vos produits et vos prix</h2>
+        <button class="btn sm" onclick="go('prod')">Ouvrir</button>
       </div>
-      <p class="muted small">Vos prix unitaires. Modifiez-les une fois, ils servent à chaque devis.</p>
-      <div id="catalog" style="margin-top:10px"></div>
-      <div class="mini" style="margin-top:8px">
-        <input id="newCatLabel" class="in" placeholder="Nouvelle prestation" style="flex:2">
-        <select id="newCatUnit" class="in" style="flex:1"><option>m²</option><option>ml</option><option>u</option><option>h</option><option>forfait</option></select>
-        <input id="newCatPrice" class="in" type="number" placeholder="Prix" style="flex:1">
-        <button class="btn sm" onclick="addCatalog()">+</button>
-      </div>
+      <p class="muted small">La liste de ce que vous vendez et vos prix a son propre onglet, pour l'avoir sous la main pendant un devis.</p>
     </div>
 
     <div class="card">
@@ -513,7 +560,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn danger" onclick="wipe()">Tout effacer</button>
       </div>
       <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(this)">
-      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.2 · trois modèles de devis, mentions marocaines, clauses prêtes.</p>
+      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.3 · vos produits et vos prix dans un onglet, un clic et la ligne est chiffrée.</p>
     </div>
   </section>
 </div>
@@ -547,6 +594,8 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   <div id="docNudge" class="noprint warn hide" style="max-width:820px;margin:0 auto 10px">Ajoutez le nom de votre entreprise (et votre téléphone) dans <b>Réglages</b> : c'est ce qui s'imprime en haut du devis.</div>
   <div id="docBody"></div>
 </div>
+
+<div id="pickSheet" class="hide"></div>
 
 <div class="toast" id="toast"></div>
 <script>
@@ -832,14 +881,7 @@ function parseMessage(txt){
 }
 
 /* ---------- form render ---------- */
-function renderCatalogPicker(){
-  ['catPickMat','catPickMo'].forEach(function(id){
-    var sel=document.getElementById(id); if(!sel) return;
-    sel.innerHTML=S.catalog.map(function(c){
-      return '<option value="'+c.id+'">'+esc(c.label)+' — '+money(c.price)+'/'+esc(c.unit)+'</option>';
-    }).join('');
-  });
-}
+function renderCatalogPicker(){ renderProd(); if(document.getElementById('pickList')) renderPick(); }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function lineRow(l,i){
   return '<div class="line">'+
@@ -870,13 +912,96 @@ function setLine(i,k,v){
 }
 function delLine(i){ form.lines.splice(i,1); renderLines(); }
 function addBlankLine(grp){ form.lines.push({catId:'',desc:'',unit:'u',qty:1,price:0,grp:grp||'mo'}); renderLines(); }
-function addFromCatalog(grp){
-  var id=document.getElementById(grp==='mat'?'catPickMat':'catPickMo').value;
-  var c=S.catalog.filter(function(x){return x.id===id;})[0];
-  if(!c) return;
-  form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:grp||c.grp||'mo'});
-  renderLines();
-  toast('Ligne ajoutée');
+var pickGrp='mo', pickQuery='';
+function normTxt(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function prodRow(c,i){
+  return '<div class="prod">'+
+    '<input class="in pname" dir="auto" data-i="'+i+'" data-k="label" value="'+esc(c.label)+'" oninput="prodSet(this)">'+
+    '<div class="prow">'+
+      '<input class="in" type="number" inputmode="decimal" data-i="'+i+'" data-k="price" value="'+(c.price||0)+'" oninput="prodSet(this)">'+
+      '<select class="in" data-i="'+i+'" data-k="unit" onchange="prodSet(this)">'+UNITS.map(function(u){return '<option'+(u===c.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select>'+
+      '<select class="in" data-i="'+i+'" data-k="grp" onchange="prodSet(this)"><option value="mat"'+(c.grp==='mat'?' selected':'')+'>Mat.</option><option value="mo"'+(c.grp!=='mat'?' selected':'')+'>M.O.</option></select>'+
+      '<button class="btn sm" data-i="'+i+'" onclick="prodAdd(this)" title="Ajouter au devis">+</button>'+
+      '<button class="btn sm ghost" data-i="'+i+'" onclick="prodDel(this)" title="Supprimer">✕</button>'+
+    '</div></div>';
+}
+function renderProd(){
+  var host=document.getElementById('prodList'); if(!host) return;
+  var q=normTxt((document.getElementById('prodSearch')||{}).value||'');
+  var rows=S.catalog.map(function(c,i){
+    if(q && normTxt(c.label+' '+c.unit+' '+(c.grp==='mat'?'materiaux':'main oeuvre')).indexOf(q)<0) return '';
+    return prodRow(c,i);
+  }).join('');
+  host.innerHTML=rows||'<div class="empty small" style="padding:14px">Aucun produit ne correspond. Ajoutez-le en haut.</div>';
+  var n=document.getElementById('prodCount');
+  if(n) n.textContent=S.catalog.length+(S.catalog.length>1?' produits':' produit');
+}
+function prodSet(el){
+  var i=Number(el.getAttribute('data-i')), k=el.getAttribute('data-k');
+  if(!S.catalog[i]) return;
+  S.catalog[i][k]=(k==='price')?(parseFloat(el.value)||0):el.value;
+  save();
+}
+function prodDel(el){
+  var i=Number(el.getAttribute('data-i'));
+  if(!S.catalog[i]) return;
+  var c=S.catalog[i];
+  if(!confirm('Retirer « '+c.label+' » de vos produits ? Les devis déjà enregistrés ne changent pas.')) return;
+  S.catalog.splice(i,1); save(); renderProd(); renderLines(); toast('Produit retiré');
+}
+function prodAdd(el){
+  var i=Number(el.getAttribute('data-i')); var c=S.catalog[i]; if(!c) return;
+  form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:c.grp||'mo'});
+  renderLines(); toast(c.label.slice(0,28)+' ajouté au devis');
+}
+function openProdPicker(btn){
+  pickGrp=btn.getAttribute('data-g')||'mo'; pickQuery='';
+  var host=document.getElementById('pickSheet');
+  host.innerHTML='<div class="pickbox">'+
+    '<div class="mini" style="align-items:center"><h2 style="flex:1;font-size:1.02rem">Ajouter un produit</h2><button class="btn sm ghost" onclick="closeProdPicker()">✕</button></div>'+
+    '<div class="laybar" style="margin:8px 0">'+
+      '<button class="chip" data-g="" onclick="setPickGrp(this)">Tout</button>'+
+      '<button class="chip" data-g="mat" onclick="setPickGrp(this)">Matériaux</button>'+
+      '<button class="chip" data-g="mo" onclick="setPickGrp(this)">Main d’œuvre</button>'+
+    '</div>'+
+    '<input id="pickSearch" class="in" placeholder="Chercher un produit…" dir="auto" oninput="setPickQuery(this)">'+
+    '<div id="pickList" style="margin-top:8px;max-height:52vh;overflow:auto"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn primary" onclick="closeProdPicker()">Terminé</button></div>'+
+  '</div>';
+  host.classList.remove('hide');
+  document.body.style.overflow='hidden';
+  renderPick();
+}
+function closeProdPicker(){
+  var host=document.getElementById('pickSheet');
+  host.classList.add('hide'); host.innerHTML=''; document.body.style.overflow='';
+}
+function setPickGrp(el){ pickGrp=el.getAttribute('data-g')||''; renderPick(); }
+function setPickQuery(el){ pickQuery=el.value||''; renderPick(); }
+function renderPick(){
+  var host=document.getElementById('pickList'); if(!host) return;
+  var q=normTxt(pickQuery);
+  var list=S.catalog.map(function(c,i){return {c:c,i:i};}).filter(function(o){
+    if(pickGrp && (o.c.grp||'mo')!==pickGrp) return false;
+    if(q && normTxt(o.c.label+' '+o.c.unit).indexOf(q)<0) return false;
+    return true;
+  });
+  ['','mat','mo'].forEach(function(g){
+    var b=document.querySelector('.pickbox .chip[data-g="'+g+'"]');
+    if(b) b.classList.toggle('on',pickGrp===g);
+  });
+  host.innerHTML=list.length?list.map(function(o){
+    return '<button type="button" class="pickrow" data-i="'+o.i+'" onclick="pickAdd(this)">'+
+      '<span class="pl">'+esc(o.c.label)+'</span>'+
+      '<span class="pp">'+money(o.c.price)+'/'+esc(o.c.unit)+'</span>'+
+      '<span class="pg">'+(o.c.grp==='mat'?'Mat.':'M.O.')+'</span></button>';
+  }).join(''):'<div class="empty small" style="padding:14px">Rien ici. Changez de filtre, ou ajoutez le produit dans l’onglet Produits.</div>';
+}
+function pickAdd(el){
+  var i=Number(el.getAttribute('data-i')); var c=S.catalog[i]; if(!c) return;
+  var g=pickGrp||c.grp||'mo';
+  form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:g});
+  renderLines(); toast(c.label.slice(0,26)+' ajouté');
 }
 function recalc(){
   var t=totals(form);
@@ -1055,12 +1180,13 @@ function syncFormControls(){
 }
 /* ---------- navigation ---------- */
 function go(v){
-  ['new','quotes','set'].forEach(function(k){
+  ['new','prod','quotes','set'].forEach(function(k){
     document.getElementById('view-'+k).classList.toggle('hide',k!==v);
     document.getElementById('tab-'+k).classList.toggle('on',k===v);
   });
   document.getElementById('stickyBar').classList.toggle('hide',v!=='new');
   if(v==='quotes') renderQuotes();
+  if(v==='prod') renderProd();
   if(v==='set') fillSettings();
   window.scrollTo(0,0);
 }
@@ -1589,34 +1715,22 @@ function saveSettings(){
   s.cond=document.getElementById('sCond').value;
   save(); fillSettings(); recalc(); toast('Réglages enregistrés');
 }
-function renderCatalog(){
-  document.getElementById('catalog').innerHTML=S.catalog.map(function(c,i){
-    return '<div class="mini" style="margin-bottom:6px">'+
-      '<input class="in" style="flex:2" value="'+esc(c.label)+'" oninput="catSet('+i+',\'label\',this.value)">'+
-      '<select class="in" style="flex:0 0 74px" onchange="catSet('+i+',\'unit\',this.value)">'+UNITS.map(function(u){return '<option'+(u===c.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select>'+
-      '<input class="in" style="flex:0 0 90px" type="number" value="'+c.price+'" oninput="catSet('+i+',\'price\',this.value)">'+
-      '<select class="in" style="flex:0 0 86px" title="Matériaux ou main d\'œuvre" onchange="catSet('+i+',\'grp\',this.value)"><option value="mat"'+(c.grp==='mat'?' selected':'')+'>Mat.</option><option value="mo"'+(c.grp!=='mat'?' selected':'')+'>M.O.</option></select>'+
-      '<button class="btn sm ghost" onclick="catDel('+i+')">✕</button></div>';
-  }).join('');
-}
-function catSet(i,k,v){
-  if(!S.catalog[i]) return;
-  S.catalog[i][k]=(k==='price')?parseFloat(v)||0:v;
-  save(); renderCatalogPicker();
-}
-function catDel(i){ S.catalog.splice(i,1); save(); renderCatalog(); renderCatalogPicker(); }
+function renderCatalog(){ renderProd(); }
+
 function addCatalog(){
   var l=document.getElementById('newCatLabel').value.trim();
   var u=document.getElementById('newCatUnit').value;
   var p=parseFloat(document.getElementById('newCatPrice').value)||0;
-  if(!l){ toast('Donnez un nom à la prestation'); return; }
-  S.catalog.push({id:uid(),label:l,unit:u,price:p}); save();
+  var g=document.getElementById('newCatGrp').value||'mo';
+  if(!l){ toast('Donnez un nom au produit'); return; }
+  if(!(p>0)){ toast('Mettez un prix, sinon il sera à zéro dans le devis'); }
+  S.catalog.push({id:uid(),label:l,unit:u,price:p,grp:g}); save();
   document.getElementById('newCatLabel').value=''; document.getElementById('newCatPrice').value='';
-  renderCatalog(); renderCatalogPicker(); toast('Ajouté au catalogue');
+  renderProd(); renderLines(); toast('Produit ajouté');
 }
 function resetCatalog(){
   if(!confirm('Remettre les prix par défaut ? Vos lignes de devis ne changent pas.')) return;
-  S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG)); save(); renderCatalog(); renderCatalogPicker(); toast('Catalogue réinitialisé');
+  S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG)); save(); renderProd(); renderLines(); toast('Liste remise à zéro');
 }
 function exportData(){
   var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
@@ -1647,7 +1761,7 @@ function wipe(){
 /* ---------- init ---------- */
 function init(){
   load(); form=newForm();
-  renderCatalogPicker(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
+  renderCatalogPicker(); renderProd(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
 }
 init();
 </script>
