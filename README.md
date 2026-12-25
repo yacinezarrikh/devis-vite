@@ -16,6 +16,15 @@ Page unique (`index.html`), sans compte, sans serveur : tout reste dans le navig
 
 Les devis enregistrés en v1.1 s’ouvrent sans changement (migration automatique, rien n’est effacé).
 
+
+## v1.3 — vos produits et vos prix
+
+- Nouvel onglet **Produits** : la liste de ce que l’artisan vend, avec son prix, son unité et son type (Matériaux / Main d’œuvre). Recherche, modification en place, suppression.
+- Pendant un devis, **+ Ajouter un produit** ouvre une feuille avec recherche et filtres (Tout / Matériaux / Main d’œuvre) : un clic ajoute la ligne déjà chiffrée. La feuille reste ouverte pour enchaîner plusieurs produits.
+- Le bouton **+** d’un produit l’ajoute au devis en cours ; la croix le retire de la liste, jamais des devis enregistrés.
+- Le catalogue quitte les Réglages (il y garde un raccourci) : les prix se gèrent là où on les utilise.
+- Sur téléphone l’en-tête garde le logo et les quatre onglets, sans débordement.
+
 ## Développement
 
 Un seul fichier. Modifier `index.html`, puis publier sur la branche `main` (GitHub Pages).
