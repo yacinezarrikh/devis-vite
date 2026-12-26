@@ -278,6 +278,16 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc.lay-bandeau table{font-size:.76rem}
   .doc.lay-bandeau .bcond,.doc.lay-compact .ccond{font-size:.68rem}
 }
+/* ---------- arabe : sens de lecture ---------- */
+[dir=rtl] body{font-family:"Noto Naskh Arabic","Segoe UI",system-ui,-apple-system,Tahoma,Arial,sans-serif}
+[dir=rtl] .top-in,[dir=rtl] .row,[dir=rtl] .acts,[dir=rtl] .laybar,[dir=rtl] .mini{flex-direction:row}
+[dir=rtl] .tabs{margin-left:0;margin-right:auto}
+[dir=rtl] .doc{text-align:right}
+[dir=rtl] .doc .n,[dir=rtl] .doc th.n,[dir=rtl] .doc td.n{text-align:left}
+[dir=rtl] .doc .tot div,[dir=rtl] .doc .dhead{text-align:right}
+[dir=rtl] .doc .dhead>div:last-child{text-align:left}
+[dir=rtl] .q .amt,[dir=rtl] .kpi .v{text-align:left}
+[dir=rtl] .toast,[dir=rtl] .hint{text-align:right}
 /* ---------- confort de frappe : cibles tactiles et zoom iOS ---------- */
 .prod .prow .pnum{flex:0 0 88px}
 @media(max-width:560px){
@@ -547,6 +557,14 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 
   <!-- ============ SETTINGS ============ -->
   <section id="view-set" class="hide">
+    <div class="card hide" id="langCard">
+      <h2>Langue / اللغة</h2>
+      <p class="muted small">Le devis s'imprime dans la langue choisie. Le français reste la langue de départ.</p>
+      <div class="laybar" style="margin-top:8px" id="langPick">
+        <button class="chip" data-lang="fr" onclick="setLang('fr')">Français</button>
+        <button class="chip" data-lang="ar" onclick="setLang('ar')">العربية</button>
+      </div>
+    </div>
     <div class="card">
       <h2>Votre entreprise</h2>
       <p class="muted small">Ces informations s'impriment en haut de chaque devis.</p>
@@ -782,6 +800,57 @@ function tradesInForm(){
 /* ---------- state ---------- */
 var S=null, form=null, currentDoc=null;
 var BACKUP_KEY='devisvite.backup.v1';
+var LANG='fr';
+var AR_READY=false;
+var AR={};  /* dictionnaire arabe : clé = texte français exact */
+function t(s){ return (LANG==='ar' && AR[s]!=null) ? AR[s] : s; }
+function lang(){ return LANG; }
+function setLang(l){
+  LANG=(l==='ar')?'ar':'fr';
+  if(S&&S.settings) S.settings.lang=LANG;
+  save();
+  applyLang();
+  fillSettings(); renderCatalogPicker(); renderLines(); renderQuotes(); renderProd(); syncFormControls(); go(curView());
+  toast(LANG==='ar'?'تم تغيير اللغة':'Langue changée');
+}
+function curView(){
+  var v='new';
+  ['new','prod','quotes','set'].forEach(function(k){ var e=document.getElementById('view-'+k); if(e&&!e.classList.contains('hide')) v=k; });
+  return v;
+}
+function applyLang(){
+  var h=document.documentElement;
+  h.setAttribute('lang',LANG==='ar'?'ar':'fr');
+  h.setAttribute('dir',LANG==='ar'?'rtl':'ltr');
+  var lc=document.getElementById('langCard');
+  if(lc) lc.classList.toggle('hide',!AR_READY);
+  document.querySelectorAll('#langPick .chip').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-lang')===LANG);
+  });
+  translateDom(document.body);
+}
+/* traduit le texte déjà rendu : seules les chaînes exactement connues changent */
+function translateDom(root){
+  if(LANG!=='ar'||!root) return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+  var n, hits=[];
+  while(n=walker.nextNode()){
+    var v=n.nodeValue;
+    if(!v) continue;
+    var k=v.trim();
+    if(!k||k.length>160) continue;
+    if(AR[k]!=null){ hits.push([n,v.replace(k,AR[k])]); }
+  }
+  hits.forEach(function(h){ h[0].nodeValue=h[1]; });
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function(el){
+    ['placeholder','aria-label','title'].forEach(function(a){
+      var v=el.getAttribute(a); if(v&&AR[v.trim()]!=null) el.setAttribute(a,AR[v.trim()]);
+    });
+  });
+  root.querySelectorAll('option').forEach(function(o){
+    var v=o.textContent.trim(); if(AR[v]!=null) o.textContent=AR[v];
+  });
+}
 var editing=null, editingDate=null, duplicating=false;
 
 function uid(){return Math.random().toString(36).slice(2,9);}
@@ -793,6 +862,7 @@ function load(){
   if(!S.quotes) S.quotes=[];
   if(!S.nextNo) S.nextNo=1;
   migrate();
+  LANG=(S.settings&&S.settings.lang==='ar')?'ar':'fr';
   save();
   if((S.quotes||[]).length) snapBackup('ouverture');
 }
@@ -1011,11 +1081,11 @@ function totals(f){
 
 /* ---------- message parser ---------- */
 var CAT_KW={
-  c1:['peinture','sbaqa','sbagha','sbagha','mur','murs','jdar','tal3a'],
-  c2:['plafond','plafon','platre'],
-  c3:['carrelage','zellige','zellij','sol','chappe'],
-  c4:['faience','faïence','credence','crédence'],
-  c5:['faux plafond','placo','plafond suspendu','staff'],
+  c1:['peinture des murs','peinture mur','peinture murs','peinture','sbaqa dial murs','sbaqa','sbagha','mur','murs','jdar','tal3a'],
+  c2:['peinture des plafonds','peinture de plafond','peinture plafond','peinture plafonds','sbaqa plafond','plafond','plafon','platre'],
+  c3:['pose carrelage','carrelage sol','carrelage','zellige','zellij','sol','chappe'],
+  c4:['faience murale','faïence murale','faience hmam','faience','faïence','credence','crédence'],
+  c5:['faux plafond','plafond faux','plafond suspendu','plafond en placo','placo','staff','gypse'],
   c6:['plomberie','sabaka','point d\'eau','robinet','wc','douche'],
   c7:['electricite','électricité','kahrab','prise','lumiere','lumière','tableau'],
   c8:['clim','climatiseur','climatisation','split'],
@@ -1036,15 +1106,23 @@ function unitFrom(s){
   if(/^jour/.test(s)) return 'jour';
   return '';
 }
+var VAGUE=['plafond','plafon','mur','murs','sol','porte','heure','heures','platre','main d\'oeuvre','main d\'œuvre'];
 function matchCat(chunk){
-  var c=chunk.toLowerCase(), best=null, bestScore=0;
+  var c=chunk.toLowerCase(), best=null, bestScore=0, bestKw='';
   S.catalog.forEach(function(cat){
     var kws=CAT_KW[cat.id];
     if(!kws) kws=[cat.label.toLowerCase()];
     kws.forEach(function(k){
-      if(c.indexOf(k)>=0 && k.length>bestScore){best=cat;bestScore=k.length;}
+      if(c.indexOf(k)>=0 && k.length>bestScore){best=cat;bestScore=k.length;bestKw=k;}
     });
   });
+  if(!best) return null;
+  /* « plafond faux » ne doit pas devenir « peinture plafond » : si le seul mot
+     reconnu est vague et que la phrase contient un qualificatif, on ne devine pas. */
+  if(VAGUE.indexOf(bestKw)>=0){
+    var extra=/(faux|placo|staff|gypse|suspendu|en placo|ba13|hourdis)/.test(c);
+    if(extra) return null;
+  }
   return best;
 }
 function parseMessage(txt){
@@ -1060,22 +1138,33 @@ function parseMessage(txt){
   var seen={};
   chunks.forEach(function(ch){
     if(ch.trim().length<3) return;
-    var q=ch.match(/(\d+(?:[.,]\d+)?)\s*(m2|m²|mètre[s]?[ ]*(?:carré[s]?)?|ml|mètre[s]?[ ]*linéaire[s]?|unit[ée][s]?|pi[eè]ce[s]?|u\b|heure[s]?|h\b|jour[s]?)/i);
+    var q=ch.match(/(\d+(?:[.,]\d+)?)\s*(m2|m²|mètres?\s*(?:carrés?)?|ml|mètres?\s*linéaires?|unit[ée]s?|pi[eè]ces?|points?|prises?|portes?|fen[eê]tres?|robinets?|radiateurs?|splits?|clims?|wc|douches?|lumaires?|lumieres?|lumi[eè]res?|u\b|heures?|h\b|jours?)/i);
     var cat=matchCat(ch);
     if(!q && !cat) return;
     var qty=q?parseFloat(q[1].replace(',','.')):0;
     var unit=q?unitFrom(q[2].replace(/\s+/g,'')):'';
+    if(unit==='u'&&/^(point|prise|porte|fen|robinet|radiateur|split|clim|wc|douche|lum)/.test(String(q[2]).toLowerCase())) unit='u';
     if(cat){
-      if(!unit) unit=cat.unit;
-      var key=cat.id+'|'+qty;
+      /* une chose comptable sans quantité (plomberie, serrure…) vaut 1 ; une surface sans quantité ne s'invente pas */
+      var implicit=(cat.unit==='u'||cat.unit==='forfait')?1:0;
+      var n=qty||implicit;
+      if(!n) return;
+      var key=cat.id+'|'+n;
       if(seen[key]) return; seen[key]=1;
-      out.items.push({catId:cat.id,desc:cat.label,unit:unit||cat.unit,qty:qty||(cat.unit==='u'||cat.unit==='forfait'?1:0),price:cat.price,grp:cat.grp||'mo'});
+      out.items.push({catId:cat.id,desc:cat.label,unit:unit||cat.unit,qty:n,price:cat.price,grp:cat.grp||'mo'});
     }else{
       var label=ch.trim().replace(/^\s*[-–•]\s*/,'');
+      label=label.replace(/\s+/g,' ').replace(/^\s*(et|w|wa)\s+/i,'');
+      /* « salam, bghit devis l hammam : tbanj 20 m2 » → « tbanj 20 m2 » */
+      if(label.indexOf(':')>=0) label=label.slice(label.lastIndexOf(':')+1).trim();
+      label=label.replace(/^(salam\w*|bonjour|bonsoir|bghit(\s+(devis|l|la|le))?|devis|svp|merci|ana)\b[\s,:-]*/gi,'').trim();
+      if(!label) label=ch.trim().slice(0,60);
       label=label.charAt(0).toUpperCase()+label.slice(1);
+      var n2=qty||1;
       var k2='free|'+label.slice(0,24);
       if(seen[k2]) return; seen[k2]=1;
-      out.items.push({catId:'',desc:label.slice(0,70),unit:unit||'u',qty:qty||1,price:0,grp:'mo'});
+      /* pas de prix inventé : la ligne arrive vide, l'artisan met son prix */
+      out.items.push({catId:'',desc:label.slice(0,70),unit:unit||'u',qty:n2,price:0,grp:'mo'});
     }
   });
   out.trades=out.items.map(function(i){return i.desc;});
@@ -1405,9 +1494,14 @@ function focusPaste(){ var p=document.getElementById('pasteBox'); p.focus(); p.s
 function clearPaste(){ document.getElementById('pasteBox').value=''; document.getElementById('detect').innerHTML=''; document.getElementById('detectNote').classList.add('hide'); }
 
 /* ---------- analyse ---------- */
+var lastParse={txt:'',lines:[]};
 function analyse(){
   var txt=document.getElementById('pasteBox').value.trim();
   if(!txt){ toast('Collez d\'abord le message du client'); return; }
+  if(txt===lastParse.txt && lastParse.lines.length && lastParse.lines.every(function(l){ return form.lines.indexOf(l)>=0; })){
+    toast('Message déjà analysé — ajustez les quantités directement');
+    return;
+  }
   var r=parseMessage(txt);
   var chips=[];
   if(r.name) chips.push('Client : '+r.name);
@@ -1426,8 +1520,11 @@ function analyse(){
   if(r.name && !document.getElementById('cName').value) document.getElementById('cName').value=r.name;
   if(r.phone && !document.getElementById('cPhone').value) document.getElementById('cPhone').value=r.phone;
   if(r.city && !document.getElementById('cAddr').value) document.getElementById('cAddr').value=r.city;
+  lastParse={txt:txt,lines:[]};
   r.items.forEach(function(i){
-    form.lines.push({catId:i.catId,desc:i.desc,unit:i.unit,qty:i.qty,price:i.price,grp:i.grp||'mo'});
+    var line={catId:i.catId,desc:i.desc,unit:i.unit,qty:i.qty,price:i.price,grp:i.grp||'mo'};
+    lastParse.lines.push(line);
+    form.lines.push(line);
   });
   renderLines();
   if(r.items.length) toast(r.items.length+' ligne(s) ajoutée(s) — à vérifier');
