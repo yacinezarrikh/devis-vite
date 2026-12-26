@@ -337,7 +337,9 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc .ment,.doc .cment,.doc .bment{break-inside:avoid;page-break-inside:avoid}
   .doc .tot,.doc .ctot,.doc .btot{break-inside:avoid;page-break-inside:avoid}
   @page{size:A4;margin:11mm}
+  .pgfoot{break-inside:avoid;page-break-inside:avoid;margin:7px 0 0;padding-top:5px;border-top:1px solid #d8dcd8;font-size:.62rem;color:#55605a;text-align:center}
 }
+/* la mesure pour la pagination recopie les règles @media print en fin de feuille (voir buildMeasureCSS) */
 </style>
 </head>
 <body>
@@ -673,7 +675,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   <div class="noprint" style="max-width:820px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="closeDoc()">← Retour</button>
     <button class="btn hide" id="editBtn" onclick="editCurrent()">Modifier</button>
-    <button class="btn primary" onclick="window.print()">Imprimer / PDF</button>
+    <button class="btn primary" onclick="printDoc()">Imprimer / PDF</button>
     <button class="btn" onclick="sendWhatsApp()">Envoyer sur WhatsApp</button>
     <button class="btn" onclick="copyQuoteText()">Copier le texte</button>
     <button class="btn" id="saveBtn" onclick="saveQuote()">Enregistrer et suivre</button>
@@ -966,7 +968,24 @@ var AR={
 "Le bouton": "الزر",
 "ajoute le produit au devis en cours. La croix le supprime de votre liste, pas des devis déjà enregistrés.": "يضيف المنتج إلى العرض الجاري. أما ✕ فيحذفه من قائمتك، لا من العروض المسجلة."
 };
-Object.assign(AR,{"DEVIS": "عرض الثمن", "Date": "التاريخ", "Valable jusqu'au": "صالح حتى", "Devis établi pour": "عرض موجّه إلى", "Chantier": "الورشة", "Désignation": "البيان", "Qté": "الكمية", "P.U.": "الثمن", "Total": "المجموع", "Sous-total": "المجموع الفرعي", "Sous-total matériaux": "مجموع المواد", "Sous-total main d'œuvre": "مجموع اليد العاملة", "Sous-total main d’œuvre": "مجموع اليد العاملة", "MATÉRIAUX": "المواد", "MAIN D’ŒUVRE": "اليد العاملة", "Bon pour accord (client)": "موافقة العميل", "Nom, date et signature :": "الاسم والتاريخ والتوقيع:", "Cachet et signature :": "الطابع والتوقيع:", "Devis gratuit, sans engagement.": "عرض مجاني، بدون التزام.", "Révision": "المراجعة", "Votre entreprise": "مقاولتك", "Devis valable": "العرض صالح", "Valable": "صالح", "Vos devis": "عروضك", "En attente": "في الانتظار", "Gagné ce mois": "مكسوب هذا الشهر", "Taux de réussite": "نسبة النجاح", "À relancer": "للتذكير", "À suivre": "للمتابعة", "Envoyé": "مُرسل", "Envoyés": "مُرسلة", "Gagné": "مكسوب", "Gagnés": "مكسوبة", "Perdu": "خاسر", "Perdus": "خاسرة", "Relancer": "تذكير", "Réouvrir": "إعادة الفتح", "Dupliquer": "نسخ", "aujourd'hui": "اليوم", "Relance dans 2 j": "تذكير بعد يومين", "Rien ici pour l'instant.": "لا شيء هنا حالياً.", "Vos devis apparaissent dès que vous en enregistrez un. Le suivi, c'est l'argent qui dort dans les devis oubliés.": "تظهر عروضك بمجرد تسجيل واحد. المتابعة هي المال الذي ينام في العروض المنسية.", "Créer un devis": "إنشاء عرض", "Devis D001 enregistré — suivi activé": "تم تسجيل العرض — المتابعة مفعّلة", "Vos données": "بياناتك", "Tout reste sur ce téléphone ou cet ordinateur. Aucun compte, aucun serveur. Exportez une sauvegarde de temps en temps.": "كل شيء يبقى في هذا الهاتف أو الحاسوب. بدون حساب وبدون خادم. صدّر نسخة احتياطية من وقت لآخر.", "Exporter (fichier)": "تصدير (ملف)", "Importer": "استيراد", "Copie automatique": "نسخة تلقائية", "Restaurer cette copie": "استعادة هذه النسخة", "Aucune copie pour l'instant. Elle se fait à l'ouverture de l'app et avant chaque import ou effacement.": "لا نسخة حتى الآن. تُؤخذ عند فتح التطبيق وقبل كل استيراد أو مسح.", "Vos modifications ne sont pas enregistrées.": "تعديلاتك غير مسجلة.", "Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.": "ذاكرة المتصفح ممتلئة أو محجوبة (تصفح خاص). صدّر عروضك ثم أفرغ مساحة.", "Exporter": "تصدير", "Ces informations s'impriment en haut de chaque devis.": "هذه المعلومات تُطبع في أعلى كل عرض.", "Forme juridique": "الشكل القانوني", "Capital (DH)": "الرأسمال (درهم)", "ICE (15 chiffres)": "ICE (15 رقماً)", "Identifiant fiscal (IF)": "المعرّف الضريبي (IF)", "RC": "السجل التجاري", "Ville du RC": "مدينة السجل التجاري", "Taxe professionnelle (TP)": "الضريبة المهنية (TP)", "CNSS (facultatif)": "CNSS (اختياري)", "RIB / compte bancaire": "RIB / الحساب البنكي", "TVA par défaut": "الضريبة الافتراضية", "Modèle de devis par défaut": "نموذج العرض الافتراضي", "Validité par défaut (jours)": "الصلاحية الافتراضية (أيام)", "Remettre les prix par défaut": "إرجاع الأثمنة الافتراضية", "Vos produits et vos prix": "منتجاتك وأثمنتك", "Ce que vous vendez, avec votre prix. Le devis reprend le prix tel quel : plus rien à retaper.": "ما تبيعه، بثمنك. العرض يأخذ الثمن كما هو: لا شيء يُعاد كتابته.", "La liste de ce que vous vendez et vos prix a son propre onglet, pour l'avoir sous la main pendant un devis.": "قائمة ما تبيعه وأثمنتك لها تبويب خاص، لتكون أمامك أثناء العرض.", "14 produits": "14 منتجاً", "produits": "منتجات", "Aucun produit ne correspond. Ajoutez-le en haut.": "لا منتج مطابق. أضفه من الأعلى.", "Chercher dans mes produits…": "ابحث في منتجاتي…", "Imprimer / PDF": "طبع / PDF", "Envoyer sur WhatsApp": "إرسال عبر واتساب", "Copier le texte": "نسخ النص", "Modèle du devis": "نموذج العرض", "Retour": "رجوع", "Devis copié — collez-le où vous voulez": "تم نسخ العرض — ألصقه حيث تريد", "Le devis est prêt": "العرض جاهز", "Chargement…": "جار التحميل…", "Français": "الفرنسية", "العربية": "العربية", "Langue / اللغة": "اللغة", "Le devis s'imprime dans la langue choisie. Le français reste la langue de départ.": "يُطبع العرض باللغة المختارة. الفرنسية تبقى لغة البداية.", "Langue changée": "تم تغيير اللغة", "Devis Vite v1.6 · copie automatique des données, hors ligne, installable sur le téléphone.": "ديفي فيت — نسخة تلقائية للبيانات، يعمل بدون إنترنت، قابل للتثبيت على الهاتف.", "L'analyse lit les mots et les chiffres du message. Elle ne connaît pas votre chantier : vérifiez chaque quantité et chaque prix avant d'envoyer.": "التحليل يقرأ كلمات وأرقام الرسالة. لا يعرف ورشتك: تحقّق من كل كمية وكل ثمن قبل الإرسال.", "Rien de chiffrable trouvé. Ajoutez les lignes à la main : c'est plus rapide que réécrire le message.": "لم يُعثر على شيء قابل للتقويم. أضف السطور يدوياً: أسرع من إعادة كتابة الرسالة.", "Collez d'abord le message du client": "ألصق رسالة العميل أولاً", "Message déjà analysé — ajustez les quantités directement": "تم تحليل الرسالة — عدّل الكميات مباشرة"});
+Object.assign(AR,{
+ "Restaurer la copie du %1 (%2 devis) ?\n\nVos %3 devis actuels seront remplacés par cette copie.": "استعادة نسخة %1 (%2 عرضاً)؟\n\nعروضك الحالية (%3) ستُستبدل بهذه النسخة.",
+ "Retirer « %1 » de vos produits ? Les devis déjà enregistrés ne changent pas.": "حذف « %1 » من منتجاتك؟ العروض المسجّلة لا تتغيّر.",
+ "Remettre les prix par défaut ? Vos lignes de devis ne changent pas.": "إرجاع الأثمنة الافتراضية؟ سطور عروضك لا تتغيّر.",
+ "Remplacer vos %1 devis par les %2 devis de ce fichier ? Vos données actuelles seront remplacées.": "استبدال عروضك (%1) بعروض هذا الملف (%2)؟ بياناتك الحالية ستُستبدل.",
+ "Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.": "مسح كل العروض والمنتجات والإعدادات؟ لا يمكن التراجع عن هذا.",
+ "Copie restaurée : %1 devis": "تمت استعادة النسخة: %1 عرضاً",
+ "%1 ligne(s) ajoutée(s) — à vérifier": "أُضيف %1 سطر — تحقّق منه",
+ "%1 devis importés": "تم استيراد %1 عرضاً",
+ "Devis %1 enregistré — suivi activé": "العرض %1 مسجّل — المتابعة مفعّلة",
+ "Copie %1 enregistrée — suivi activé": "نسخة %1 مسجّلة — المتابعة مفعّلة",
+ "Marqué gagné 🎉": "تم وسمه مكسوباً 🎉",
+ "Marqué perdu": "تم وسمه خاسراً",
+ "Enregistré — à vérifier : %1": "تم التسجيل — تحقّق من: %1",
+ "Réglages enregistrés": "تم تسجيل الإعدادات",
+ "%1 ajouté au devis": "أُضيف %1 إلى العرض",
+ "%1 ajouté": "أُضيف %1",
+ "Page": "صفحة", "DEVIS": "عرض الثمن", "Date": "التاريخ", "Valable jusqu'au": "صالح حتى", "Devis établi pour": "عرض موجّه إلى", "Chantier": "الورشة", "Désignation": "البيان", "Qté": "الكمية", "P.U.": "الثمن", "Total": "المجموع", "Sous-total": "المجموع الفرعي", "Sous-total matériaux": "مجموع المواد", "Sous-total main d'œuvre": "مجموع اليد العاملة", "Sous-total main d’œuvre": "مجموع اليد العاملة", "MATÉRIAUX": "المواد", "MAIN D’ŒUVRE": "اليد العاملة", "Bon pour accord (client)": "موافقة العميل", "Nom, date et signature :": "الاسم والتاريخ والتوقيع:", "Cachet et signature :": "الطابع والتوقيع:", "Devis gratuit, sans engagement.": "عرض مجاني، بدون التزام.", "Révision": "المراجعة", "Votre entreprise": "مقاولتك", "Devis valable": "العرض صالح", "Valable": "صالح", "Vos devis": "عروضك", "En attente": "في الانتظار", "Gagné ce mois": "مكسوب هذا الشهر", "Taux de réussite": "نسبة النجاح", "À relancer": "للتذكير", "À suivre": "للمتابعة", "Envoyé": "مُرسل", "Envoyés": "مُرسلة", "Gagné": "مكسوب", "Gagnés": "مكسوبة", "Perdu": "خاسر", "Perdus": "خاسرة", "Relancer": "تذكير", "Réouvrir": "إعادة الفتح", "Dupliquer": "نسخ", "aujourd'hui": "اليوم", "Relance dans 2 j": "تذكير بعد يومين", "Rien ici pour l'instant.": "لا شيء هنا حالياً.", "Vos devis apparaissent dès que vous en enregistrez un. Le suivi, c'est l'argent qui dort dans les devis oubliés.": "تظهر عروضك بمجرد تسجيل واحد. المتابعة هي المال الذي ينام في العروض المنسية.", "Créer un devis": "إنشاء عرض", "Devis D001 enregistré — suivi activé": "تم تسجيل العرض — المتابعة مفعّلة", "Vos données": "بياناتك", "Tout reste sur ce téléphone ou cet ordinateur. Aucun compte, aucun serveur. Exportez une sauvegarde de temps en temps.": "كل شيء يبقى في هذا الهاتف أو الحاسوب. بدون حساب وبدون خادم. صدّر نسخة احتياطية من وقت لآخر.", "Exporter (fichier)": "تصدير (ملف)", "Importer": "استيراد", "Copie automatique": "نسخة تلقائية", "Restaurer cette copie": "استعادة هذه النسخة", "Aucune copie pour l'instant. Elle se fait à l'ouverture de l'app et avant chaque import ou effacement.": "لا نسخة حتى الآن. تُؤخذ عند فتح التطبيق وقبل كل استيراد أو مسح.", "Vos modifications ne sont pas enregistrées.": "تعديلاتك غير مسجلة.", "Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.": "ذاكرة المتصفح ممتلئة أو محجوبة (تصفح خاص). صدّر عروضك ثم أفرغ مساحة.", "Exporter": "تصدير", "Ces informations s'impriment en haut de chaque devis.": "هذه المعلومات تُطبع في أعلى كل عرض.", "Forme juridique": "الشكل القانوني", "Capital (DH)": "الرأسمال (درهم)", "ICE (15 chiffres)": "ICE (15 رقماً)", "Identifiant fiscal (IF)": "المعرّف الضريبي (IF)", "RC": "السجل التجاري", "Ville du RC": "مدينة السجل التجاري", "Taxe professionnelle (TP)": "الضريبة المهنية (TP)", "CNSS (facultatif)": "CNSS (اختياري)", "RIB / compte bancaire": "RIB / الحساب البنكي", "TVA par défaut": "الضريبة الافتراضية", "Modèle de devis par défaut": "نموذج العرض الافتراضي", "Validité par défaut (jours)": "الصلاحية الافتراضية (أيام)", "Remettre les prix par défaut": "إرجاع الأثمنة الافتراضية", "Vos produits et vos prix": "منتجاتك وأثمنتك", "Ce que vous vendez, avec votre prix. Le devis reprend le prix tel quel : plus rien à retaper.": "ما تبيعه، بثمنك. العرض يأخذ الثمن كما هو: لا شيء يُعاد كتابته.", "La liste de ce que vous vendez et vos prix a son propre onglet, pour l'avoir sous la main pendant un devis.": "قائمة ما تبيعه وأثمنتك لها تبويب خاص، لتكون أمامك أثناء العرض.", "14 produits": "14 منتجاً", "produits": "منتجات", "Aucun produit ne correspond. Ajoutez-le en haut.": "لا منتج مطابق. أضفه من الأعلى.", "Chercher dans mes produits…": "ابحث في منتجاتي…", "Imprimer / PDF": "طبع / PDF", "Envoyer sur WhatsApp": "إرسال عبر واتساب", "Copier le texte": "نسخ النص", "Modèle du devis": "نموذج العرض", "Retour": "رجوع", "Devis copié — collez-le où vous voulez": "تم نسخ العرض — ألصقه حيث تريد", "Le devis est prêt": "العرض جاهز", "Chargement…": "جار التحميل…", "Français": "الفرنسية", "العربية": "العربية", "Langue / اللغة": "اللغة", "Le devis s'imprime dans la langue choisie. Le français reste la langue de départ.": "يُطبع العرض باللغة المختارة. الفرنسية تبقى لغة البداية.", "Langue changée": "تم تغيير اللغة", "Devis Vite v1.6 · copie automatique des données, hors ligne, installable sur le téléphone.": "ديفي فيت — نسخة تلقائية للبيانات، يعمل بدون إنترنت، قابل للتثبيت على الهاتف.", "L'analyse lit les mots et les chiffres du message. Elle ne connaît pas votre chantier : vérifiez chaque quantité et chaque prix avant d'envoyer.": "التحليل يقرأ كلمات وأرقام الرسالة. لا يعرف ورشتك: تحقّق من كل كمية وكل ثمن قبل الإرسال.", "Rien de chiffrable trouvé. Ajoutez les lignes à la main : c'est plus rapide que réécrire le message.": "لم يُعثر على شيء قابل للتقويم. أضف السطور يدوياً: أسرع من إعادة كتابة الرسالة.", "Collez d'abord le message du client": "ألصق رسالة العميل أولاً", "Message déjà analysé — ajustez les quantités directement": "تم تحليل الرسالة — عدّل الكميات مباشرة"});
 Object.assign(AR,{"Devis Vite v1.7 · français et arabe, devis imprimé dans la langue choisie.": "ديفي فيت — بالفرنسية والعربية، العرض يُطبع باللغة المختارة."});
 Object.assign(AR,{"nom de l’entreprise": "اسم المقاولة", "téléphone": "الهاتف", "ICE": "ICE", "IF": "IF", "RC": "RC", "taxe professionnelle": "الضريبة المهنية", "Réglages": "الإعدادات"});
 Object.assign(AR,{"Ajouter un produit": "إضافة منتج", "Déplacement / visite technique": "التنقل / الزيارة التقنية", "Déplacement / visite technique inclus": "التنقل والزيارة التقنية مشمولان"});
@@ -974,6 +993,12 @@ Object.assign(AR,{"ICE": "ICE", "← Retour": "→ رجوع", "Retour": "رجو�
 Object.assign(AR,{"Remise": "التخفيض", "Total HT": "المجموع بدون ضريبة", "Acompte": "التسبيق", "TVA": "الضريبة"});
 
 function t(s){ return (LANG==='ar' && AR[s]!=null) ? AR[s] : s; }
+/* meme chose pour les phrases a trous : %1, %2... restent dans l'ordre de la langue */
+function t2(s){
+  var out=t(s);
+  for(var i=1;i<arguments.length;i++){ out=out.split('%'+i).join(arguments[i]); }
+  return out;
+}
 function lang(){ return LANG; }
 function setLang(l){
   LANG=(l==='ar')?'ar':'fr';
@@ -1171,7 +1196,7 @@ function restoreBackup(){
   if(!b||b.bad){ paintBackup(); toast('Copie automatique illisible — rien n\'a été touché'); return; }
   var d=b.at?new Date(b.at):null;
   var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
-  if(!confirm('Restaurer la copie du '+when+' ('+b.n+' devis) ?\n\nVos '+S.quotes.length+' devis actuels seront remplacés par cette copie.')) return;
+  if(!confirm(t2('Restaurer la copie du %1 (%2 devis) ?\n\nVos %3 devis actuels seront remplacés par cette copie.',when,b.n,S.quotes.length))) return;
   var prev=S;
   snapBackup('avant restauration');
   try{
@@ -1184,7 +1209,7 @@ function restoreBackup(){
     S=back;
     currentDoc=null; editing=null; editingDate=null; duplicating=false;
     form=newForm(); renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls(); go('quotes');
-    toast('Copie restaurée : '+S.quotes.length+' devis');
+    toast(t2('Copie restaurée : %1 devis',S.quotes.length));
   }catch(e){
     S=prev; save(); toast('Copie illisible — rien n\'a été touché');
   }
@@ -1393,6 +1418,31 @@ function parseMessage(txt){
 /* ---------- form render ---------- */
 function renderCatalogPicker(){
   if(LANG==='ar') setTimeout(function(){ translateDom(document.body); },0); renderProd(); if(document.getElementById('pickList')) renderPick(); }
+function descDir(v){
+  var m=String(v==null?'':v).match(/[A-Za-z\u0600-\u06FF]/);
+  return (m && /[A-Za-z]/.test(m[0]))?'ltr':'rtl';
+}
+function descHTML(v){
+  var raw=String(v==null?'':v);
+  if(LANG!=='ar') return esc(raw);
+  /* chaque morceau latin ou chiffre est isolé : l'ordre logique est gardé dans une ligne mixte */
+  return raw.split(/(\s+)/).map(function(w){
+    if(!w) return '';
+    if(/^\s+$/.test(w)) return w;
+    if(/[\u0600-\u06FF]/.test(w)) return esc(w);
+    return '<bdi>'+esc(w)+'</bdi>';
+  }).join('');
+}
+function descHTMLText(v){
+  var raw=String(v==null?'':v);
+  if(LANG!=='ar') return raw;
+  return raw.split(/(\s+)/).map(function(w){
+    if(!w) return '';
+    if(/^\s+$/.test(w)) return w;
+    if(/[\u0600-\u06FF]/.test(w)) return w;
+    return '\u2066'+w+'\u2069';
+  }).join('');
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function lineRow(l,i){
   return '<div class="line">'+
@@ -1463,13 +1513,13 @@ function prodDel(el){
   var i=Number(el.getAttribute('data-i'));
   if(!S.catalog[i]) return;
   var c=S.catalog[i];
-  if(!confirm('Retirer « '+c.label+' » de vos produits ? Les devis déjà enregistrés ne changent pas.')) return;
+  if(!confirm(t2('Retirer « %1 » de vos produits ? Les devis déjà enregistrés ne changent pas.',c.label))) return;
   S.catalog.splice(i,1); save(); renderProd(); renderLines(); toast('Produit retiré');
 }
 function prodAdd(el){
   var i=Number(el.getAttribute('data-i')); var c=S.catalog[i]; if(!c) return;
   form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:c.grp||'mo'});
-  renderLines(); toast(c.label.slice(0,28)+' ajouté au devis');
+  renderLines(); toast(t2('%1 ajouté au devis',c.label.slice(0,28)));
 }
 function openProdPicker(btn){
   pickGrp=(btn&&btn.getAttribute('data-g'))||'mo'; pickQuery='';
@@ -1518,7 +1568,7 @@ function pickAdd(el){
   var i=Number(el.getAttribute('data-i')); var c=S.catalog[i]; if(!c) return;
   var g=pickGrp||c.grp||'mo';
   form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:g});
-  renderLines(); toast(c.label.slice(0,26)+' ajouté');
+  renderLines(); toast(t2('%1 ajouté',c.label.slice(0,26)));
 }
 function setDiscount(el){
   var v=numVal(el.value); if(v==='') v=0;
@@ -1769,7 +1819,7 @@ function analyse(){
     form.lines.push(line);
   });
   renderLines();
-  if(r.items.length) toast(r.items.length+' ligne(s) ajoutée(s) — à vérifier');
+  if(r.items.length) toast(t2('%1 ligne(s) ajoutée(s) — à vérifier',r.items.length));
 }
 function loadExample(){
   document.getElementById('pasteBox').value='Salam khoya, bghit devis l dar jdida f Kenitra: sbaqa dial salon 28 m2 + plafond 28 m2, zellige f koujina 14 m2, w bghit tzid serrure connectee 1. Ana smiti Karim, 0661234567. Chhal ghadi ykoun w chhal dial wa9t?';
@@ -1871,7 +1921,7 @@ function docClassique(q){
     var ls=rowsFor(grp);
     if(!ls.length) return '';
     var body=ls.map(function(l){
-      return '<tr><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
     }).join('');
     return '<table><thead><tr><th colspan="4" style="background:#12211c;color:#fff;letter-spacing:.06em">'+title+'</th></tr>'+
       '<tr><th>'+t('Désignation')+'</th><th class="n">'+t('Qté')+'</th><th class="n">'+t('P.U.')+'</th><th class="n">'+t('Total')+'</th></tr></thead><tbody>'+body+
@@ -1912,7 +1962,7 @@ function docCompact(q){
   var ment=legalMentionsHTML(q), lf=legalFormHTML(s);
   var rows=(q.lines||[]).map(function(l){
     var grp=(l.grp||'mo');
-    return '<tr><td>'+esc(l.desc||'—')+'</td><td class="cat'+(grp==='mo'?' mo':'')+'">'+(grp==='mat'?'Mat.':'M.O.')+'</td>'+
+    return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="cat'+(grp==='mo'?' mo':'')+'">'+(grp==='mat'?'Mat.':'M.O.')+'</td>'+
       '<td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
   }).join('');
   var cl=clientBitsHTML(q);
@@ -1944,7 +1994,7 @@ function docBandeau(q){
     var ls=(q.lines||[]).filter(function(l){return (l.grp||'mo')===grp;});
     if(!ls.length) return '';
     var body=ls.map(function(l){
-      return '<tr><td>'+esc(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
     }).join('');
     return '<table><thead><tr><th colspan="4">'+title+'</th></tr><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+body+
       '<tr><td colspan="3" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr></tbody></table>';
@@ -1972,6 +2022,152 @@ function docBandeau(q){
     '</div>'+
   '</div>';
 }
+/* ---------- pagination : numeros de page sur les devis longs ---------- */
+var PG_STATE=null;
+function mmpx(mm){ return mm*96/25.4; }
+function docEl(){ return document.querySelector('#docBody .doc'); }
+function restorePaging(){
+  if(!PG_STATE) return;
+  var doc=PG_STATE.doc;
+  doc.innerHTML='';
+  PG_STATE.nodes.forEach(function(n){ doc.appendChild(n); });
+  PG_STATE=null;
+}
+/* mesure dans une iframe large comme une page A4 : les media queries de l'ecran
+   (telephone) ne s'appliquent pas, et les regles @media print sont recopiees
+   en dernier, donc la hauteur mesuree est celle de l'impression. */
+function pgMeasureFrame(doc){
+  var f=document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;left:-99999px;top:0;border:0;width:'+Math.round(mmpx(210))+'px;height:'+Math.round(mmpx(297))+'px';
+  document.body.appendChild(f);
+  var fd=f.contentDocument;
+  fd.open(); fd.write('<!doctype html><html><head><base href="'+document.baseURI+'"></head><body></body></html>'); fd.close();
+  Array.prototype.forEach.call(document.querySelectorAll('style,link[rel="stylesheet"]'),function(n){
+    try{ fd.head.appendChild(n.cloneNode(true)); }catch(e){}
+  });
+  var css='';
+  Array.prototype.forEach.call(document.styleSheets,function(sh){
+    var rules; try{ rules=sh.cssRules; }catch(e){ return; }
+    Array.prototype.forEach.call(rules,function(r){
+      if(r.type===4 && /print/.test((r.conditionText||(r.media&&r.media.mediaText)||''))){
+        Array.prototype.forEach.call(r.cssRules,function(rr){
+          if(rr.type!==1||!rr.selectorText) return;
+          css+=rr.selectorText.split(',').map(function(x){return ':where(body.pgmeas) '+x.replace(/^\s+/,'');}).join(',')+'{'+rr.style.cssText+'}';
+        });
+      }
+    });
+  });
+  var st=fd.createElement('style'); st.textContent=css; fd.head.appendChild(st);
+  fd.body.className='pgmeas';
+  var c=doc.cloneNode(true);
+  c.style.width=mmpx(188)+'px';
+  fd.body.appendChild(c);
+  return {frame:f,doc:c};
+}
+function pgH(el,w){
+  var cs=w.getComputedStyle(el);
+  return el.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+}
+/* l'impression cale chaque ligne sur des pixels entiers : on mesure large */
+function pgU(h){ return Math.ceil(h)+0.5; }
+function pgURow(h){ return Math.ceil(h)+1.5; }
+function paginateForPrint(){
+  var doc=docEl();
+  if(!doc||PG_STATE) return;
+  if(!doc.getBoundingClientRect().height) return;
+  var m=pgMeasureFrame(doc), md=m.doc, mw=m.frame.contentWindow;
+  var probe=mw.document.createElement('div');
+  probe.className='pgfoot'; probe.textContent=t('Page')+' 1 / 2';
+  mw.document.body.appendChild(probe);
+  var limit=mmpx(275)-pgU(pgH(probe,mw))-mmpx(10);
+  /* 1. decouper en unites : un bloc, ou les lignes d'un tableau trop haut,
+        en gardant la chaine des parents pour reconstruire la mise en page. */
+  var units=[];
+  (function walk(el,chain){
+    Array.prototype.forEach.call(el.children,function(ch){
+      var h=pgU(pgH(ch,mw)), c=chain.concat([ch]);
+      if(ch.tagName==='TABLE'&&h>limit){
+        units.push({kind:'table',el:ch,chain:c,h:0});
+        Array.prototype.forEach.call(ch.querySelectorAll('tbody > tr'),function(tr){
+          units.push({kind:'row',el:tr,chain:c,h:pgURow(tr.getBoundingClientRect().height)});
+        });
+      } else if(h>limit&&ch.children.length){
+        walk(ch,c);
+      } else units.push({kind:'block',el:ch,chain:c,h:h});
+    });
+  })(md,[]);
+  m.frame.parentNode.removeChild(m.frame);
+  if(!units.length) return;
+  /* 2. repartir les unites en pages */
+  var pages=[], pageNodes=null, open=[], used=0;
+  function newPage(){ pageNodes=[]; pages.push(pageNodes); used=0; open=[]; }
+  function mount(chain){
+    var i=0;
+    while(i<open.length&&open[i].el===chain[i]) i++;
+    open.length=i;
+    for(;i<chain.length;i++){
+      var el=chain[i], clone;
+      if(el.tagName==='TABLE'){
+        clone=el.cloneNode(false);
+        var cg=el.querySelector('colgroup'); if(cg) clone.appendChild(cg.cloneNode(true));
+        var th=el.querySelector('thead'); if(th) clone.appendChild(th.cloneNode(true));
+        var tb=document.createElement('tbody'); clone.appendChild(tb);
+        open.push({el:el,mount:tb,node:clone});
+      } else {
+        clone=el.cloneNode(false);
+        open.push({el:el,mount:clone,node:clone});
+      }
+      if(i>0) open[i-1].mount.appendChild(clone); else pageNodes.push(clone);
+    }
+    return open.length?open[open.length-1].mount:null;
+  }
+  newPage();
+  for(var ui=0;ui<units.length;ui++){
+    var u=units[ui];
+    /* en-tete de tableau en bas de page : on ne laisse pas l'en-tete seul avec une ligne */
+    var lastOpen=open.length?open[open.length-1]:null;
+    if(u.kind==='row'&&units[ui+1]&&units[ui+1].kind==='row'&&lastOpen&&lastOpen.el.tagName==='TABLE'
+       &&lastOpen.mount&&lastOpen.mount.children.length===0&&used+2*u.h>limit&&(pageNodes.length||open.length)) newPage();
+    if(used+u.h>limit&&(pageNodes.length||open.length)) newPage();
+    if(u.kind==='table'){
+      var tb=mount(u.chain);
+      var th=u.el.querySelector('thead');
+      used+=th?th.getBoundingClientRect().height:0;
+      if(!tb) { /* table sans tbody : rien a remplir */ }
+    } else if(u.kind==='row'){
+      var tb2=mount(u.chain);
+      if(tb2) tb2.appendChild(u.el.cloneNode(true));
+      used+=u.h;
+    } else {
+      var mnt=mount(u.chain.slice(0,-1));
+      var node=u.el.cloneNode(true);
+      if(mnt) mnt.appendChild(node); else pageNodes.push(node);
+      used+=u.h;
+    }
+  }
+  if(pages.length<2) return;
+  /* 3. pied de page et saut de page */
+  var saved=Array.prototype.slice.call(doc.childNodes);
+  var total=pages.length;
+  pages.forEach(function(nodes,i){
+    var f=document.createElement('div');
+    f.className='pgfoot';
+    f.textContent=t('Page')+' '+(i+1)+' / '+total;
+    nodes.push(f);
+  });
+  PG_STATE={doc:doc,nodes:saved};
+  doc.innerHTML='';
+  pages.forEach(function(nodes,i){
+    nodes.forEach(function(n,idx){
+      if(idx===0&&i>0){ n.style.breakBefore='page'; n.style.pageBreakBefore='always'; }
+      doc.appendChild(n);
+    });
+  });
+}
+function printDoc(){ paginateForPrint(); window.print(); }
+window.addEventListener('beforeprint',function(){ paginateForPrint(); });
+window.addEventListener('afterprint',function(){ restorePaging(); });
 function docHTML(q){
   var lay=(q&&q.layout)||(S.settings&&S.settings.layout)||'classique';
   if(lay==='compact') return docCompact(q);
@@ -2011,7 +2207,7 @@ function preview(){
   document.getElementById('editBtn').classList.add('hide');
   window.scrollTo(0,0);
 }
-function closeDoc(){ document.getElementById('docSheet').classList.add('hide'); currentDoc=null; }
+function closeDoc(){ restorePaging(); document.getElementById('docSheet').classList.add('hide'); currentDoc=null; }
 function paintSaveBtn(){
   var b=document.getElementById('saveBtn'); if(!b) return;
   b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
@@ -2068,7 +2264,7 @@ function quoteText(q){
     if(!ls.length) return;
     L.push('*'+g[1]+'*');
     ls.forEach(function(l){
-      L.push('• '+l.desc+' — '+(l.qty||'')+' '+(l.unit||'')+' × '+money(l.price)+' = '+money(lineTotal(l)));
+      L.push('• '+descHTMLText(l.desc)+' — '+(l.qty||'')+' '+(l.unit||'')+' × '+money(l.price)+' = '+money(lineTotal(l)));
     });
     L.push(LB.sub+' : '+money(groupTotals(q,g[0])));
     L.push('');
@@ -2221,7 +2417,7 @@ function saveQuote(){
   S.quotes.unshift(q); S.nextNo++; save();
   editing=null; editingDate=null; duplicating=false;
   currentDoc=null; closeDoc(); resetForm(); go('quotes');
-  toast((wasDupe?'Copie ':'Devis ')+q.no+' enregistré — suivi activé');
+  toast(wasDupe?t2('Copie %1 enregistrée — suivi activé',q.no):t2('Devis %1 enregistré — suivi activé',q.no));
 }
 function resetForm(){
   form=newForm(); currentDoc=null;
@@ -2290,7 +2486,7 @@ function renderQuotes(){
 }
 function byId(id){return S.quotes.filter(function(q){return q.id===id;})[0];}
 function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); translateDom(document.getElementById('docBody')); renderDocTools(); translateDom(document.getElementById('docSheet')); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('editBtn').classList.remove('hide'); document.getElementById('docSheet').classList.remove('hide'); }
-function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu'); }
+function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu')); }
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
 function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm('Supprimer le devis '+q.no+' ?')) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
 function relance(id){
@@ -2377,7 +2573,7 @@ function saveSettings(){
   if(s.ice && !/^[0-9]{9,15}$/.test(s.ice.replace(/\s/g,''))) warn.push('ICE : 9 à 15 chiffres');
   if(s.phone && s.phone.replace(/\D/g,'').length<9) warn.push('téléphone trop court');
   if(s.ifNo && !/^[0-9]{6,10}$/.test(s.ifNo.replace(/\s/g,''))) warn.push('IF : chiffres attendus');
-  toast(warn.length?('Enregistré — à vérifier : '+warn.join(', ')):'Réglages enregistrés');
+  toast(warn.length?t2('Enregistré — à vérifier : %1',warn.join(', ')):t('Réglages enregistrés'));
 }
 function renderCatalog(){ renderProd(); }
 
@@ -2393,7 +2589,7 @@ function addCatalog(){
   renderProd(); renderLines(); toast('Produit ajouté');
 }
 function resetCatalog(){
-  if(!confirm('Remettre les prix par défaut ? Vos lignes de devis ne changent pas.')) return;
+  if(!confirm(t('Remettre les prix par défaut ? Vos lignes de devis ne changent pas.'))) return;
   S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG)); save(); renderProd(); renderLines(); toast('Liste remise à zéro');
 }
 function exportData(){
@@ -2417,7 +2613,7 @@ function importData(input){
       fail('Fichier non reconnu : ce n\'est pas un export Devis Vite'); return;
     }
     var nb=d.quotes.length;
-    if(!confirm('Remplacer vos '+S.quotes.length+' devis par les '+nb+' devis de ce fichier ? Vos données actuelles seront remplacées.')){ try{input.value='';}catch(e){} return; }
+    if(!confirm(t2('Remplacer vos %1 devis par les %2 devis de ce fichier ? Vos données actuelles seront remplacées.',S.quotes.length,nb))){ try{input.value='';}catch(e){} return; }
     var prev=S;
     snapBackup('avant import');
     try{
@@ -2431,7 +2627,7 @@ function importData(input){
       currentDoc=null; editing=null; editingDate=null; duplicating=false;
       renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
       form=newForm(); go('quotes');
-      toast(nb+' devis importés');
+      toast(t2('%1 devis importés',nb));
     }catch(e){
       S=prev; save();
       fail('Import annulé : fichier illisible');
@@ -2441,7 +2637,7 @@ function importData(input){
   r.readAsText(f);
 }
 function wipe(){
-  if(!confirm('Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.')) return;
+  if(!confirm(t('Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.'))) return;
   snapBackup('avant effacement');
   try{localStorage.removeItem(KEY);}catch(e){}
   S=null; load(); form=newForm(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); go('new'); toast('Tout est effacé');
