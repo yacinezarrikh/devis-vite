@@ -25,6 +25,13 @@ Les devis enregistrés en v1.1 s’ouvrent sans changement (migration automatiqu
 - Le catalogue quitte les Réglages (il y garde un raccourci) : les prix se gèrent là où on les utilise.
 - Sur téléphone l’en-tête garde le logo et les quatre onglets, sans débordement.
 
+## v1.4 — modifier et dupliquer un devis
+
+- **Modifier** un devis déjà enregistré (bouton dans le Suivi, ou depuis le devis lui-même) : le client, les lignes, la remise, la TVA, le modèle et les conditions reviennent dans le formulaire. Le numéro, la date d’envoi, le statut et les relances sont conservés, et le devis passe en **révision 2, 3…** avec la date de mise à jour imprimée.
+- **Dupliquer** : reprend un devis (souvent un devis gagné, pour un autre client) en nouveau devis avec son propre numéro et son suivi à zéro. L’original ne bouge pas.
+- « Annuler » en haut du formulaire quitte la modification sans rien toucher.
+- Le bouton d’enregistrement change de libellé : *Enregistrer les modifications* ou *Enregistrer la copie*.
+
 ## Développement
 
 Un seul fichier. Modifier `index.html`, puis publier sur la branche `main` (GitHub Pages).
