@@ -904,7 +904,7 @@ function paintBackup(){
   var el=document.getElementById('backupInfo'), btn=document.getElementById('backupBtn');
   if(!el) return;
   var b=backupInfo();
-  if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait toute seule à chaque enregistrement.'; if(btn) btn.classList.add('hide'); return; }
+  if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait à l\'ouverture de l\'app et avant chaque import ou effacement.'; if(btn) btn.classList.add('hide'); return; }
   if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
   var d=b.at?new Date(b.at):null;
   var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
