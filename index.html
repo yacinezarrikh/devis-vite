@@ -113,7 +113,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .warn{background:var(--amber-soft);border:1px solid #f0dcb6;color:#7a4c07;border-radius:11px;padding:10px 12px;font-size:.84rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hide{display:none!important}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#12211c;color:#fff;padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-width:calc(100% - 24px);text-align:center;background:#12211c;color:#fff;padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 /* grouped lines + company blocks */
@@ -195,7 +195,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .pickrow .pp{font-size:.82rem;font-weight:700;white-space:nowrap}
 .pickrow .pg{font-size:.66rem;font-weight:700;color:var(--ink-2);background:#eceeec;border-radius:6px;padding:2px 5px}
 #pickSheet.hide{display:none!important}
-#storeWarn{position:fixed;left:0;right:0;top:0;z-index:92;background:var(--red);color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:.84rem;line-height:1.35}
+#storeWarn{position:sticky;top:0;left:0;right:0;z-index:92;background:var(--red);color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:.84rem;line-height:1.35}
 #storeWarn.hide{display:none!important}
 #storeWarn .btn{background:#fff;border-color:#fff;color:var(--red);flex:0 0 auto}
 #pickSheet{position:fixed;inset:0;background:rgba(18,33,28,.45);z-index:64}
@@ -299,7 +299,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 }
 @media print{
   body{background:#fff}
-  body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast{display:none!important}
+  body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast,#storeWarn{display:none!important}
   #docSheet{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
   .wrap{padding:0;max-width:none}
   .doc{border:0;border-radius:0;padding:0;max-width:none}
@@ -321,6 +321,10 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 </style>
 </head>
 <body>
+<div id="storeWarn" class="hide" role="alert">
+  <div><b>Vos modifications ne sont pas enregistrées.</b><br>Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.</div>
+  <button class="btn sm" onclick="exportData()">Exporter</button>
+</div>
 <div class="top">
   <div class="top-in">
     <div class="brand"><div class="logo">Dv</div><div>Devis Vite<small>du message au devis envoyé</small></div></div>
@@ -617,7 +621,14 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn danger" onclick="wipe()">Tout effacer</button>
       </div>
       <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(this)">
-      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.5 · hors ligne, installable sur le téléphone, et corrigée sur 14 points d’audit.</p>
+      <div id="backupBox" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="small" style="font-weight:650">Copie automatique</div>
+        <div class="tiny muted" id="backupInfo" style="margin-top:4px">—</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="backupBtn" onclick="restoreBackup()">Restaurer cette copie</button>
+        </div>
+      </div>
+      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.6 · copie automatique des données, hors ligne, installable sur le téléphone.</p>
     </div>
   </section>
 </div>
@@ -655,10 +666,6 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 
 <div id="pickSheet" class="hide"></div>
 
-<div id="storeWarn" class="hide" role="alert">
-  <div><b>Vos modifications ne sont pas enregistrées.</b><br>Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.</div>
-  <button class="btn sm" onclick="exportData()">Exporter</button>
-</div>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
@@ -768,6 +775,7 @@ function tradesInForm(){
 }
 /* ---------- state ---------- */
 var S=null, form=null, currentDoc=null;
+var BACKUP_KEY='devisvite.backup.v1';
 var editing=null, editingDate=null, duplicating=false;
 
 function uid(){return Math.random().toString(36).slice(2,9);}
@@ -780,6 +788,7 @@ function load(){
   if(!S.nextNo) S.nextNo=1;
   migrate();
   save();
+  if((S.quotes||[]).length) snapBackup('ouverture');
 }
 /* v1 -> v2 : artisan/company split, client company, grouped lines. Nothing is dropped. */
 function migrate(){
@@ -867,10 +876,62 @@ function save(){
     var back=localStorage.getItem(KEY);
     if(!back||back.length!==json.length) throw new Error('verify');
     storageWarn(false);
+    paintBackup();
     return true;
   }catch(e){
     storageWarn(true);
     return false;
+  }
+}
+function snapBackup(why){
+  try{
+    var json=JSON.stringify(S);
+    localStorage.setItem(BACKUP_KEY,'{"at":'+Date.now()+',"n":'+((S.quotes||[]).length)+',"why":"'+(why||'')+'","data":'+json+'}');
+  }catch(e){}
+  paintBackup();
+}
+function backupInfo(){
+  var raw=null;
+  try{ raw=localStorage.getItem(BACKUP_KEY); }catch(e){ return null; }
+  if(!raw) return null;
+  try{
+    var b=JSON.parse(raw);
+    if(!b||typeof b!=='object'||!b.data||!Array.isArray(b.data.quotes)) return {bad:true,at:b&&b.at};
+    return {at:b.at,n:b.data.quotes.length,data:b.data};
+  }catch(e){ return {bad:true}; }
+}
+function paintBackup(){
+  var el=document.getElementById('backupInfo'), btn=document.getElementById('backupBtn');
+  if(!el) return;
+  var b=backupInfo();
+  if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait toute seule à chaque enregistrement.'; if(btn) btn.classList.add('hide'); return; }
+  if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
+  var d=b.at?new Date(b.at):null;
+  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
+  el.textContent='Dernière copie : '+when+' · '+b.n+' devis.';
+  if(btn) btn.classList.remove('hide');
+}
+function restoreBackup(){
+  var b=backupInfo();
+  if(!b||b.bad){ paintBackup(); toast('Copie automatique illisible — rien n\'a été touché'); return; }
+  var d=b.at?new Date(b.at):null;
+  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
+  if(!confirm('Restaurer la copie du '+when+' ('+b.n+' devis) ?\n\nVos '+S.quotes.length+' devis actuels seront remplacés par cette copie.')) return;
+  var prev=S;
+  snapBackup('avant restauration');
+  try{
+    S=JSON.parse(JSON.stringify(b.data));
+    migrate();
+    if(!save()){ S=prev; save(); toast('Restauration impossible : le stockage est plein'); return; }
+    var back=null;
+    try{ back=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ back=null; }
+    if(!back||!Array.isArray(back.quotes)){ S=prev; save(); toast('Restauration annulée — rien n\'a été changé'); return; }
+    S=back;
+    currentDoc=null; editing=null; editingDate=null; duplicating=false;
+    form=newForm(); renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls(); go('quotes');
+    toast('Copie restaurée : '+S.quotes.length+' devis');
+  }catch(e){
+    S=prev; save(); toast('Copie illisible — rien n\'a été touché');
   }
 }
 function newForm(){
@@ -1884,6 +1945,7 @@ function relance(id){
 
 /* ---------- settings ---------- */
 function fillSettings(){
+  paintBackup();
   var s=S.settings;
   document.getElementById('sName').value=s.ownerName||'';
   document.getElementById('sCompany').value=s.company||'';
@@ -1988,6 +2050,7 @@ function importData(input){
     var nb=d.quotes.length;
     if(!confirm('Remplacer vos '+S.quotes.length+' devis par les '+nb+' devis de ce fichier ? Vos données actuelles seront remplacées.')){ try{input.value='';}catch(e){} return; }
     var prev=S;
+    snapBackup('avant import');
     try{
       S={version:2,settings:(d.settings&&typeof d.settings==='object')?d.settings:{},catalog:Array.isArray(d.catalog)?d.catalog:[],quotes:d.quotes,nextNo:Number(d.nextNo)||0};
       migrate();
@@ -2010,6 +2073,7 @@ function importData(input){
 }
 function wipe(){
   if(!confirm('Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.')) return;
+  snapBackup('avant effacement');
   try{localStorage.removeItem(KEY);}catch(e){}
   S=null; load(); form=newForm(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); go('new'); toast('Tout est effacé');
 }
