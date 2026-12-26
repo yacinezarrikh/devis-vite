@@ -113,8 +113,9 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .warn{background:var(--amber-soft);border:1px solid #f0dcb6;color:#7a4c07;border-radius:11px;padding:10px 12px;font-size:.84rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hide{display:none!important}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;max-width:calc(100% - 24px);text-align:center;background:#12211c;color:#fff;padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
-.toast.on{opacity:1}
+.toastslot{max-width:820px;margin:0 auto}
+.toast{display:none;background:#12211c;color:#fff;padding:10px 14px;border-radius:10px;font-size:.86rem;text-align:center;margin:8px 12px}
+.toast.on{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 /* grouped lines + company blocks */
 .grpbox{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px;background:#fbfcfb}
@@ -287,6 +288,9 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .prod .prow select{min-height:44px}
   .mini .in,.mini select{min-height:44px}
   .pickrow{min-height:48px}
+  .row.stack560{flex-wrap:wrap;gap:8px}
+  .row.stack560 h2{flex:1 1 100%}
+  .row.stack560 .btn{flex:1 1 100%}
   #newCatUnit,#newCatGrp,#newCatPrice{min-height:44px}
   .prod .prow .pnum{flex:none;width:auto}
   .in,.line .in,.mini .in,.prod .prow .in,.prod .prow select{font-size:16px}
@@ -338,6 +342,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 </div>
 
 <div class="wrap">
+<div class="toastslot" id="toastSlot" style="max-width:820px;margin:0 auto"></div>
   <!-- ============ NEW QUOTE ============ -->
   <section id="view-new">
     <div class="card tight hide" id="editBar" style="border-color:#bcd9cb;background:var(--green-soft)">
@@ -527,7 +532,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     </div>
     <div class="card">
       <div class="row" style="align-items:center">
-        <h2 style="flex:1">Vos devis</h2>
+        <h2 style="flex:1;min-width:0">Vos devis</h2>
         <select id="filterStatus" class="in" style="flex:0 0 170px" onchange="renderQuotes()">
           <option value="open">À suivre</option>
           <option value="all">Tous</option>
@@ -605,7 +610,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     </div>
 
     <div class="card">
-      <div class="row" style="align-items:center">
+      <div class="row stack560" style="align-items:center">
         <h2 style="flex:1">Vos produits et vos prix</h2>
         <button class="btn sm" onclick="go('prod')">Ouvrir</button>
       </div>
@@ -649,6 +654,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <button class="btn" onclick="copyQuoteText()">Copier le texte</button>
     <button class="btn" id="saveBtn" onclick="saveQuote()">Enregistrer et suivre</button>
   </div>
+  <div class="toastslot" id="toastSlotDoc" style="max-width:820px;margin:0 auto"></div>
   <div class="noprint" id="docTools" style="max-width:820px;margin:0 auto 10px">
     <div class="card tight" style="margin:0">
       <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">Modèle du devis</div>
@@ -964,8 +970,14 @@ function addDays(iso,n){
   return d.toISOString().slice(0,10);
 }
 function toast(msg){
-  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
-  clearTimeout(window.__tt); window.__tt=setTimeout(function(){t.classList.remove('on');},2200);
+  var t=document.getElementById('toast'); if(!t) return;
+  t.textContent=msg;
+  var sheet=document.getElementById('docSheet');
+  var open=sheet&&!sheet.classList.contains('hide');
+  var slot=document.getElementById(open?'toastSlotDoc':'toastSlot');
+  if(slot&&t.parentNode!==slot){ slot.appendChild(t); }
+  t.classList.add('on');
+  clearTimeout(window.__tt); window.__tt=setTimeout(function(){t.classList.remove('on');},2400);
 }
 
 /* ---------- line math ---------- */
