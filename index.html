@@ -6,6 +6,28 @@
 <title>Devis Vite — du message WhatsApp au devis envoyé</title>
 <meta name="description" content="Collez le message du client, vérifiez les lignes, envoyez un devis propre en 2 minutes, puis relancez au bon moment.">
 <meta name="theme-color" content="#0f6b4f">
+<link rel="canonical" href="https://yacinezarrikh.github.io/devis-vite/">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devis Vite">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="Devis Vite">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Devis Vite">
+<meta property="og:locale" content="fr_MA">
+<meta property="og:title" content="Devis Vite — du message WhatsApp au devis envoyé">
+<meta property="og:description" content="Collez le message du client, vérifiez les lignes, envoyez un devis propre en 2 minutes. Gratuit, en français, sur le téléphone.">
+<meta property="og:url" content="https://yacinezarrikh.github.io/devis-vite/">
+<meta property="og:image" content="https://yacinezarrikh.github.io/devis-vite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Devis Vite : un devis D001 de 5 677,20 MAD prêt à envoyer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Devis Vite — du message WhatsApp au devis envoyé">
+<meta name="twitter:description" content="Collez le message du client, vérifiez les lignes, envoyez un devis propre en 2 minutes.">
+<meta name="twitter:image" content="https://yacinezarrikh.github.io/devis-vite/og-image.png">
 <style>
 :root{
   --ink:#12211c; --ink-2:#4a5a54; --line:#dfe5e1; --bg:#f2f4f2; --card:#fff;
@@ -162,23 +184,33 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .prod .pname{font-weight:600}
 .prod .prow{display:flex;gap:6px;align-items:center}
 .prod .prow .in{flex:1 1 auto;min-width:0}
-.prod .prow .in[type=number]{flex:0 0 88px}
-.prod .prow select{flex:0 0 76px;padding:7px 6px;font-size:.82rem}
+.prod .prow .pnum{flex:0 0 92px}
+.prod .prow .punit{flex:0 0 84px;padding:7px 6px;font-size:.82rem}
+.prod .prow .pgrp{flex:0 0 128px;padding:7px 6px;font-size:.82rem}
 .prod .prow .btn{flex:0 0 auto;padding:7px 10px}
+.prod .addlbl{display:none}
 .pickbox{position:fixed;left:0;right:0;bottom:0;z-index:65;background:#fff;border-radius:16px 16px 0 0;padding:14px;box-shadow:0 -8px 30px rgba(18,33,28,.18);max-height:88vh;display:flex;flex-direction:column}
 .pickrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:6px}
 .pickrow .pl{flex:1;font-weight:600;min-width:0}
 .pickrow .pp{font-size:.82rem;font-weight:700;white-space:nowrap}
 .pickrow .pg{font-size:.66rem;font-weight:700;color:var(--ink-2);background:#eceeec;border-radius:6px;padding:2px 5px}
 #pickSheet.hide{display:none!important}
+#storeWarn{position:fixed;left:0;right:0;top:0;z-index:92;background:var(--red);color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:.84rem;line-height:1.35}
+#storeWarn.hide{display:none!important}
+#storeWarn .btn{background:#fff;border-color:#fff;color:var(--red);flex:0 0 auto}
 #pickSheet{position:fixed;inset:0;background:rgba(18,33,28,.45);z-index:64}
 @media(max-width:560px){
   .brand>div+div{display:none}
   .top-in{gap:8px}
   .tabs{margin-left:auto;gap:3px;padding:3px}
   .tabs button{padding:7px 9px;font-size:.8rem}
-  .prod .prow select{flex:0 0 70px}
-  .prod .prow .in[type=number]{flex:0 0 76px}
+  .prod .prow{display:grid;grid-template-columns:1fr 96px 84px;grid-template-areas:"price unit grp" "add add del";gap:6px}
+  .prod .prow .pnum{grid-area:price}
+  .prod .prow .punit{grid-area:unit;flex:none;width:auto}
+  .prod .prow .pgrp{grid-area:grp;flex:none;width:auto}
+  .prod .prow .pdel{grid-area:del}
+  .prod .prow .padd{grid-area:add;justify-content:flex-start}
+  .prod .addlbl{display:inline}
 }
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:.78rem;font-weight:600;color:var(--ink-2);text-align:left}
 .chip.on{background:var(--green-soft);border-color:#bcd9cb;color:var(--green)}
@@ -245,6 +277,20 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc.lay-bandeau table{font-size:.76rem}
   .doc.lay-bandeau .bcond,.doc.lay-compact .ccond{font-size:.68rem}
 }
+/* ---------- confort de frappe : cibles tactiles et zoom iOS ---------- */
+.prod .prow .pnum{flex:0 0 88px}
+@media(max-width:560px){
+  .tabs button{min-height:44px}
+  .chip,.laybar .chip{min-height:44px;padding:10px 12px}
+  .btn.sm{min-height:44px;padding:10px 12px}
+  .prod .prow .btn{min-width:44px;min-height:44px;padding:10px}
+  .prod .prow select{min-height:44px}
+  .mini .in,.mini select{min-height:44px}
+  .pickrow{min-height:48px}
+  #newCatUnit,#newCatGrp,#newCatPrice{min-height:44px}
+  .prod .prow .pnum{flex:none;width:auto}
+  .in,.line .in,.mini .in,.prod .prow .in,.prod .prow select{font-size:16px}
+}
 @media print{
   .doc.lay-bandeau .bband{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc.lay-bandeau .btot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -261,14 +307,16 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   .doc th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc table{page-break-inside:auto}
   .doc tr{page-break-inside:avoid}
-  .doc{font-size:.94em}
-  .doc .dhead{margin-bottom:10px;padding-bottom:8px}
-  .doc th,.doc td{padding:5px 5px}
+  .doc{font-size:.92em}
+  .doc .dhead{margin-bottom:8px;padding-bottom:6px}
+  .doc .cond{font-size:.72rem;line-height:1.34;margin-top:8px;padding-top:6px}
+  .doc .sign,.doc .csign,.doc .bsign{margin-top:8px;padding-top:6px}
+  .doc th,.doc td{padding:4px 5px}
   .doc table{margin:6px 0}
   .doc .cond{margin-top:10px;padding-top:8px}
   .doc .ment,.doc .cment,.doc .bment{break-inside:avoid;page-break-inside:avoid}
   .doc .tot,.doc .ctot,.doc .btot{break-inside:avoid;page-break-inside:avoid}
-  @page{size:A4;margin:12mm}
+  @page{size:A4;margin:11mm}
 }
 </style>
 </head>
@@ -402,7 +450,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <div class="step"><div class="num">5</div><div style="flex:1">
         <h2>Le prix</h2>
         <div class="row" style="margin-top:8px">
-          <div><label class="f" for="disc">Remise (%)</label><input id="disc" class="in" type="number" min="0" max="100" step="1" value="0" oninput="recalc()"></div>
+          <div><label class="f" for="disc">Remise (%)</label><input id="disc" class="in" type="text" inputmode="numeric" value="0" oninput="setDiscount(this)" onblur="this.value=form.discount"></div>
           <div><label class="f" for="tvaRate">TVA</label><select id="tvaRate" class="in" onchange="setTvaRate(this.value)"><option value="20">TVA 20 %</option><option value="14">TVA 14 %</option><option value="10">TVA 10 %</option><option value="7">TVA 7 %</option><option value="0">Sans TVA</option></select></div>
         </div>
         <div id="totals" style="margin-top:12px"></div>
@@ -445,14 +493,14 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <div style="margin-top:10px">
         <input id="newCatLabel" class="in" placeholder="Nouveau produit ou prestation" dir="auto">
         <div class="mini" style="margin-top:6px">
-          <select id="newCatUnit" class="in" style="flex:1 1 70px"><option>m²</option><option>ml</option><option>u</option><option>h</option><option>forfait</option><option>jour</option></select>
-          <input id="newCatPrice" class="in" type="number" inputmode="decimal" placeholder="Prix" style="flex:1 1 80px">
-          <select id="newCatGrp" class="in" style="flex:1 1 70px"><option value="mo">M.O.</option><option value="mat">Mat.</option></select>
+          <select id="newCatUnit" class="in" style="flex:1 1 84px"><option>m²</option><option>ml</option><option>u</option><option>h</option><option>forfait</option><option>jour</option></select>
+          <input id="newCatPrice" class="in" type="text" inputmode="decimal" placeholder="Prix" style="flex:1 1 80px">
+          <select id="newCatGrp" class="in" style="flex:1 1 84px"><option value="mo">M.O.</option><option value="mat">Mat.</option></select>
           <button class="btn sm primary" style="flex:0 0 auto" onclick="addCatalog()">Ajouter</button>
         </div>
       </div>
       <div class="mini" style="margin-top:10px;align-items:center">
-        <input id="prodSearch" class="in" placeholder="Chercher dans mes produits…" oninput="renderProd()" dir="auto" style="flex:1">
+        <input id="prodSearch" class="in" placeholder="Chercher un produit…" oninput="renderProd()" dir="auto" style="flex:1">
         <span class="tiny muted" id="prodCount"></span>
       </div>
     </div>
@@ -569,7 +617,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn danger" onclick="wipe()">Tout effacer</button>
       </div>
       <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(this)">
-      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.4 · un devis envoyé se modifie ou se copie sans tout retaper.</p>
+      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.5 · hors ligne, installable sur le téléphone, et corrigée sur 14 points d’audit.</p>
     </div>
   </section>
 </div>
@@ -607,6 +655,10 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 
 <div id="pickSheet" class="hide"></div>
 
+<div id="storeWarn" class="hide" role="alert">
+  <div><b>Vos modifications ne sont pas enregistrées.</b><br>Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.</div>
+  <button class="btn sm" onclick="exportData()">Exporter</button>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
@@ -731,7 +783,7 @@ function load(){
 }
 /* v1 -> v2 : artisan/company split, client company, grouped lines. Nothing is dropped. */
 function migrate(){
-  var s=S.settings||{};
+  var s=(S.settings&&typeof S.settings==='object')?S.settings:{};
   if(s.company==null) s.company=s.name||'';
   if(s.ownerName==null) s.ownerName='';
   if(s.address==null) s.address=s.city||'';
@@ -742,27 +794,85 @@ function migrate(){
   if(s.payPreset==='acompte40'||s.payPreset==='acompte30') s.payPreset='acompte';
   if(!s.layout) s.layout='classique';
   S.settings=s;
-  S.catalog.forEach(function(c){ if(!c.grp) c.grp='mo'; });
-  (S.quotes||[]).forEach(function(q){
-    var c=q.client||{};
+  if(!Array.isArray(S.catalog)) S.catalog=[];
+  S.catalog=S.catalog.filter(function(c){return c&&typeof c==='object';});
+  if(!S.catalog.length) S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+  S.catalog.forEach(function(c){
+    if(!c.grp) c.grp='mo';
+    if(!c.unit) c.unit='u';
+    if(c.label==null) c.label='';
+    var p=Number(c.price); c.price=isFinite(p)?Math.max(0,p):0;
+    if(!c.id) c.id=uid();
+  });
+  if(!Array.isArray(S.quotes)) S.quotes=[];
+  S.quotes=S.quotes.filter(function(q){return q&&typeof q==='object';});
+  S.quotes.forEach(function(q){
+    var c=(q.client&&typeof q.client==='object')?q.client:{};
+    if(c.name==null) c.name='';
     if(c.company==null) c.company='';
     if(c.ice==null) c.ice='';
     if(c.address==null) c.address=c.city||'';
+    if(c.city==null) c.city=c.address||'';
+    if(c.phone==null) c.phone='';
     if(c.email==null) c.email='';
+    if(c.ref==null) c.ref='';
     q.client=c;
-    (q.lines||[]).forEach(function(l){ if(!l.grp) l.grp='mo'; });
+    if(!Array.isArray(q.lines)) q.lines=[];
+    q.lines=q.lines.filter(function(l){return l&&typeof l==='object';});
+    q.lines.forEach(function(l){
+      if(!l.grp) l.grp='mo';
+      if(!l.unit) l.unit='u';
+      if(l.desc==null) l.desc='';
+      var qy=Number(l.qty), pr=Number(l.price);
+      l.qty=isFinite(qy)?Math.max(0,qy):0;
+      l.price=isFinite(pr)?Math.max(0,pr):0;
+    });
+    if(!Array.isArray(q.followUps)) q.followUps=[];
     if(q.layout==null) q.layout='classique';
     if(q.tvaRate==null) q.tvaRate=q.tvaOn?20:0;
     if(q.pay==null) q.pay='';
     if(q.pay==='acompte40'||q.pay==='acompte30') q.pay='acompte';
     if(q.delay==null) q.delay='';
-    if(q.clauses==null) q.clauses=[];
+    if(!Array.isArray(q.clauses)) q.clauses=[];
     if(q.condExtra==null) q.condExtra='';
-    if(q.totals && q.totals.mat==null){ q.totals.mat=0; q.totals.mo=q.totals.sub||0; }
+    if(q.cond==null) q.cond='';
+    if(!q.date) q.date=todayISO();
+    if(!q.valid) q.valid=addDays(q.date,15);
+    if(!q.status) q.status='envoye';
+    if(!q.sentAt) q.sentAt=q.date;
+    if(q.rev==null||!isFinite(Number(q.rev))) q.rev=1;
+    if(!q.totals||typeof q.totals!=='object') q.totals={};
+    var t=q.totals;
+    if(t.mat==null){ t.mat=0; if(t.mo==null) t.mo=Number(t.sub)||0; }
+    ['mat','mo','sub','disc','ht','tva','ttc'].forEach(function(k){ var v=Number(t[k]); t[k]=isFinite(v)?v:0; });
+    q.totals=t;
   });
+  ensureNumbers();
   S.version=2;
 }
-function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){ toast('Stockage local bloqué : exportez vos devis.'); } }
+function ensureNumbers(){
+  var max=0;
+  (S.quotes||[]).forEach(function(q){ var m=String((q&&q.no)||'').match(/(\d+)\s*$/); if(m) max=Math.max(max,parseInt(m[1],10)); });
+  S.nextNo=Math.max(Number(S.nextNo)||0,max+1,1);
+  (S.quotes||[]).forEach(function(q){ if(!q.no){ q.no='D'+String(S.nextNo).padStart(3,'0'); S.nextNo++; } });
+}
+function storageWarn(on){
+  var el=document.getElementById('storeWarn'); if(!el) return;
+  if(on) el.classList.remove('hide'); else el.classList.add('hide');
+}
+function save(){
+  try{
+    var json=JSON.stringify(S);
+    localStorage.setItem(KEY,json);
+    var back=localStorage.getItem(KEY);
+    if(!back||back.length!==json.length) throw new Error('verify');
+    storageWarn(false);
+    return true;
+  }catch(e){
+    storageWarn(true);
+    return false;
+  }
+}
 function newForm(){
   var st=(S&&S.settings)||DEFAULT_SETTINGS;
   var rate=(st.tvaRate==null?20:Number(st.tvaRate))||0;
@@ -798,7 +908,14 @@ function toast(msg){
 }
 
 /* ---------- line math ---------- */
-function lineTotal(l){ return (Number(l.qty)||0)*(Number(l.price)||0); }
+function numVal(v){
+  if(typeof v==='number') return isFinite(v)?v:'';
+  var s=String(v==null?'':v).trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.');
+  if(!s) return '';
+  var n=parseFloat(s);
+  return isFinite(n)?n:'';
+}
+function lineTotal(l){ var q=Number(l.qty)||0, p=Number(l.price)||0; return Math.max(0,q)*Math.max(0,p); }
 function groupTotals(f,grp){ var s=0; (f.lines||[]).forEach(function(l){ if((l.grp||'mo')===grp) s+=lineTotal(l); }); return s; }
 function tvaRateOf(f){
   if(!f) return 20;
@@ -812,7 +929,8 @@ function tvaLabel(f){
 function totals(f){
   var mat=groupTotals(f,'mat'), mo=groupTotals(f,'mo');
   var sub=mat+mo;
-  var disc=sub*((Number(f.discount)||0)/100);
+  var dp=Math.max(0,Math.min(100,Number(f.discount)||0));
+  var disc=sub*(dp/100);
   var ht=sub-disc;
   var tva=ht*(tvaRateOf(f)/100);
   return {mat:mat,mo:mo,sub:sub,disc:disc,ht:ht,tva:tva,ttc:ht+tva};
@@ -865,7 +983,7 @@ function parseMessage(txt){
   });
   var nm=txt.match(/(?:je m'appelle|ana smiti|smiti|nom\s*:)\s*([A-Za-zÀ-ÿ'’\- ]{2,28})/i);
   if(nm) out.name=nm[1].trim().replace(/\s+/g,' ');
-  var chunks=txt.split(/[+,;.\n!?]|\bet\b|\bw\b|\bwa\b/);
+  var chunks=txt.split(/[+;.\n!?]|,(?!\d)|\bet\b|\bw\b|\bwa\b/);
   var seen={};
   chunks.forEach(function(ch){
     if(ch.trim().length<3) return;
@@ -897,9 +1015,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function lineRow(l,i){
   return '<div class="line">'+
     '<div class="wide"><input class="in" dir="auto" value="'+esc(l.desc)+'" placeholder="Désignation" oninput="setLine('+i+',\'desc\',this.value)"></div>'+
-    '<div class="mini"><input class="in" type="number" min="0" step="0.5" value="'+(l.qty||'')+'" placeholder="Qté" oninput="setLine('+i+',\'qty\',this.value)">'+
+    '<div class="mini"><input class="in" type="text" inputmode="decimal" value="'+(l.qty===0?0:(l.qty||''))+'" placeholder="Qté" oninput="setLine('+i+',\'qty\',this.value)">'+
       '<select class="in" onchange="setLine('+i+',\'unit\',this.value)">'+UNITS.map(function(u){return '<option'+(u===l.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select></div>'+
-    '<div class="mini"><input class="in" type="number" min="0" step="1" value="'+(l.price||'')+'" placeholder="Prix unitaire" oninput="setLine('+i+',\'price\',this.value)">'+
+    '<div class="mini"><input class="in" type="text" inputmode="decimal" value="'+(l.price===0?0:(l.price||''))+'" placeholder="Prix unitaire" oninput="setLine('+i+',\'price\',this.value)">'+
       '<span class="tiny muted" id="lt'+i+'" style="min-width:74px;text-align:right">'+money(lineTotal(l))+'</span>'+
       '<button class="btn sm ghost" title="Supprimer" onclick="delLine('+i+')">✕</button></div>'+
   '</div>';
@@ -914,7 +1032,11 @@ function renderLines(){
 }
 function setLine(i,k,v){
   if(!form.lines[i]) return;
-  form.lines[i][k]=(k==='qty'||k==='price')?(v===''?'':parseFloat(v)):v;
+  if(k==='qty'||k==='price'){
+    var n=numVal(v);
+    if(n!=='' && n<0) n=0;
+    form.lines[i][k]=n;
+  } else form.lines[i][k]=v;
   if(k==='qty'||k==='price'){
     var lt=document.getElementById('lt'+i);
     if(lt) lt.textContent=money(lineTotal(form.lines[i]));
@@ -929,11 +1051,11 @@ function prodRow(c,i){
   return '<div class="prod">'+
     '<input class="in pname" dir="auto" data-i="'+i+'" data-k="label" value="'+esc(c.label)+'" oninput="prodSet(this)">'+
     '<div class="prow">'+
-      '<input class="in" type="number" inputmode="decimal" data-i="'+i+'" data-k="price" value="'+(c.price||0)+'" oninput="prodSet(this)">'+
-      '<select class="in" data-i="'+i+'" data-k="unit" onchange="prodSet(this)">'+UNITS.map(function(u){return '<option'+(u===c.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select>'+
-      '<select class="in" data-i="'+i+'" data-k="grp" onchange="prodSet(this)"><option value="mat"'+(c.grp==='mat'?' selected':'')+'>Mat.</option><option value="mo"'+(c.grp!=='mat'?' selected':'')+'>M.O.</option></select>'+
-      '<button class="btn sm" data-i="'+i+'" onclick="prodAdd(this)" title="Ajouter au devis">+</button>'+
-      '<button class="btn sm ghost" data-i="'+i+'" onclick="prodDel(this)" title="Supprimer">✕</button>'+
+      '<input class="in pnum" type="text" inputmode="decimal" data-i="'+i+'" data-k="price" value="'+(c.price||0)+'" oninput="prodSet(this)">'+
+      '<select class="in punit" data-i="'+i+'" data-k="unit" onchange="prodSet(this)" aria-label="Unité">'+UNITS.map(function(u){return '<option'+(u===c.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select>'+
+      '<select class="in pgrp" data-i="'+i+'" data-k="grp" onchange="prodSet(this)" aria-label="Catégorie"><option value="mat"'+(c.grp==='mat'?' selected':'')+'>Mat.</option><option value="mo"'+(c.grp!=='mat'?' selected':'')+'>M.O.</option></select>'+
+      '<button class="btn sm pdel" data-i="'+i+'" onclick="prodDel(this)" title="Supprimer">✕</button>'+
+      '<button class="btn sm padd" data-i="'+i+'" onclick="prodAdd(this)" title="Ajouter au devis">+<span class="addlbl"> Ajouter au devis</span></button>'+
     '</div></div>';
 }
 function renderProd(){
@@ -950,7 +1072,7 @@ function renderProd(){
 function prodSet(el){
   var i=Number(el.getAttribute('data-i')), k=el.getAttribute('data-k');
   if(!S.catalog[i]) return;
-  S.catalog[i][k]=(k==='price')?(parseFloat(el.value)||0):el.value;
+  if(k==='price'){ var n=numVal(el.value); S.catalog[i][k]=(n===''?0:Math.max(0,n)); } else S.catalog[i][k]=el.value;
   save();
 }
 function prodDel(el){
@@ -966,7 +1088,7 @@ function prodAdd(el){
   renderLines(); toast(c.label.slice(0,28)+' ajouté au devis');
 }
 function openProdPicker(btn){
-  pickGrp=btn.getAttribute('data-g')||'mo'; pickQuery='';
+  pickGrp=(btn&&btn.getAttribute('data-g'))||'mo'; pickQuery='';
   var host=document.getElementById('pickSheet');
   host.innerHTML='<div class="pickbox">'+
     '<div class="mini" style="align-items:center"><h2 style="flex:1;font-size:1.02rem">Ajouter un produit</h2><button class="btn sm ghost" onclick="closeProdPicker()">✕</button></div>'+
@@ -1013,6 +1135,11 @@ function pickAdd(el){
   var g=pickGrp||c.grp||'mo';
   form.lines.push({catId:c.id,desc:c.label,unit:c.unit,qty:1,price:c.price,grp:g});
   renderLines(); toast(c.label.slice(0,26)+' ajouté');
+}
+function setDiscount(el){
+  var v=numVal(el.value); if(v==='') v=0;
+  form.discount=Math.max(0,Math.min(100,v));
+  recalc();
 }
 function recalc(){
   var t=totals(form);
@@ -1465,7 +1592,7 @@ function preview(){
   document.getElementById('editBtn').classList.add('hide');
   window.scrollTo(0,0);
 }
-function closeDoc(){ document.getElementById('docSheet').classList.add('hide'); }
+function closeDoc(){ document.getElementById('docSheet').classList.add('hide'); currentDoc=null; }
 function paintSaveBtn(){
   var b=document.getElementById('saveBtn'); if(!b) return;
   b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
@@ -1501,7 +1628,8 @@ function setDocCond(v){
 /* ---------- text versions ---------- */
 function quoteText(q){
   var s=S.settings;
-  var L=['*Devis '+q.no+' — '+(s.company||'')+'*',''];
+  var who=String(s.company||s.ownerName||'').trim();
+  var L=['*Devis '+q.no+(who?' — '+who:'')+'*',''];
   if(q.client.company) L.push('Client : '+q.client.company);
   if(q.client.name) L.push('Contact : '+q.client.name);
   if(q.client.address) L.push('Adresse : '+q.client.address);
@@ -1641,8 +1769,12 @@ function editCurrent(){ if(currentDoc&&currentDoc.id) editQuote(currentDoc.id); 
 /* ---------- save + pipeline ---------- */
 var FOLLOW_DAYS=[2,5,14];
 function saveQuote(){
-  var q=currentDoc||buildQuote();
+  var sheet=document.getElementById('docSheet');
+  var open=sheet&&!sheet.classList.contains('hide');
+  var q=(open&&currentDoc)?currentDoc:buildQuote();
   if(!q.client.name && !q.client.phone && !q.client.company){ toast('Ajoutez au moins le nom, l\'entreprise ou le téléphone du client'); return; }
+  var filled=(q.lines||[]).filter(function(l){ return String(l.desc||'').trim() || (Number(l.qty)||0)>0 || (Number(l.price)||0)>0; });
+  if(!filled.length){ toast('Ajoutez au moins une ligne au devis avant d\'enregistrer'); return; }
   if(editing){
     var old=byId(editing);
     if(!old){ toast('Devis introuvable'); editing=null; return; }
@@ -1809,14 +1941,19 @@ function saveSettings(){
   s.payPreset=document.getElementById('sPayPreset').value;
   s.delay=document.getElementById('sDelay').value.trim();
   s.cond=document.getElementById('sCond').value;
-  save(); fillSettings(); recalc(); toast('Réglages enregistrés');
+  save(); fillSettings(); recalc();
+  var warn=[];
+  if(s.ice && !/^[0-9]{9,15}$/.test(s.ice.replace(/\s/g,''))) warn.push('ICE : 9 à 15 chiffres');
+  if(s.phone && s.phone.replace(/\D/g,'').length<9) warn.push('téléphone trop court');
+  if(s.ifNo && !/^[0-9]{6,10}$/.test(s.ifNo.replace(/\s/g,''))) warn.push('IF : chiffres attendus');
+  toast(warn.length?('Enregistré — à vérifier : '+warn.join(', ')):'Réglages enregistrés');
 }
 function renderCatalog(){ renderProd(); }
 
 function addCatalog(){
   var l=document.getElementById('newCatLabel').value.trim();
   var u=document.getElementById('newCatUnit').value;
-  var p=parseFloat(document.getElementById('newCatPrice').value)||0;
+  var pv=numVal(document.getElementById('newCatPrice').value); var p=(pv===''?0:Math.max(0,pv));
   var g=document.getElementById('newCatGrp').value||'mo';
   if(!l){ toast('Donnez un nom au produit'); return; }
   if(!(p>0)){ toast('Mettez un prix, sinon il sera à zéro dans le devis'); }
@@ -1838,13 +1975,36 @@ function exportData(){
 }
 function importData(input){
   var f=input.files&&input.files[0]; if(!f) return;
+  var fail=function(msg){ toast(msg); try{input.value='';}catch(e){} };
+  if(f.size>10*1024*1024){ fail('Fichier trop volumineux (10 Mo maximum)'); return; }
   var r=new FileReader();
+  r.onerror=function(){ fail('Fichier illisible'); };
   r.onload=function(){
+    var d=null;
+    try{ d=JSON.parse(r.result); }catch(e){ fail('Fichier non reconnu : ce n\'est pas un export Devis Vite'); return; }
+    if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.quotes)){
+      fail('Fichier non reconnu : ce n\'est pas un export Devis Vite'); return;
+    }
+    var nb=d.quotes.length;
+    if(!confirm('Remplacer vos '+S.quotes.length+' devis par les '+nb+' devis de ce fichier ? Vos données actuelles seront remplacées.')){ try{input.value='';}catch(e){} return; }
+    var prev=S;
     try{
-      var d=JSON.parse(r.result);
-      if(!d.settings||!d.quotes) throw new Error('format');
-      S=d; save(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); toast('Données importées');
-    }catch(e){ toast('Fichier non reconnu'); }
+      S={version:2,settings:(d.settings&&typeof d.settings==='object')?d.settings:{},catalog:Array.isArray(d.catalog)?d.catalog:[],quotes:d.quotes,nextNo:Number(d.nextNo)||0};
+      migrate();
+      if(!save()){ S=prev; save(); fail('Import annulé : le stockage du téléphone est plein'); return; }
+      var back=null;
+      try{ back=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ back=null; }
+      if(!back||!Array.isArray(back.quotes)||back.quotes.length!==nb){ S=prev; save(); fail('Import annulé : le fichier n\'a pas pu être enregistré'); return; }
+      S=back;
+      currentDoc=null; editing=null; editingDate=null; duplicating=false;
+      renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
+      form=newForm(); go('quotes');
+      toast(nb+' devis importés');
+    }catch(e){
+      S=prev; save();
+      fail('Import annulé : fichier illisible');
+    }
+    try{input.value='';}catch(e){}
   };
   r.readAsText(f);
 }
@@ -1860,6 +2020,11 @@ function init(){
   renderCatalogPicker(); renderProd(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
 }
 init();
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>
