@@ -1,5 +1,5 @@
 /* Devis Vite — hors ligne : le devis doit s'ouvrir même sans réseau. */
-var CACHE='devis-vite-v6';
+var CACHE='devis-vite-v7';
 var PAGE='./index.html';
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png']);}).then(function(){return self.skipWaiting();}));
@@ -14,7 +14,7 @@ self.addEventListener('fetch',function(e){
   if(req.method!=='GET') return;
   if(req.mode==='navigate'||req.destination==='document'){
     e.respondWith(
-      fetch(req).then(function(res){
+      fetch(req,{cache:'no-cache'}).then(function(res){
         if(res && res.ok){ var copy=res.clone(); caches.open(CACHE).then(function(c){c.put(PAGE,copy);}); }
         return res;
       }).catch(function(){
