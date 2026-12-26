@@ -288,6 +288,15 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 <div class="wrap">
   <!-- ============ NEW QUOTE ============ -->
   <section id="view-new">
+    <div class="card tight hide" id="editBar" style="border-color:#bcd9cb;background:var(--green-soft)">
+      <div class="mini" style="align-items:center">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700" id="editTitle">Modification</div>
+          <div class="tiny muted" id="editSub"></div>
+        </div>
+        <button class="btn sm ghost" onclick="cancelEdit()">Annuler</button>
+      </div>
+    </div>
     <div class="card" id="introCard">
       <h1>Un devis propre, dans la main du client, avant le concurrent.</h1>
       <p class="muted small">78% des chantiers vont au premier artisan qui répond. Ici : collez le message du client, vérifiez les lignes, envoyez. Deux minutes, pas deux jours.</p>
@@ -560,7 +569,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn danger" onclick="wipe()">Tout effacer</button>
       </div>
       <input id="importFile" type="file" accept="application/json" class="hide" onchange="importData(this)">
-      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.3 · vos produits et vos prix dans un onglet, un clic et la ligne est chiffrée.</p>
+      <p class="tiny muted" style="margin-top:10px">Devis Vite v1.4 · un devis envoyé se modifie ou se copie sans tout retaper.</p>
     </div>
   </section>
 </div>
@@ -575,6 +584,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 <div id="docSheet" class="hide" style="position:fixed;inset:0;background:#eef0ee;overflow:auto;z-index:40;padding:14px">
   <div class="noprint" style="max-width:820px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="closeDoc()">← Retour</button>
+    <button class="btn hide" id="editBtn" onclick="editCurrent()">Modifier</button>
     <button class="btn primary" onclick="window.print()">Imprimer / PDF</button>
     <button class="btn" onclick="sendWhatsApp()">Envoyer sur WhatsApp</button>
     <button class="btn" onclick="copyQuoteText()">Copier le texte</button>
@@ -706,6 +716,7 @@ function tradesInForm(){
 }
 /* ---------- state ---------- */
 var S=null, form=null, currentDoc=null;
+var editing=null, editingDate=null, duplicating=false;
 
 function uid(){return Math.random().toString(36).slice(2,9);}
 function load(){
@@ -1231,6 +1242,7 @@ function loadExample(){
 function buildQuote(){
   var t=totals(form);
   var addr=document.getElementById('cAddr').value.trim();
+  var day=editingDate||todayISO();
   return {
     client:{
       name:document.getElementById('cName').value.trim(),
@@ -1244,7 +1256,7 @@ function buildQuote(){
     },
     lines:JSON.parse(JSON.stringify(form.lines)),
     discount:Number(form.discount)||0, tvaOn:tvaRateOf(form)>0, tvaRate:tvaRateOf(form),
-    totals:t, date:todayISO(), valid:addDays(todayISO(),Number(form.val)||Number(S.settings.val)||15),
+    totals:t, date:day, valid:addDays(day,Number(form.val)||Number(S.settings.val)||15),
     layout:form.layout||'classique', pay:form.pay||'', delay:form.delay||'',
     clauses:(form.clauses||[]).slice(), condExtra:form.condExtra||'',
     cond:(form.condManual!=null?form.condManual:conditionsText(form)), condBase:(form.condBase||''),
@@ -1339,7 +1351,8 @@ function docClassique(q){
       '</div>'+
       '<div style="text-align:right;flex:0 0 auto"><h2>DEVIS '+esc(q.no)+'</h2>'+
         '<div class="small">Date : '+frDate(q.date)+'</div>'+
-        '<div class="small">Valable jusqu\'au : '+frDate(q.valid)+'</div></div>'+
+        '<div class="small">Valable jusqu\'au : '+frDate(q.valid)+'</div>'+
+        revHTML(q)+'</div>'+
     '</div>'+
     '<div style="border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin-bottom:14px;background:#fafafa">'+
       '<div class="tiny" style="text-transform:uppercase;letter-spacing:.06em;color:#4a5a54;font-weight:700;margin-bottom:3px">Devis établi pour</div>'+
@@ -1369,7 +1382,8 @@ function docCompact(q){
         (lf?'<div class="cmeta">'+lf+'</div>':'')+
         '<div class="cmeta">'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</div></div>'+
       '<div class="cright"><div class="cdevis">Devis</div><div class="cnum">'+esc(q.no)+'</div>'+
-        '<div class="cmeta">'+frDate(q.date)+' · valable jusqu\'au '+frDate(q.valid)+'</div></div>'+
+        '<div class="cmeta">'+frDate(q.date)+' · valable jusqu\'au '+frDate(q.valid)+'</div>'+
+        revHTML(q)+'</div>'+
     '</div>'+
     '<div class="cinfo"><div><b>Client :</b> '+(cl.length?cl.join(' · '):'—')+(c.ref?' — <b>Chantier :</b> '+esc(c.ref):'')+'</div></div>'+
     '<table><thead><tr><th>Désignation</th><th>Type</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+rows+
@@ -1402,7 +1416,7 @@ function docBandeau(q){
       '<div class="bco"><b>'+esc(s.company||'Votre entreprise')+'</b>'+
         (lf?'<span>'+lf+'</span>':'')+
         '<span>'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</span></div>'+
-      '<div class="bno"><span>Devis</span><b>'+esc(q.no)+'</b><i>'+frDate(q.date)+'</i><i>valable jusqu\'au '+frDate(q.valid)+'</i></div>'+
+      '<div class="bno"><span>Devis</span><b>'+esc(q.no)+'</b><i>'+frDate(q.date)+'</i><i>valable jusqu\'au '+frDate(q.valid)+'</i>'+(Number(q.rev)>1?'<i>révision '+Number(q.rev)+(q.updatedAt?' · '+frDate(q.updatedAt):'')+'</i>':'')+'</div>'+
     '</div>'+
     '<div class="bin">'+
       '<div class="bgrid">'+
@@ -1448,10 +1462,16 @@ function preview(){
   renderDocTools();
   document.getElementById('docSheet').classList.remove('hide');
   document.getElementById('saveBtn').classList.remove('hide');
+  document.getElementById('editBtn').classList.add('hide');
   window.scrollTo(0,0);
 }
 function closeDoc(){ document.getElementById('docSheet').classList.add('hide'); }
+function paintSaveBtn(){
+  var b=document.getElementById('saveBtn'); if(!b) return;
+  b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
+}
 function renderDocTools(){
+  paintSaveBtn();
   var host=document.getElementById('docLayouts');
   var cur=(currentDoc&&currentDoc.layout)||'classique';
   if(host){
@@ -1563,18 +1583,92 @@ function copyQuoteText(){
   copyText(quoteText(q)); toast('Devis copié — collez-le où vous voulez');
 }
 
+/* ---------- modifier / dupliquer ---------- */
+function revHTML(q){
+  if(!(Number(q.rev)>1)) return '';
+  return '<div class="small">Révision '+Number(q.rev)+(q.updatedAt?' · '+frDate(q.updatedAt):'')+'</div>';
+}
+function loadQuote(q,mode){
+  editing=(mode==='edit')?q.id:null;
+  duplicating=(mode==='dupe');
+  editingDate=q.date||todayISO();
+  form=newForm();
+  form.client=JSON.parse(JSON.stringify(q.client||{}));
+  form.lines=JSON.parse(JSON.stringify(q.lines||[]));
+  form.discount=Number(q.discount)||0;
+  form.tvaRate=tvaRateOf(q); form.tvaOn=form.tvaRate>0;
+  form.layout=q.layout||(S.settings.layout||'classique');
+  var base=q.date||todayISO();
+  var d=Math.round((new Date((q.valid||base)+'T12:00:00')-new Date(base+'T12:00:00'))/86400000);
+  form.val=(d>0?d:(Number(S.settings.val)||15));
+  form.pay=q.pay||S.settings.payPreset||'acompte';
+  form.delay=q.delay||'';
+  form.clauses=(q.clauses||[]).slice();
+  form.condExtra=q.condExtra||'';
+  form.condBase=(q.condBase!=null?q.condBase:(S.settings.cond||''));
+  form.condManual=(q.cond!=null?q.cond:null);
+  var c=form.client||{};
+  document.getElementById('cName').value=c.name||'';
+  document.getElementById('cCompany').value=c.company||'';
+  document.getElementById('cIce').value=c.ice||'';
+  document.getElementById('cAddr').value=c.address||c.city||'';
+  document.getElementById('cPhone').value=c.phone||'';
+  document.getElementById('cEmail').value=c.email||'';
+  document.getElementById('cRef').value=c.ref||'';
+  document.getElementById('disc').value=form.discount;
+  syncFormControls(); renderLines(); closeDoc(); go('new');
+  paintEditBar(q,mode);
+}
+function paintEditBar(q,mode){
+  var bar=document.getElementById('editBar'); if(!bar) return;
+  var intro=document.getElementById('introCard');
+  if(!editing && !duplicating){ bar.classList.add('hide'); if(intro) intro.classList.remove('hide'); return; }
+  bar.classList.remove('hide');
+  if(intro) intro.classList.add('hide');
+  if(mode==='edit'){
+    document.getElementById('editTitle').textContent='Vous modifiez le devis '+q.no;
+    document.getElementById('editSub').textContent='Même numéro, même suivi. Le devis portera « révision '+(Number(q.rev||1)+1)+' ».';
+  }else{
+    document.getElementById('editTitle').textContent='Copie du devis '+q.no;
+    document.getElementById('editSub').textContent='Ce sera un nouveau devis avec son propre numéro. '+q.no+' ne change pas.';
+  }
+}
+function cancelEdit(){ editing=null; editingDate=null; duplicating=false; resetForm(); go('quotes'); }
+function editQuote(id){ var q=byId(id); if(!q) return; loadQuote(q,'edit'); }
+function dupeQuote(id){ var q=byId(id); if(!q) return; loadQuote(q,'dupe'); }
+function editCurrent(){ if(currentDoc&&currentDoc.id) editQuote(currentDoc.id); }
+
 /* ---------- save + pipeline ---------- */
 var FOLLOW_DAYS=[2,5,14];
 function saveQuote(){
   var q=currentDoc||buildQuote();
   if(!q.client.name && !q.client.phone && !q.client.company){ toast('Ajoutez au moins le nom, l\'entreprise ou le téléphone du client'); return; }
-  q.id=uid(); q.status='envoye'; q.sentAt=todayISO(); q.followUps=[]; q.createdAt=new Date().toISOString();
+  if(editing){
+    var old=byId(editing);
+    if(!old){ toast('Devis introuvable'); editing=null; return; }
+    var keep={id:old.id,no:old.no,status:old.status,sentAt:old.sentAt,followUps:old.followUps,createdAt:old.createdAt,date:old.date};
+    q.rev=(Number(old.rev)||1)+1; q.updatedAt=todayISO();
+    for(var k in q){ if(q.hasOwnProperty(k)) old[k]=q[k]; }
+    old.id=keep.id; old.no=keep.no; old.status=keep.status; old.sentAt=keep.sentAt;
+    old.followUps=keep.followUps; old.createdAt=keep.createdAt; old.date=keep.date;
+    save();
+    var msg='Devis '+old.no+' mis à jour — révision '+old.rev;
+    editing=null; editingDate=null; duplicating=false;
+    currentDoc=null; closeDoc(); resetForm(); go('quotes'); toast(msg);
+    return;
+  }
+  var wasDupe=duplicating;
+  q.id=uid(); q.status='envoye'; q.sentAt=todayISO(); q.followUps=[]; q.createdAt=new Date().toISOString(); q.rev=1;
   S.quotes.unshift(q); S.nextNo++; save();
+  editing=null; editingDate=null; duplicating=false;
   currentDoc=null; closeDoc(); resetForm(); go('quotes');
-  toast('Devis '+q.no+' enregistré — suivi activé');
+  toast((wasDupe?'Copie ':'Devis ')+q.no+' enregistré — suivi activé');
 }
 function resetForm(){
   form=newForm(); currentDoc=null;
+  editing=null; editingDate=null; duplicating=false;
+  var bar=document.getElementById('editBar'); if(bar) bar.classList.add('hide');
+  var intro=document.getElementById('introCard'); if(intro) intro.classList.remove('hide');
   ['cName','cCompany','cIce','cAddr','cPhone','cEmail','cRef'].forEach(function(id){document.getElementById(id).value='';});
   document.getElementById('disc').value=0;
   clearPaste(); syncFormControls(); renderLines(); closeDoc();
@@ -1615,11 +1709,13 @@ function renderQuotes(){
       var st=q.status==='envoye'?'<span class="pill blue">Envoyé</span>':q.status==='gagne'?'<span class="pill">Gagné</span>':'<span class="pill grey">Perdu</span>';
       var due=nd?(nd.overdue?'<span class="pill amber">Relancer aujourd\'hui</span>':'<span class="pill grey">Relance dans '+nd.dueIn+' j</span>'):'';
       var acts='<button class="btn sm" onclick="viewQuote(\''+q.id+'\')">Voir</button>';
+      acts+='<button class="btn sm" onclick="editQuote(\''+q.id+'\')">Modifier</button>';
       if(q.status==='envoye'){
         acts+='<button class="btn sm primary" onclick="relance(\''+q.id+'\')">Relancer</button>';
         acts+='<button class="btn sm" onclick="mark(\''+q.id+'\',\'gagne\')">Gagné</button>';
         acts+='<button class="btn sm" onclick="mark(\''+q.id+'\',\'perdu\')">Perdu</button>';
       }else{
+        acts+='<button class="btn sm" onclick="dupeQuote(\''+q.id+'\')">Dupliquer</button>';
         acts+='<button class="btn sm" onclick="reopenQuote(\''+q.id+'\')">Réouvrir</button>';
         acts+='<button class="btn sm danger" onclick="delQuote(\''+q.id+'\')">Supprimer</button>';
       }
@@ -1632,7 +1728,7 @@ function renderQuotes(){
   if(n){b.textContent=n;b.classList.remove('hide');} else b.classList.add('hide');
 }
 function byId(id){return S.quotes.filter(function(q){return q.id===id;})[0];}
-function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); renderDocTools(); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('docSheet').classList.remove('hide'); }
+function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); renderDocTools(); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('editBtn').classList.remove('hide'); document.getElementById('docSheet').classList.remove('hide'); }
 function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu'); }
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
 function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm('Supprimer le devis '+q.no+' ?')) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
