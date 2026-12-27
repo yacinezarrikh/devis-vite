@@ -1486,6 +1486,11 @@ function parseMessage(txt){
   chunks.forEach(function(ch){
     if(ch.trim().length<3) return;
     var q=ch.match(/(\d+(?:[.,]\d+)?)\s*(m2|m²|mètres?\s*(?:carrés?)?|ml|mètres?\s*linéaires?|unit[ée]s?|pi[eè]ces?|points?|prises?|portes?|fen[eê]tres?|robinets?|radiateurs?|splits?|clims?|wc|douches?|lumaires?|lumieres?|lumi[eè]res?|u\b|heures?|h\b|jours?)/i);
+    if(!q){
+      /* une chose comptable peut s'ecrire « clim 2 » : le nombre suit le mot */
+      var qw=ch.match(/(splits?|clims?|spots?|points?|prises?|portes?|fen[eê]tres?|robinets?|radiateurs?|douches?|unit[ée]s?|pi[eè]ces?)\s*(\d+(?:[.,]\d+)?)/i);
+      if(qw) q=[qw[0],qw[2],qw[1]];
+    }
     var cat=matchCat(ch);
     if(!q && !cat) return;
     var qty=q?parseFloat(q[1].replace(',','.')):0;
@@ -1506,6 +1511,17 @@ function parseMessage(txt){
       if(label.indexOf(':')>=0) label=label.slice(label.lastIndexOf(':')+1).trim();
       label=label.replace(/^(salam\w*|bonjour|bonsoir|bghit(\s+(devis|l|la|le))?|devis|svp|merci|ana)\b[\s,:-]*/gi,'').trim();
       if(!label) label=ch.trim().slice(0,60);
+      /* « couloir 8 m2 » -> « couloir » : la quantite a sa colonne, pas sa place dans la designation */
+      if(q){
+        var qn=String(q[1]).replace('.','\\.');
+        var un=String(q[2]).replace(/\s+/g,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        label=label.replace(new RegExp('\\b'+qn+'\\b','gi'),' ');
+        /* on ne retire le mot que si c'est vraiment une unite, pas le nom de l'article (« spots 12 ») */
+        var isUnitTok=/^(m2|m\u00b2|ml|m|u|h|jour|jours|metre|metres|forfait|unite|unites)$/i.test(un);
+        if(un&&isUnitTok) label=label.replace(new RegExp('\\s*'+un+'\\b','gi'),' ');
+        label=label.replace(/\s+/g,' ').trim();
+        if(!label) label=ch.trim().slice(0,60);
+      }
       label=label.charAt(0).toUpperCase()+label.slice(1);
       var n2=qty||1;
       var k2='free|'+label.slice(0,24);
