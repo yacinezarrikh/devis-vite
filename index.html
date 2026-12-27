@@ -576,7 +576,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <div class="card">
       <h2>Votre entreprise</h2>
       <p class="muted small">Ces informations s'impriment en haut de chaque devis.</p>
-      <p class="hint" style="margin-top:8px">Sur une facture, le CGI (art. 145) exige : raison sociale et forme juridique, adresse, ICE, identifiant fiscal (IF), RC avec sa ville, taxe professionnelle (TP), numéro et date, désignation, quantités, prix HT, TVA et totaux. L'ICE du client est exigé quand c'est une entreprise. CNSS et RIB : usage courant, pas obligatoires. Sur un devis, seuls l'ICE et l'IF sont vraiment attendus, le reste évite les questions.</p>
+      <p class="hint" style="margin-top:8px" data-t="1">Sur une facture, le CGI (art. 145) exige : raison sociale et forme juridique, adresse, ICE, identifiant fiscal (IF), RC avec sa ville, taxe professionnelle (TP), numéro et date, désignation, quantités, prix HT, TVA et totaux. L'ICE du client est exigé quand c'est une entreprise. CNSS et RIB : usage courant, pas obligatoires. Sur un devis, seuls l'ICE et l'IF sont vraiment attendus, le reste évite les questions.</p>
       <div class="row" style="margin-top:8px">
         <div><label class="f" for="sName">Votre nom (artisan)</label><input id="sName" class="in" dir="auto"></div>
         <div><label class="f" for="sCompany">Nom de l'entreprise</label><input id="sCompany" class="in" dir="auto"></div>
@@ -969,6 +969,21 @@ var AR={
 "ajoute le produit au devis en cours. La croix le supprime de votre liste, pas des devis déjà enregistrés.": "يضيف المنتج إلى العرض الجاري. أما ✕ فيحذفه من قائمتك، لا من العروض المسجلة."
 };
 Object.assign(AR,{
+ "Supprimer le devis %1 ?": "حذف العرض %1؟",
+ "Devis": "عرض",
+ "Client": "العميل",
+ "Chantier": "الورشة",
+ "Type": "النوع",
+ "valable jusqu'au": "صالح حتى",
+ "Ajoutez au moins une ligne au devis avant d'enregistrer": "أضف سطراً واحداً على الأقل إلى العرض قبل التسجيل",
+ "Sur une facture, le CGI (art. 145) exige : raison sociale et forme juridique, adresse, ICE, identifiant fiscal (IF), RC avec sa ville, taxe professionnelle (TP), numéro et date, désignation, quantités, prix HT, TVA et totaux. L'ICE du client est exigé quand c'est une entreprise. CNSS et RIB : usage courant, pas obligatoires. Sur un devis, seuls l'ICE et l'IF sont vraiment attendus, le reste évite les questions.": "في الفاتورة، يفرض المدونة العامة للضرائب (المادة 145): الاسم القانوني والشكل القانوني، العنوان، ICE، المعرّف الضريبي (IF)، السجل التجاري ومدينته، الضريبة المهنية (TP)، الرقم والتاريخ، البيان، الكميات، الثمن خارج الضريبة، الضريبة والمجاميع. ICE العميل مطلوب إذا كان شركة. CNSS و RIB: استعمال شائع وغير إلزاميين. في العرض، يُطلب أساساً ICE و IF، والباقي يجنّبك الأسئلة.",
+ "Fichier trop volumineux (10 Mo maximum)": "الملف كبير جداً (10 ميغابايت كحد أقصى)",
+ "Fichier illisible": "الملف غير مقروء",
+ "Fichier non reconnu : ce n'est pas un export Devis Vite": "الملف غير معروف: ليس نسخة مصدَّرة من ديفي فيت",
+ "Import annulé : le stockage du téléphone est plein": "تم إلغاء الاستيراد: ذاكرة الهاتف ممتلئة",
+ "Import annulé : le fichier n'a pas pu être enregistré": "تم إلغاء الاستيراد: لم يتم تسجيل الملف",
+ "Import annulé : fichier illisible": "تم إلغاء الاستيراد: ملف غير مقروء",
+ "Ajoutez au moins une ligne": "أضف سطراً واحداً على الأقل",
  "Restaurer la copie du %1 (%2 devis) ?\n\nVos %3 devis actuels seront remplacés par cette copie.": "استعادة نسخة %1 (%2 عرضاً)؟\n\nعروضك الحالية (%3) ستُستبدل بهذه النسخة.",
  "Retirer « %1 » de vos produits ? Les devis déjà enregistrés ne changent pas.": "حذف « %1 » من منتجاتك؟ العروض المسجّلة لا تتغيّر.",
  "Remettre les prix par défaut ? Vos lignes de devis ne changent pas.": "إرجاع الأثمنة الافتراضية؟ سطور عروضك لا تتغيّر.",
@@ -1014,6 +1029,7 @@ function curView(){
   return v;
 }
 function applyLang(){
+  syncCatalogLang();
   var h=document.documentElement;
   h.setAttribute('lang',LANG==='ar'?'ar':'fr');
   h.setAttribute('dir',LANG==='ar'?'rtl':'ltr');
@@ -1255,6 +1271,7 @@ function amountWordsAr(v){
   if(ct) out+=' و'+arWords(ct)+' سنتيماً';
   return out;
 }
+function moneyHTML(n){ return '<span dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">'+money(n)+'</span>'; }
 function money(n){
   var cur=(S&&S.settings&&S.settings.cur)||'MAD';
   var v=(Math.round(n*100)/100);
@@ -1340,6 +1357,53 @@ var CAT_LABEL_AR={
   c9:'تركيب قفل ذكي',c10:'ألمنيوم / واجهة زجاجية',c11:'عزل السطح',c12:'يد عاملة (ساعة)',
   c13:'التنقل / الزيارة التقنية',c14:'إخلاء الأنقاض'
 };
+var UNIT_AR={u:'وحدة',h:'ساعة',jour:'يوم',forfait:'بالجملة'};
+var CLAUSE_LABEL_AR={
+  deplacement:'التنقل والزيارة التقنية مشمولان',
+  deplacement_sus:'التنقل خارج المدينة على حساب العميل',
+  compris_gravats:'تنظيف الورشة وإخلاء الأنقاض مشمول',
+  excl_support:'غير مشمول: إصلاح الحامل المتضرر',
+  excl_acces:'غير مشمول: السقالات وصعوبة الوصول',
+  garantie:'ضمان سنة على اليد العاملة',
+  materiaux_cours:'ثمن المواد حسب السوق',
+  acompte_avant:'البدء بعد استلام التسبيق',
+  tva_ae:'الضريبة غير مطبقة (مقاول ذاتي)',
+  prix_ferme:'الثمن ثابت مدة الصلاحية',
+  chantier_horaires:'الورشة من الاثنين إلى السبت، 8–18'
+};
+var CLAUSE_SHORT_AR={
+  deplacement:'التنقل مشمول', deplacement_sus:'التنقل على الحساب', compris_gravats:'الأنقاض مُخلّاة',
+  excl_support:'بدون إصلاح الحامل', excl_acces:'بدون سقالات', garantie:'ضمان سنة',
+  materiaux_cours:'الثمن حسب السوق', acompte_avant:'البدء بعد التسبيق', tva_ae:'الضريبة غير مطبقة',
+  prix_ferme:'ثمن ثابت', chantier_horaires:'الاثنين–السبت، 8–18'
+};
+var TRADE_SHORT_AR={
+  peinture:'صباغة: طبقتان', carrelage:'زليج: تبليط وتضميد', placo:'جبس: التضميد مشمول',
+  plomberie:'سباكة: 3 م', electricite:'كهرباء مطابقة', clim:'تكييف: تركيب وتشغيل',
+  serrure:'قفل: إعداد', aluminium:'ألمنيوم: قياس وتركيب', etancheite:'عزل: الرفع والطلاء'
+};
+function unitLabel(u){ return (LANG==='ar'&&UNIT_AR[u])?UNIT_AR[u]:u; }
+function clauseLabelT(c){
+  if(LANG!=='ar'||!c) return c?c.label:'';
+  if(c.id&&c.id.indexOf('trade:')===0){ var k=c.id.slice(6); return (TRADE_AR[k]&&TRADE_AR[k].label)||c.label; }
+  return CLAUSE_LABEL_AR[c.id]||c.label;
+}
+function clauseShortT(id){
+  if(LANG!=='ar') return clauseShort(id);
+  if(id.indexOf('trade:')===0){ var k=id.slice(6); return TRADE_SHORT_AR[k]||clauseShort(id); }
+  return CLAUSE_SHORT_AR[id]||clauseShort(id);
+}
+/* le catalogue par defaut suit la langue ; les libelles modifiees par l'utilisateur ne bougent pas */
+function syncCatalogLang(){
+  if(!S||!Array.isArray(S.catalog)) return;
+  var defs={};
+  DEFAULT_CATALOG.forEach(function(d){ defs[d.id]=d.label; });
+  S.catalog.forEach(function(c){
+    if(!CAT_LABEL_AR[c.id]||!defs[c.id]) return;
+    if(LANG==='ar'&&c.label===defs[c.id]) c.label=CAT_LABEL_AR[c.id];
+    else if(LANG!=='ar'&&c.label===CAT_LABEL_AR[c.id]) c.label=defs[c.id];
+  });
+}
 var CITY_LIST=['casablanca','rabat','kenitra','kénitra','marrakech','tanger','fès','fes','agadir','salé','sale','meknès','meknes','oujda','tétouan','tetouan','mohammedia','témara','temara','berrechid','el jadida','safi','nador','khouribga','beni mellal','essaouira','dakhla','laayoune','settat','taroudant','sidi kacem','sidi slimane'];
 function unitFrom(s){
   s=s.toLowerCase();
@@ -1448,9 +1512,9 @@ function lineRow(l,i){
   return '<div class="line">'+
     '<div class="wide"><input class="in" dir="auto" value="'+esc(l.desc)+'" placeholder="Désignation" oninput="setLine('+i+',\'desc\',this.value)"></div>'+
     '<div class="mini"><input class="in" type="text" inputmode="decimal" value="'+(l.qty===0?0:(l.qty||''))+'" placeholder="Qté" oninput="setLine('+i+',\'qty\',this.value)">'+
-      '<select class="in" onchange="setLine('+i+',\'unit\',this.value)">'+UNITS.map(function(u){return '<option'+(u===l.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select></div>'+
+      '<select class="in" onchange="setLine('+i+',\'unit\',this.value)">'+UNITS.map(function(u){return '<option value="'+u+'"'+(u===l.unit?' selected':'')+'>'+unitLabel(u)+'</option>';}).join('')+'</select></div>'+
     '<div class="mini"><input class="in" type="text" inputmode="decimal" value="'+(l.price===0?0:(l.price||''))+'" placeholder="Prix unitaire" oninput="setLine('+i+',\'price\',this.value)">'+
-      '<span class="tiny muted" id="lt'+i+'" style="min-width:74px;text-align:right">'+money(lineTotal(l))+'</span>'+
+      '<span class="tiny muted" id="lt'+i+'" style="min-width:74px;text-align:right">'+moneyHTML(lineTotal(l))+'</span>'+
       '<button class="btn sm ghost" title="Supprimer" onclick="delLine('+i+')">✕</button></div>'+
   '</div>';
 }
@@ -1485,7 +1549,7 @@ function prodRow(c,i){
     '<input class="in pname" dir="auto" data-i="'+i+'" data-k="label" value="'+esc(c.label)+'" oninput="prodSet(this)">'+
     '<div class="prow">'+
       '<input class="in pnum" type="text" inputmode="decimal" data-i="'+i+'" data-k="price" value="'+(c.price||0)+'" oninput="prodSet(this)">'+
-      '<select class="in punit" data-i="'+i+'" data-k="unit" onchange="prodSet(this)" aria-label="Unité">'+UNITS.map(function(u){return '<option'+(u===c.unit?' selected':'')+'>'+u+'</option>';}).join('')+'</select>'+
+      '<select class="in punit" data-i="'+i+'" data-k="unit" onchange="prodSet(this)" aria-label="Unité">'+UNITS.map(function(u){return '<option value="'+u+'"'+(u===c.unit?' selected':'')+'>'+unitLabel(u)+'</option>';}).join('')+'</select>'+
       '<select class="in pgrp" data-i="'+i+'" data-k="grp" onchange="prodSet(this)" aria-label="Catégorie"><option value="mat"'+(c.grp==='mat'?' selected':'')+'>Mat.</option><option value="mo"'+(c.grp!=='mat'?' selected':'')+'>M.O.</option></select>'+
       '<button class="btn sm pdel" data-i="'+i+'" onclick="prodDel(this)" title="Supprimer">✕</button>'+
       '<button class="btn sm padd" data-i="'+i+'" onclick="prodAdd(this)" title="Ajouter au devis">+<span class="addlbl"> Ajouter au devis</span></button>'+
@@ -1560,8 +1624,8 @@ function renderPick(){
   host.innerHTML=list.length?list.map(function(o){
     return '<button type="button" class="pickrow" data-i="'+o.i+'" onclick="pickAdd(this)">'+
       '<span class="pl">'+esc(o.c.label)+'</span>'+
-      '<span class="pp">'+money(o.c.price)+'/'+esc(o.c.unit)+'</span>'+
-      '<span class="pg">'+(o.c.grp==='mat'?'Mat.':'M.O.')+'</span></button>';
+      '<span class="pp">'+moneyHTML(o.c.price)+'/'+esc(unitLabel(o.c.unit))+'</span>'+
+      '<span class="pg">'+t(o.c.grp==='mat'?'Mat.':'M.O.')+'</span></button>';
   }).join(''):'<div class="empty small" style="padding:14px">Rien ici. Changez de filtre, ou ajoutez le produit dans l’onglet Produits.</div>';
 }
 function pickAdd(el){
@@ -1576,20 +1640,20 @@ function setDiscount(el){
   recalc();
 }
 function recalc(){
-  var t=totals(form);
+  var tt=totals(form);
   var dep=Number(S.settings.dep)||0;
-  var eMat=document.getElementById('totMat'); if(eMat) eMat.textContent=money(t.mat);
-  var eMo=document.getElementById('totMo'); if(eMo) eMo.textContent=money(t.mo);
+  var eMat=document.getElementById('totMat'); if(eMat) eMat.textContent=money(tt.mat);
+  var eMo=document.getElementById('totMo'); if(eMo) eMo.textContent=money(tt.mo);
   document.getElementById('totals').innerHTML=
-    '<div class="total"><span>Sous-total matériaux</span><span>'+money(t.mat)+'</span></div>'+
-    '<div class="total"><span>Sous-total main d\'œuvre</span><span>'+money(t.mo)+'</span></div>'+
-    '<div class="total" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>Sous-total général</span><span>'+money(t.sub)+'</span></div>'+
-    (t.disc>0?'<div class="total"><span>Remise '+form.discount+'%</span><span>−'+money(t.disc)+'</span></div>':'')+
-    (t.disc>0?'<div class="total"><span>Total HT</span><span>'+money(t.ht)+'</span></div>':'')+
-    '<div class="total"><span>TVA '+tvaLabel(form)+'</span><span>'+money(t.tva)+'</span></div>'+
-    '<div class="total big"><span>Total TTC</span><span>'+money(t.ttc)+'</span></div>'+
-    (dep>0?'<div class="total small muted"><span>Acompte '+dep+'% à la commande</span><span>'+money(t.ttc*dep/100)+'</span></div>':'');
-  document.getElementById('stickyTotal').textContent=money(t.ttc);
+    '<div class="total"><span>'+t('Sous-total matériaux')+'</span><span>'+moneyHTML(tt.mat)+'</span></div>'+
+    '<div class="total"><span>'+t('Sous-total main d’œuvre')+'</span><span>'+moneyHTML(tt.mo)+'</span></div>'+
+    '<div class="total" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>'+t('Sous-total')+'</span><span>'+moneyHTML(tt.sub)+'</span></div>'+
+    (tt.disc>0?'<div class="total"><span>'+t('Remise')+' '+form.discount+'%</span><span>−'+moneyHTML(tt.disc)+'</span></div>':'')+
+    (tt.disc>0?'<div class="total"><span>'+t('Total HT')+'</span><span>'+moneyHTML(tt.ht)+'</span></div>':'')+
+    '<div class="total"><span>'+t('TVA')+' '+tvaLabel(form)+'</span><span>'+moneyHTML(tt.tva)+'</span></div>'+
+    '<div class="total big"><span>'+t('Total TTC')+'</span><span>'+moneyHTML(tt.ttc)+'</span></div>'+
+    (dep>0?'<div class="total small muted"><span>'+t('Acompte')+' '+dep+'%</span><span>'+moneyHTML(tt.ttc*dep/100)+'</span></div>':'');
+  document.getElementById('stickyTotal').textContent=money(tt.ttc);
   var w=document.getElementById('marginWarn');
   var zero=form.lines.filter(function(l){return !l.price;}).length;
   var noqty=form.lines.filter(function(l){return !l.qty;}).length;
@@ -1699,10 +1763,10 @@ function renderPaySelect(sel,cur){
 }
 function clauseChipsHTML(ids,fn,extraTrades){
   var list=CLAUSES.slice();
-  (extraTrades||[]).forEach(function(k){ if(TRADE_CLAUSES[k]) list.push({id:'trade:'+k,label:TRADE_CLAUSES[k].label}); });
+  (extraTrades||[]).forEach(function(k){ if(TRADE_CLAUSES[k]) list.push({id:'trade:'+k,label:(LANG==='ar'&&TRADE_AR[k])?TRADE_AR[k].label:TRADE_CLAUSES[k].label}); });
   return list.map(function(c){
     var on=ids.indexOf(c.id)>=0;
-    return '<button type="button" class="chip'+(on?' on':'')+'" onclick="'+fn+'(\''+c.id+'\')"" title="'+esc(c.label)+'"><span class="bx"></span>'+esc(clauseShort(c.id)||c.label)+'</button>';
+    return '<button type="button" class="chip'+(on?' on':'')+'" onclick="'+fn+'(\''+c.id+'\')"" title="'+esc(clauseLabelT(c))+'"><span class="bx"></span>'+esc(clauseShortT(c.id)||clauseLabelT(c))+'</button>';
   }).join('');
 }
 function toggleIn(arr,id){ var i=arr.indexOf(id); if(i>=0) arr.splice(i,1); else arr.push(id); return arr; }
@@ -1892,15 +1956,15 @@ function depositPct(q){
 function totalsRowsHTML(q,skipSub){
   var tt=q.totals||{}, dep=depositPct(q), out='';
   if(!skipSub){
-    out+='<div><span>'+t('Sous-total matériaux')+'</span><span>'+money(tt.mat||0)+'</span></div>';
-    out+='<div><span>'+t('Sous-total main d’œuvre')+'</span><span>'+money(tt.mo||0)+'</span></div>';
+    out+='<div><span>'+t('Sous-total matériaux')+'</span><span>'+moneyHTML(tt.mat||0)+'</span></div>';
+    out+='<div><span>'+t('Sous-total main d’œuvre')+'</span><span>'+moneyHTML(tt.mo||0)+'</span></div>';
   }
-  out+='<div><span>'+t('Sous-total')+'</span><span>'+money(tt.sub||0)+'</span></div>';
-  if(tt.disc>0) out+='<div><span>'+t('Remise')+' '+q.discount+' %</span><span>−'+money(tt.disc)+'</span></div>';
-  if(tt.disc>0) out+='<div><span>'+t('Total HT')+'</span><span>'+money(tt.ht)+'</span></div>';
-  out+='<div><span>'+t('TVA')+' '+tvaLabel(q)+'</span><span>'+money(tt.tva||0)+'</span></div>';
-  out+='<div class="g"><span>'+t('Total TTC')+'</span><span>'+money(tt.ttc||0)+'</span></div>';
-  if(dep>0) out+='<div><span>'+t('Acompte')+' ('+dep+' %)</span><span>'+money((tt.ttc||0)*dep/100)+'</span></div>';
+  out+='<div><span>'+t('Sous-total')+'</span><span>'+moneyHTML(tt.sub||0)+'</span></div>';
+  if(tt.disc>0) out+='<div><span>'+t('Remise')+' '+q.discount+' %</span><span>−'+moneyHTML(tt.disc)+'</span></div>';
+  if(tt.disc>0) out+='<div><span>'+t('Total HT')+'</span><span>'+moneyHTML(tt.ht)+'</span></div>';
+  out+='<div><span>'+t('TVA')+' '+tvaLabel(q)+'</span><span>'+moneyHTML(tt.tva||0)+'</span></div>';
+  out+='<div class="g"><span>'+t('Total TTC')+'</span><span>'+moneyHTML(tt.ttc||0)+'</span></div>';
+  if(dep>0) out+='<div><span>'+t('Acompte')+' ('+dep+' %)</span><span>'+moneyHTML((tt.ttc||0)*dep/100)+'</span></div>';
   if(LANG==='ar') out+='<div class="words"><span>فقط</span><span>'+esc(amountWordsAr(tt.ttc||0))+'</span></div>';
   return out;
 }
@@ -1921,11 +1985,11 @@ function docClassique(q){
     var ls=rowsFor(grp);
     if(!ls.length) return '';
     var body=ls.map(function(l){
-      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(unitLabel(l.unit||''))+'</td><td class="n">'+moneyHTML(l.price)+'</td><td class="n">'+moneyHTML(lineTotal(l))+'</td></tr>';
     }).join('');
     return '<table><thead><tr><th colspan="4" style="background:#12211c;color:#fff;letter-spacing:.06em">'+title+'</th></tr>'+
       '<tr><th>'+t('Désignation')+'</th><th class="n">'+t('Qté')+'</th><th class="n">'+t('P.U.')+'</th><th class="n">'+t('Total')+'</th></tr></thead><tbody>'+body+
-      '<tr><td colspan="3" class="n" style="font-weight:700">'+t('Sous-total')+' '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr>'+
+      '<tr><td colspan="3" class="n" style="font-weight:700">'+(grp==='mat'?t('Sous-total matériaux'):t('Sous-total main d’œuvre'))+'</td><td class="n" style="font-weight:700">'+moneyHTML(sub)+'</td></tr>'+
       '</tbody></table>';
   }
   var bits=ownerBitsHTML(s), contact=ownerContactHTML(s), lf=legalFormHTML(s), ment=legalMentionsHTML(q), cl=clientBitsHTML(q), tm=q.totals||{};
@@ -1962,8 +2026,8 @@ function docCompact(q){
   var ment=legalMentionsHTML(q), lf=legalFormHTML(s);
   var rows=(q.lines||[]).map(function(l){
     var grp=(l.grp||'mo');
-    return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="cat'+(grp==='mo'?' mo':'')+'">'+(grp==='mat'?'Mat.':'M.O.')+'</td>'+
-      '<td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+    return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="cat'+(grp==='mo'?' mo':'')+'">'+t(grp==='mat'?'Mat.':'M.O.')+'</td>'+
+      '<td class="n">'+(l.qty||'')+' '+esc(unitLabel(l.unit||''))+'</td><td class="n">'+moneyHTML(l.price)+'</td><td class="n">'+moneyHTML(lineTotal(l))+'</td></tr>';
   }).join('');
   var cl=clientBitsHTML(q);
   return '<div class="doc lay-compact">'+
@@ -1971,14 +2035,14 @@ function docCompact(q){
       '<div><div class="cname">'+esc(s.company||'Votre entreprise')+'</div>'+
         (lf?'<div class="cmeta">'+lf+'</div>':'')+
         '<div class="cmeta">'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</div></div>'+
-      '<div class="cright"><div class="cdevis">Devis</div><div class="cnum">'+esc(q.no)+'</div>'+
-        '<div class="cmeta">'+frDate(q.date)+' · valable jusqu\'au '+frDate(q.valid)+'</div>'+
+      '<div class="cright"><div class="cdevis">'+t('Devis')+'</div><div class="cnum">'+esc(q.no)+'</div>'+
+        '<div class="cmeta">'+frDate(q.date)+' · '+t("valable jusqu'au")+' '+frDate(q.valid)+'</div>'+
         revHTML(q)+'</div>'+
     '</div>'+
-    '<div class="cinfo"><div><b>Client :</b> '+(cl.length?cl.join(' · '):'—')+(c.ref?' — <b>Chantier :</b> '+esc(c.ref):'')+'</div></div>'+
-    '<table><thead><tr><th>Désignation</th><th>Type</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+rows+
-      '<tr><td colspan="4" class="n" style="font-weight:700">Sous-total matériaux</td><td class="n">'+money(tm.mat||0)+'</td></tr>'+
-      '<tr><td colspan="4" class="n" style="font-weight:700">Sous-total main d’œuvre</td><td class="n">'+money(tm.mo||0)+'</td></tr></tbody></table>'+
+    '<div class="cinfo"><div><b>'+t('Client')+' :</b> '+(cl.length?cl.join(' · '):'—')+(c.ref?' — <b>'+t('Chantier')+' :</b> '+esc(c.ref):'')+'</div></div>'+
+    '<table><thead><tr><th>'+t('Désignation')+'</th><th>'+t('Type')+'</th><th class="n">'+t('Qté')+'</th><th class="n">'+t('P.U.')+'</th><th class="n">'+t('Total')+'</th></tr></thead><tbody>'+rows+
+      '<tr><td colspan="4" class="n" style="font-weight:700">'+t('Sous-total matériaux')+'</td><td class="n">'+moneyHTML(tm.mat||0)+'</td></tr>'+
+      '<tr><td colspan="4" class="n" style="font-weight:700">'+t('Sous-total main d’œuvre')+'</td><td class="n">'+moneyHTML(tm.mo||0)+'</td></tr></tbody></table>'+
     '<div class="cfoot">'+
       '<div class="ccond">'+esc(condHTML(q))+'</div>'+
       '<div class="ctot">'+totalsRowsHTML(q,true)+'</div>'+
@@ -1994,10 +2058,10 @@ function docBandeau(q){
     var ls=(q.lines||[]).filter(function(l){return (l.grp||'mo')===grp;});
     if(!ls.length) return '';
     var body=ls.map(function(l){
-      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(l.unit||'')+'</td><td class="n">'+money(l.price)+'</td><td class="n">'+money(lineTotal(l))+'</td></tr>';
+      return '<tr><td dir="'+descDir(l.desc)+'">'+descHTML(l.desc||'—')+'</td><td class="n">'+(l.qty||'')+' '+esc(unitLabel(l.unit||''))+'</td><td class="n">'+moneyHTML(l.price)+'</td><td class="n">'+moneyHTML(lineTotal(l))+'</td></tr>';
     }).join('');
     return '<table><thead><tr><th colspan="4">'+title+'</th></tr><tr><th>Désignation</th><th class="n">Qté</th><th class="n">P.U.</th><th class="n">Total</th></tr></thead><tbody>'+body+
-      '<tr><td colspan="3" class="n" style="font-weight:700">Sous-total '+title.toLowerCase()+'</td><td class="n" style="font-weight:700">'+money(sub)+'</td></tr></tbody></table>';
+      '<tr><td colspan="3" class="n" style="font-weight:700">'+(grp==='mat'?t('Sous-total matériaux'):t('Sous-total main d’œuvre'))+'</td><td class="n" style="font-weight:700">'+moneyHTML(sub)+'</td></tr></tbody></table>';
   }
   var cl=clientBitsHTML(q);
   return '<div class="doc lay-bandeau">'+
@@ -2006,15 +2070,15 @@ function docBandeau(q){
       '<div class="bco"><b>'+esc(s.company||'Votre entreprise')+'</b>'+
         (lf?'<span>'+lf+'</span>':'')+
         '<span>'+ownerBitsHTML(s).concat(ownerContactHTML(s)).join(' · ')+'</span></div>'+
-      '<div class="bno"><span>Devis</span><b>'+esc(q.no)+'</b><i>'+frDate(q.date)+'</i><i>valable jusqu\'au '+frDate(q.valid)+'</i>'+(Number(q.rev)>1?'<i>révision '+Number(q.rev)+(q.updatedAt?' · '+frDate(q.updatedAt):'')+'</i>':'')+'</div>'+
+      '<div class="bno"><span>'+t('Devis')+'</span><b>'+esc(q.no)+'</b><i>'+frDate(q.date)+'</i><i>'+t("valable jusqu'au")+' '+frDate(q.valid)+'</i>'+(Number(q.rev)>1?'<i>révision '+Number(q.rev)+(q.updatedAt?' · '+frDate(q.updatedAt):'')+'</i>':'')+'</div>'+
     '</div>'+
     '<div class="bin">'+
       '<div class="bgrid">'+
-        '<div><div class="lb">Devis établi pour</div>'+(cl.length?cl.join('<br>'):'—')+'</div>'+
-        '<div><div class="lb">Chantier</div>'+(c.ref?esc(c.ref):'—')+(c.city?'<br>'+esc(c.city):'')+'</div>'+
+        '<div><div class="lb">'+t('Devis établi pour')+'</div>'+(cl.length?cl.join('<br>'):'—')+'</div>'+
+        '<div><div class="lb">'+t('Chantier')+'</div>'+(c.ref?esc(c.ref):'—')+(c.city?'<br>'+esc(c.city):'')+'</div>'+
       '</div>'+
-      tableHTML('mat','MATÉRIAUX',tm.mat||0)+
-      tableHTML('mo','MAIN D’ŒUVRE',tm.mo||0)+
+      tableHTML('mat',t('MATÉRIAUX'),tm.mat||0)+
+      tableHTML('mo',t('MAIN D’ŒUVRE'),tm.mo||0)+
       '<div class="btot">'+totalsRowsHTML(q)+'</div>'+
       '<div class="bcond">'+esc(condHTML(q))+'</div>'+
       '<div class="bsig">'+signatureHTML()+'</div>'+
@@ -2185,7 +2249,7 @@ function missingMentions(){
   return miss;
 }
 function preview(){
-  if(!form.lines.length){ toast('Ajoutez au moins une ligne'); return; }
+  if(!form.lines.length){ toast(t('Ajoutez au moins une ligne')); return; }
   var tt=totals(form);
   if(tt.ht<=0){ toast('Le total est à zéro : vérifiez les prix'); }
   currentDoc=buildQuote();
@@ -2397,7 +2461,7 @@ function saveQuote(){
   var q=(open&&currentDoc)?currentDoc:buildQuote();
   if(!q.client.name && !q.client.phone && !q.client.company){ toast('Ajoutez au moins le nom, l\'entreprise ou le téléphone du client'); return; }
   var filled=(q.lines||[]).filter(function(l){ return String(l.desc||'').trim() || (Number(l.qty)||0)>0 || (Number(l.price)||0)>0; });
-  if(!filled.length){ toast('Ajoutez au moins une ligne au devis avant d\'enregistrer'); return; }
+  if(!filled.length){ toast(t('Ajoutez au moins une ligne au devis avant d\'enregistrer')); return; }
   if(editing){
     var old=byId(editing);
     if(!old){ toast('Devis introuvable'); editing=null; return; }
@@ -2449,8 +2513,8 @@ function renderQuotes(){
   var rate=(won.length+lost.length)?Math.round(won.length/(won.length+lost.length)*100):0;
   var ar=(LANG==='ar');
   document.getElementById('kpis').innerHTML=
-    '<div class="kpi"><div class="l">'+t('En attente')+'</div><div class="v">'+money(pending)+'</div><div class="tiny muted">'+open.length+(ar?' عرض مفتوح':' devis ouverts')+'</div></div>'+
-    '<div class="kpi"><div class="l">'+t('Gagné ce mois')+'</div><div class="v">'+money(wonMonth)+'</div><div class="tiny muted">'+won.length+(ar?' مكسوب في المجموع':' gagnés en tout')+'</div></div>'+
+    '<div class="kpi"><div class="l">'+t('En attente')+'</div><div class="v">'+moneyHTML(pending)+'</div><div class="tiny muted">'+open.length+(ar?' عرض مفتوح':' devis ouverts')+'</div></div>'+
+    '<div class="kpi"><div class="l">'+t('Gagné ce mois')+'</div><div class="v">'+moneyHTML(wonMonth)+'</div><div class="tiny muted">'+won.length+(ar?' مكسوب في المجموع':' gagnés en tout')+'</div></div>'+
     '<div class="kpi"><div class="l">'+t('Taux de réussite')+'</div><div class="v">'+rate+'%</div><div class="tiny muted">'+won.length+' / '+(won.length+lost.length)+(ar?' محسوم':' décidés')+'</div></div>'+
     '<div class="kpi"><div class="l">'+t('À relancer')+'</div><div class="v">'+dueCount()+'</div><div class="tiny muted">'+t('aujourd\'hui')+'</div></div>';
   var list=S.quotes.slice();
@@ -2477,7 +2541,7 @@ function renderQuotes(){
       }
       return '<div class="q"><div class="who"><div style="font-weight:650">'+esc(q.client.company||q.client.name||q.client.phone||'Client')+' '+st+' '+due+'</div>'+
         '<div class="tiny muted">'+esc(q.no)+' · '+frDate(q.sentAt)+' · '+(q.lines.length)+(LANG==='ar'?' سطر':' ligne(s)')+((q.client.address||q.client.city)?' · '+esc(q.client.address||q.client.city):'')+'</div></div>'+
-        '<div class="amt">'+money(q.totals.ttc)+'</div><div class="acts">'+acts+'</div></div>';
+        '<div class="amt">'+moneyHTML(q.totals.ttc)+'</div><div class="acts">'+acts+'</div></div>';
     }).join('');
   }
   var b=document.getElementById('badgeDue'); var n=dueCount();
@@ -2488,7 +2552,7 @@ function byId(id){return S.quotes.filter(function(q){return q.id===id;})[0];}
 function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); translateDom(document.getElementById('docBody')); renderDocTools(); translateDom(document.getElementById('docSheet')); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('editBtn').classList.remove('hide'); document.getElementById('docSheet').classList.remove('hide'); }
 function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu')); }
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
-function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm('Supprimer le devis '+q.no+' ?')) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
+function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm(t2('Supprimer le devis %1 ?',q.no))) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
 function relance(id){
   var q=byId(id); if(!q) return;
   var n=q.followUps.length;
@@ -2603,14 +2667,14 @@ function exportData(){
 function importData(input){
   var f=input.files&&input.files[0]; if(!f) return;
   var fail=function(msg){ toast(msg); try{input.value='';}catch(e){} };
-  if(f.size>10*1024*1024){ fail('Fichier trop volumineux (10 Mo maximum)'); return; }
+  if(f.size>10*1024*1024){ fail(t('Fichier trop volumineux (10 Mo maximum)')); return; }
   var r=new FileReader();
-  r.onerror=function(){ fail('Fichier illisible'); };
+  r.onerror=function(){ fail(t('Fichier illisible')); };
   r.onload=function(){
     var d=null;
-    try{ d=JSON.parse(r.result); }catch(e){ fail('Fichier non reconnu : ce n\'est pas un export Devis Vite'); return; }
+    try{ d=JSON.parse(r.result); }catch(e){ fail(t('Fichier non reconnu : ce n\'est pas un export Devis Vite')); return; }
     if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.quotes)){
-      fail('Fichier non reconnu : ce n\'est pas un export Devis Vite'); return;
+      fail(t('Fichier non reconnu : ce n\'est pas un export Devis Vite')); return;
     }
     var nb=d.quotes.length;
     if(!confirm(t2('Remplacer vos %1 devis par les %2 devis de ce fichier ? Vos données actuelles seront remplacées.',S.quotes.length,nb))){ try{input.value='';}catch(e){} return; }
@@ -2619,10 +2683,10 @@ function importData(input){
     try{
       S={version:2,settings:(d.settings&&typeof d.settings==='object')?d.settings:{},catalog:Array.isArray(d.catalog)?d.catalog:[],quotes:d.quotes,nextNo:Number(d.nextNo)||0};
       migrate();
-      if(!save()){ S=prev; save(); fail('Import annulé : le stockage du téléphone est plein'); return; }
+      if(!save()){ S=prev; save(); fail(t('Import annulé : le stockage du téléphone est plein')); return; }
       var back=null;
       try{ back=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ back=null; }
-      if(!back||!Array.isArray(back.quotes)||back.quotes.length!==nb){ S=prev; save(); fail('Import annulé : le fichier n\'a pas pu être enregistré'); return; }
+      if(!back||!Array.isArray(back.quotes)||back.quotes.length!==nb){ S=prev; save(); fail(t('Import annulé : le fichier n\'a pas pu être enregistré')); return; }
       S=back;
       currentDoc=null; editing=null; editingDate=null; duplicating=false;
       renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
@@ -2630,7 +2694,7 @@ function importData(input){
       toast(t2('%1 devis importés',nb));
     }catch(e){
       S=prev; save();
-      fail('Import annulé : fichier illisible');
+      fail(t('Import annulé : fichier illisible'));
     }
     try{input.value='';}catch(e){}
   };
