@@ -1375,20 +1375,20 @@ function totals(f){
 
 /* ---------- message parser ---------- */
 var CAT_KW={
-  c1:['peinture des murs','peinture mur','peinture murs','peinture','sbaqa dial murs','sbaqa','sbagha','mur','murs','jdar','tal3a'],
-  c2:['peinture des plafonds','peinture de plafond','peinture plafond','peinture plafonds','sbaqa plafond','plafond','plafon','platre'],
-  c3:['pose carrelage','carrelage sol','carrelage','zellige','zellij','sol','chappe'],
-  c4:['faience murale','faïence murale','faience hmam','faience','faïence','credence','crédence'],
-  c5:['faux plafond','plafond faux','plafond suspendu','plafond en placo','placo','staff','gypse'],
-  c6:['plomberie','sabaka','point d\'eau','robinet','wc','douche'],
-  c7:['electricite','électricité','kahrab','prise','lumiere','lumière','tableau'],
-  c8:['clim','climatiseur','climatisation','split'],
-  c9:['serrure','smart lock','serrure connectee','serrure connectée','porte'],
-  c10:['aluminium','verriere','verrière','menuiserie','fenetre','fenêtre','vitrage'],
-  c11:['etancheite','étanchéité','terrasse','toiture'],
-  c12:['main d\'oeuvre','main d\'œuvre','heure','heures'],
-  c13:['deplacement','déplacement','visite'],
-  c14:['gravats','evacuation','évacuation','deblai','déblai']
+  c1:['peinture des murs','peinture mur','peinture murs','peinture','sbaqa dial murs','sbaqa','sbagha','mur','murs','jdar','tal3a','enduit','crepi','crépi','صباغة الجدران','صباغة','طلاء الجدران','الجدران','جدار'],
+  c2:['peinture des plafonds','peinture de plafond','peinture plafond','peinture plafonds','sbaqa plafond','plafond','plafonds','plafon','platre','صباغة السقف','السقف'],
+  c3:['pose carrelage','carrelage sol','carrelage','carrelages','zellige','zellij','sol','sols','chappe','تبليط الأرضية','تبليط','زليج','الأرضية'],
+  c4:['faience murale','faïence murale','faience hmam','faience','faïence','credence','crédence','faiences','faïences','فايونس','تبليط الجدران','الزليج'],
+  c5:['faux plafond','plafond faux','plafond suspendu','plafond en placo','placo','staff','gypse','tbanj','سقف جبسي','سقف جبصي','جبس','بلاصو','جبسي','الجبس'],
+  c6:['plomberie','sabaka','point d\'eau','robinet','robinets','wc','douche','douches','سباكة','نقطة ماء','نقاط الماء','الحمام'],
+  c7:['electricite','électricité','kahrab','prise','prises','lumiere','lumière','lumieres','lumières','tableau','spot','spots','sbot','كهرباء','سبوت','سبوط','نقطة ضوء','نقاط ضوء','مأخذ','مآخذ','الإنارة'],
+  c8:['clim','clims','climatiseur','climatiseurs','climatisation','split','splits','مكيف','مكيفات','كليم','التكييف'],
+  c9:['serrure','serrures','smart lock','serrure connectee','serrure connectée','قفل','قفل ذكي','أقفال'],
+  c10:['aluminium','verriere','verrière','verrieres','verrières','menuiserie','fenetre','fenêtre','fenetres','fenêtres','vitrage','ألمنيوم','الالمنيوم','واجهة زجاجية','نوافذ'],
+  c11:['etancheite','étanchéité','terrasse','terrasses','toiture','عزل','عزل السطح','السطح'],
+  c12:['main d\'oeuvre','main d\'œuvre','heure','heures','يد عاملة','اليد العاملة','ساعة'],
+  c13:['deplacement','déplacement','visite','visite technique','التنقل','زيارة تقنية','الزيارة التقنية'],
+  c14:['gravats','evacuation','évacuation','deblai','déblai','أنقاض','الأنقاض','رفع الأنقاض']
 };
 var CAT_LABEL_AR={
   c1:'صباغة الجدران (طبقتان، تحضير خفيف)',c2:'صباغة السقف',c3:'تبليط الأرضية',c4:'تبليط الجدران (فايونس)',
@@ -1481,7 +1481,7 @@ function parseMessage(txt){
   });
   var nm=txt.match(/(?:je m'appelle|ana smiti|smiti|nom\s*:)\s*([A-Za-zÀ-ÿ'’\- ]{2,28})/i);
   if(nm) out.name=nm[1].trim().replace(/\s+/g,' ');
-  var chunks=txt.split(/[+;.\n!?]|,(?!\d)|\bet\b|\bw\b|\bwa\b/);
+  var chunks=txt.split(/[+;.\n!?\u060c\u061b]|,(?!\d)|\bet\b|\bw\b|\bwa\b|\s\u0648\s/);
   var seen={};
   chunks.forEach(function(ch){
     if(ch.trim().length<3) return;
@@ -1490,6 +1490,10 @@ function parseMessage(txt){
       /* une chose comptable peut s'ecrire « clim 2 » : le nombre suit le mot */
       var qw=ch.match(/(splits?|clims?|spots?|points?|prises?|portes?|fen[eê]tres?|robinets?|radiateurs?|douches?|unit[ée]s?|pi[eè]ces?)\s*(\d+(?:[.,]\d+)?)/i);
       if(qw) q=[qw[0],qw[2],qw[1]];
+      else{
+        var qa=ch.match(/(\d+(?:[.,]\d+)?)\s*([\u0600-\u06FF][\u0600-\u06FF\s]{1,14})/);
+        if(qa) q=[qa[0],qa[1],qa[2].trim()];
+      }
     }
     var cat=matchCat(ch);
     if(!q && !cat) return;
