@@ -319,7 +319,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 }
 @media print{
   body{background:#fff}
-  body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast,#storeWarn{display:none!important}
+  body>.wrap,body>.top,.sticky,.tabs,.noprint,.toast,#storeWarn,#langGate{display:none!important}
   #docSheet{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
   .wrap{padding:0;max-width:none}
   .doc{border:0;border-radius:0;padding:0;max-width:none}
@@ -339,6 +339,17 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   @page{size:A4;margin:11mm}
   .pgfoot{break-inside:avoid;page-break-inside:avoid;margin:7px 0 0;padding-top:5px;border-top:1px solid #d8dcd8;font-size:.62rem;color:#55605a;text-align:center}
 }
+/* ecran de choix de la langue, au tout premier lancement */
+#langGate{position:fixed;inset:0;z-index:60;background:#0f2a22;display:flex;align-items:center;justify-content:center;padding:18px}
+#langGate.hide{display:none}
+#langGate .lgbox{background:#fff;border-radius:16px;padding:22px 18px;max-width:360px;width:100%;text-align:center}
+#langGate .lglogo{width:44px;height:44px;border-radius:12px;background:#0f6b4f;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:1.05rem}
+#langGate .lgname{font-weight:800;font-size:1.1rem;margin-bottom:10px;color:#12211c}
+#langGate .lgt{font-size:.95rem;line-height:1.5;color:#22332c;margin-bottom:14px}
+#langGate .lgb{display:flex;flex-direction:column;gap:10px}
+#langGate .lgbtn{min-height:52px;font-size:1.02rem;font-weight:700;justify-content:center;border:1.5px solid #0f6b4f;background:#fff;color:#0f4d38}
+#langGate .lgbtn:active{background:#eaf4ef}
+#langGate .lgn{margin-top:14px;font-size:.76rem;line-height:1.5;color:#5b6b64}
 /* la mesure pour la pagination recopie les règles @media print en fin de feuille (voir buildMeasureCSS) */
 </style>
 </head>
@@ -346,6 +357,18 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 <div id="storeWarn" class="hide" role="alert">
   <div><b>Vos modifications ne sont pas enregistrées.</b><br>Le stockage du navigateur est plein ou bloqué (navigation privée). Exportez vos devis, puis libérez de la place.</div>
   <button class="btn sm" onclick="exportData()">Exporter</button>
+</div>
+<div id="langGate" class="hide" role="dialog" aria-modal="true" aria-labelledby="langGateT">
+  <div class="lgbox">
+    <div class="lglogo">Dv</div>
+    <div class="lgname">Devis Vite</div>
+    <div class="lgt" id="langGateT">Choisissez la langue de l'application<br><span dir="rtl">اختر لغة التطبيق</span></div>
+    <div class="lgb">
+      <button class="btn lgbtn" onclick="pickFirstLang('fr')">Français</button>
+      <button class="btn lgbtn" onclick="pickFirstLang('ar')">العربية</button>
+    </div>
+    <div class="lgn">Vous pourrez la changer dans Réglages.<br><span dir="rtl">يمكنك تغييرها لاحقاً من الإعدادات.</span></div>
+  </div>
 </div>
 <div class="top">
   <div class="top-in">
@@ -752,7 +775,7 @@ var COND_AR='العرض صالح 15 يوماً.\nمدة الإنجاز تُحد�
 var CLAUSE_AR={
   deplacement:'التنقل والزيارة التقنية مشمولان في الثمن.',
   deplacement_sus:'التنقل خارج المدينة على حساب العميل، يُحدَّد قبل التدخل.',
-  compris_gravats:'تنظيف الورشة وإخلاء الأنقاض مشمولان.',
+  compris_gravats:'تنظيف الورشة ورفع الأنقاض مشمولان.',
   excl_support:'غير مشمول: رفع وإعادة وضع الأثاث، إصلاح الحامل المتضرر، وإخلاء الأغطية القديمة.',
   excl_acces:'غير مشمول: السقالات والرافعات ووسائل الوصول الخاصة.',
   garantie:'ضمان سنة على اليد العاملة، خارج الاستهلاك العادي وسوء الاستعمال.',
@@ -1022,6 +1045,22 @@ function setLang(l){
   applyLang();
   fillSettings(); renderCatalogPicker(); renderLines(); renderQuotes(); renderProd(); syncFormControls(); go(curView());
   toast(LANG==='ar'?'تم تغيير اللغة':'Langue changée');
+}
+function pickFirstLang(l){
+  LANG=(l==='ar')?'ar':'fr';
+  if(!S.settings) S.settings={};
+  S.settings.lang=LANG;
+  save();
+  var g=document.getElementById('langGate'); if(g) g.classList.add('hide');
+  applyLang();
+  fillSettings(); renderCatalogPicker(); renderProd(); renderLines(); renderQuotes(); syncFormControls(); go('new');
+}
+/* on demande la langue une seule fois, au tout premier lancement, et jamais a quelqu'un qui a deja des devis */
+function maybeAskLang(){
+  if(!S||!S.settings) return;
+  if(S.settings.lang==='fr'||S.settings.lang==='ar') return;
+  if((S.quotes||[]).length) return;
+  var g=document.getElementById('langGate'); if(g) g.classList.remove('hide');
 }
 function curView(){
   var v='new';
@@ -1355,7 +1394,7 @@ var CAT_LABEL_AR={
   c1:'صباغة الجدران (طبقتان، تحضير خفيف)',c2:'صباغة السقف',c3:'تبليط الأرضية',c4:'تبليط الجدران (فايونس)',
   c5:'سقف جبسي (بلاصو)',c6:'نقطة ماء (سباكة)',c7:'نقطة ضوء / مأخذ (كهرباء)',c8:'تركيب مكيف',
   c9:'تركيب قفل ذكي',c10:'ألمنيوم / واجهة زجاجية',c11:'عزل السطح',c12:'يد عاملة (ساعة)',
-  c13:'التنقل / الزيارة التقنية',c14:'إخلاء الأنقاض'
+  c13:'التنقل / الزيارة التقنية',c14:'رفع الأنقاض'
 };
 var UNIT_AR={u:'وحدة',h:'ساعة',jour:'يوم',forfait:'بالجملة'};
 var CLAUSE_LABEL_AR={
@@ -1372,7 +1411,7 @@ var CLAUSE_LABEL_AR={
   chantier_horaires:'الورشة من الاثنين إلى السبت، 8–18'
 };
 var CLAUSE_SHORT_AR={
-  deplacement:'التنقل مشمول', deplacement_sus:'التنقل على الحساب', compris_gravats:'الأنقاض مُخلّاة',
+  deplacement:'التنقل مشمول', deplacement_sus:'التنقل على الحساب', compris_gravats:'الأنقاض مرفوعة',
   excl_support:'بدون إصلاح الحامل', excl_acces:'بدون سقالات', garantie:'ضمان سنة',
   materiaux_cours:'الثمن حسب السوق', acompte_avant:'البدء بعد التسبيق', tva_ae:'الضريبة غير مطبقة',
   prix_ferme:'ثمن ثابت', chantier_horaires:'الاثنين–السبت، 8–18'
@@ -2711,6 +2750,7 @@ function wipe(){
 function init(){
   load(); form=newForm(); applyLang();
   renderCatalogPicker(); renderProd(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
+  maybeAskLang();
 }
 init();
 </script>
