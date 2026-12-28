@@ -1368,6 +1368,8 @@ function applyLang(){
   });
   translateDom(document.body);
   var dst=document.getElementById('shStart'); if(dst) dst.placeholder=datePh();
+  var dh=document.getElementById('shDateHint');
+  if(dh) dh.textContent=(LANG==='ar')?'التواريخ كتبان و كتكتب نهار/شهر/عام، بحال 28/12/2026.':'Les dates s’écrivent jour/mois/année, comme 28/12/2026.';
 }
 /* traduit le texte déjà rendu : seules les chaînes exactement connues changent */
 function translateDom(root){
