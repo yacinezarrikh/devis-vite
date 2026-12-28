@@ -2381,7 +2381,7 @@ function legalFormHTML(s){
 }
 function clientBitsHTML(q){
   var c=q.client||{};
-  return [c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(isoNum(c.ice)):'', c.phone?esc(c.phone):'', c.email?esc(c.email):''].filter(Boolean);
+  return [c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(isoNum(c.ice)):'', c.phone?esc(isoNum(c.phone)):'', c.email?esc(c.email):''].filter(Boolean);
 }
 function depositPct(q){
   var p=payPresetById(q&&q.pay?q.pay:'').id;
