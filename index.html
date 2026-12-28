@@ -1328,12 +1328,35 @@ function t2(s){
 }
 function lang(){ return LANG; }
 function setLang(l){
+  var oldDefault=defaultChange();
   LANG=(l==='ar')?'ar':'fr';
   if(S&&S.settings) S.settings.lang=LANG;
+  /* la clause par defaut suit la langue, tant que personne ne l'a touchee */
+  if(sheetDraft && sheetDraft.change===oldDefault) sheetDraft.change=defaultChange();
   save();
   applyLang();
-  fillSettings(); renderCatalogPicker(); renderLines(); renderQuotes(); renderProd(); syncFormControls(); go(curView());
+  fillSettings(); renderCatalogPicker(); renderLines(); renderQuotes(); renderProd(); syncFormControls();
+  redrawForLang();
+  go(curView());
   toast(LANG==='ar'?'تم تغيير اللغة':'Langue changée');
+}
+/* on redessine ce qui est ouvert, sans toucher au brouillon : ce qu'il vient de taper reste */
+function redrawForLang(){
+  var card=document.getElementById('shFormCard');
+  if(card && !card.classList.contains('hide') && sheetDraft){
+    try{ sheetSignatures(); }catch(e){}
+    (sheetDraft.stages||[]).forEach(function(st,i){ try{ stageSig(i); }catch(e){} });
+    sheetFill();
+    var tt=document.getElementById('shFormTitle');
+    if(tt) tt.textContent=t(sheetDraft.__title||'Accord');
+  }
+  var doc=document.getElementById('docSheet');
+  if(doc && !doc.classList.contains('hide')){
+    if(currentDoc && currentDoc.id){ viewQuote(currentDoc.id); }
+    else if(currentSheet){ document.getElementById('docBody').innerHTML=sheetDoc(currentSheet); translateDom(document.getElementById('docBody')); renderSheetTools(); }
+    else if(currentStage){ stageReceiptPreview(currentStage.idx); }
+    else if(currentExtra){ extraPreview(currentExtra.idx); }
+  }
 }
 function pickFirstLang(l){
   LANG=(l==='ar')?'ar':'fr';
@@ -1373,26 +1396,40 @@ function applyLang(){
 }
 /* traduit le texte déjà rendu : seules les chaînes exactement connues changent */
 function translateDom(root){
-  if(LANG!=='ar'||!root) return;
+  if(!root) return;
   var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
   var n, hits=[];
   while(n=walker.nextNode()){
     var v=n.nodeValue;
     if(!v) continue;
+    /* on garde le texte d'origine : c'est ce qui permet de revenir au francais */
+    if(n.__tr!=null && v===n.__tr){ n.nodeValue=n.__orig; v=n.nodeValue; if(!v) continue; }
     var k=v.trim();
     if(!k||k.length>160) continue;
-    var tr=(AR[k]!=null)?AR[k]:AR['@'+k];
-    if(tr!=null){ hits.push([n,v.replace(k,tr)]); }
+    n.__orig=v;
+    var tr=null;
+    if(LANG==='ar'){ tr=(AR[k]!=null)?AR[k]:AR['@'+k]; }
+    if(tr!=null){ n.__tr=v.replace(k,tr); hits.push([n,n.__tr]); } else { n.__tr=null; }
   }
   hits.forEach(function(h){ h[0].nodeValue=h[1]; });
   root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(function(el){
     ['placeholder','aria-label','title'].forEach(function(a){
-      var v=el.getAttribute(a); if(!v) return; var k=v.trim();
-      if(AR[k]!=null) el.setAttribute(a,AR[k]); else if(AR['@'+k]!=null) el.setAttribute(a,AR['@'+k]);
+      var v=el.getAttribute(a); if(!v) return;
+      var oa='__o_'+a, ta='__t_'+a;
+      if(el[ta]!=null && v===el[ta]){ el.setAttribute(a,el[oa]); v=el[oa]; }
+      el[oa]=v;
+      var k=v.trim(), tr=null;
+      if(LANG==='ar'){ tr=(AR[k]!=null)?AR[k]:((AR['@'+k]!=null)?AR['@'+k]:null); }
+      if(tr!=null){ el.setAttribute(a,tr); el[ta]=tr; } else { el[ta]=null; }
     });
   });
   root.querySelectorAll('option').forEach(function(o){
-    var v=o.textContent.trim(); if(AR[v]!=null) o.textContent=AR[v]; else if(AR['@'+v]!=null) o.textContent=AR['@'+v];
+    var v=o.textContent;
+    if(o.__tr!=null && v===o.__tr){ o.textContent=o.__orig; v=o.__orig; }
+    o.__orig=v;
+    var k=v.trim(), tr=null;
+    if(LANG==='ar'){ tr=(AR[k]!=null)?AR[k]:((AR['@'+k]!=null)?AR['@'+k]:null); }
+    if(tr!=null){ o.textContent=tr; o.__tr=tr; } else { o.__tr=null; }
   });
 }
 var editing=null, editingDate=null, duplicating=false;
@@ -3186,9 +3223,9 @@ function newSheet(){
           mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon',stages:[],extras:[],pays:[]};
 }
 var sheetDraft=null;
-function sheetNew(){ sheetDraft=newSheet(); sheetFill(); document.getElementById('shFormCard').classList.remove('hide'); document.getElementById('shFormTitle').textContent=t('Nouvel accord'); document.getElementById('shFormSub').textContent=sheetDraft.no; document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'}); }
+function sheetNew(){ sheetDraft=newSheet(); sheetDraft.__title='Nouvel accord'; sheetFill(); document.getElementById('shFormCard').classList.remove('hide'); document.getElementById('shFormTitle').textContent=t('Nouvel accord'); document.getElementById('shFormSub').textContent=sheetDraft.no; document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'}); }
 function sheetExample(){
-  sheetDraft=newSheet();
+  sheetDraft=newSheet(); sheetDraft.__title='Exemple';
   sheetDraft.client={name:'Karim Benali',phone:'0661234567'};
   sheetDraft.service=LANG==='ar'?'صباغة الصالون والكوزينة، طبقتان، مع تحضير الجدران':'Peinture du salon et de la cuisine, deux couches, murs préparés';
   sheetDraft.price=2600; sheetDraft.days=3; sheetDraft.mat='me'; sheetDraft.pay='4020';
@@ -3275,7 +3312,7 @@ function sheetSave(){
 function sheetById(id){ return (S.sheets||[]).filter(function(x){return x.id===id;})[0]; }
 function sheetOpen(id){
   var s=sheetById(id); if(!s) return;
-  sheetDraft=JSON.parse(JSON.stringify(s));
+  sheetDraft=JSON.parse(JSON.stringify(s)); sheetDraft.__title='Modifier';
   sheetFill(); document.getElementById('shFormCard').classList.remove('hide');
   document.getElementById('shFormTitle').textContent=t('Modifier'); document.getElementById('shFormSub').textContent=s.no;
   document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'});
