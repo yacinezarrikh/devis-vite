@@ -461,7 +461,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
           <div><label class="f" for="oAddr">Adresse</label><input id="oAddr" class="in" dir="auto" placeholder="Rue, quartier, ville" oninput="setOwner('address',this.value)"></div>
         </div>
         <div class="row" style="margin-top:8px">
-          <div><label class="f" for="oPhone">Téléphone</label><input id="oPhone" class="in" inputmode="tel" placeholder="06 12 34 56 78" oninput="setOwner('phone',this.value)"></div>
+          <div><label class="f" for="oPhone">Téléphone</label><input id="oPhone" class="in" inputmode="tel" dir="ltr" placeholder="06 12 34 56 78" oninput="setOwner('phone',this.value)"></div>
           <div><label class="f" for="oEmail">Email</label><input id="oEmail" class="in" type="email" placeholder="contact@exemple.ma" oninput="setOwner('email',this.value)"></div>
         </div>
         <div class="logo-drop" style="margin-top:10px">
@@ -486,7 +486,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         </div>
         <div class="row" style="margin-top:8px">
           <div><label class="f" for="cIce">ICE du client</label><input id="cIce" class="in" inputmode="numeric" placeholder="Si c'est une société"></div>
-          <div><label class="f" for="cPhone">Téléphone</label><input id="cPhone" class="in" inputmode="tel" placeholder="06 12 34 56 78"></div>
+          <div><label class="f" for="cPhone">Téléphone</label><input id="cPhone" class="in" inputmode="tel" dir="ltr" placeholder="06 12 34 56 78"></div>
         </div>
         <div class="row" style="margin-top:8px">
           <div><label class="f" for="cAddr">Adresse</label><input id="cAddr" class="in" dir="auto" placeholder="Rue, quartier, ville"></div>
@@ -578,7 +578,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <div class="tiny muted" id="shFormSub"></div>
       <div class="row" style="margin-top:10px">
         <div style="flex:1 1 150px"><label class="tiny muted">Client</label><input class="in" id="shName" placeholder="Nom du client" oninput="sheetSet()"></div>
-        <div style="flex:1 1 150px"><label class="tiny muted">Téléphone</label><input class="in" id="shPhone" inputmode="tel" placeholder="06…" oninput="sheetSet()"></div>
+        <div style="flex:1 1 150px"><label class="tiny muted">Téléphone</label><input class="in" id="shPhone" inputmode="tel" dir="ltr" placeholder="06…" oninput="sheetSet()"></div>
       </div>
       <label class="tiny muted" style="display:block;margin-top:10px">Service</label>
       <textarea class="in" id="shService" rows="3" placeholder="Ex : peinture du salon, 24 m², deux couches" oninput="sheetSet()"></textarea>
@@ -749,7 +749,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <div><label class="f" for="sAddress">Adresse</label><input id="sAddress" class="in" dir="auto"></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <div><label class="f" for="sPhone">Téléphone</label><input id="sPhone" class="in"></div>
+        <div><label class="f" for="sPhone">Téléphone</label><input id="sPhone" class="in" dir="ltr" inputmode="tel"></div>
         <div><label class="f" for="sEmail">Email</label><input id="sEmail" class="in" type="email"></div>
       </div>
       <div class="logo-drop" style="margin-top:10px">
@@ -1643,6 +1643,8 @@ function money(n){
   return s+' '+cur;
 }
 function todayISO(){var d=new Date();return d.toISOString().slice(0,10);}
+/* un numero (telephone, ICE) se lit toujours de gauche a droite, meme dans une phrase arabe */
+function isoNum(v){ return v?('\u2066'+String(v)+'\u2069'):''; }
 /* les dates : on ecrit et on lit toujours en jour/mois/annee, jamais selon la langue du telephone */
 function datePh(){ return LANG==='ar'?'نهار/شهر/عام':'jj/mm/aaaa'; }
 function dateBadMsg(){ return LANG==='ar'?'التاريخ ما مقروءش. كتبو بحال هكذا: 28/12/2026':'Date illisible. Écrivez-la comme ceci : 28/12/2026'; }
@@ -2367,7 +2369,7 @@ function ownerBitsHTML(s){
 }
 function ownerContactHTML(s){
   var L=[];
-  if(s.phone) L.push(esc(s.phone));
+  if(s.phone) L.push(esc(isoNum(s.phone)));
   if(s.email) L.push(esc(s.email));
   return L;
 }
@@ -2379,7 +2381,7 @@ function legalFormHTML(s){
 }
 function clientBitsHTML(q){
   var c=q.client||{};
-  return [c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(c.ice):'', c.phone?esc(c.phone):'', c.email?esc(c.email):''].filter(Boolean);
+  return [c.company?'<b>'+esc(c.company)+'</b>':'', c.name?esc(c.name):'', c.address?esc(c.address):'', c.ice?'ICE : '+esc(isoNum(c.ice)):'', c.phone?esc(c.phone):'', c.email?esc(c.email):''].filter(Boolean);
 }
 function depositPct(q){
   var p=payPresetById(q&&q.pay?q.pay:'').id;
@@ -2788,7 +2790,7 @@ function quoteText(q){
   L.push(LB.valid+' '+frDate(q.valid)+'.');
   if(q.delay) L.push(LB.delay+' : '+q.delay+'.');
   if(q.pay) L.push(payText(q.pay));
-  if(s.phone) L.push(LB.q+' '+s.phone);
+  if(s.phone) L.push(LB.q+' '+isoNum(s.phone));
   return L.join('\n');
 }
 function normPhone(p){
@@ -2992,7 +2994,7 @@ function renderQuotes(){
         acts+='<button class="btn sm" onclick="reopenQuote(\''+q.id+'\')">Réouvrir</button>';
         acts+='<button class="btn sm danger" onclick="delQuote(\''+q.id+'\')">Supprimer</button>';
       }
-      return '<div class="q"><div class="who"><div style="font-weight:650">'+esc(q.client.company||q.client.name||q.client.phone||'Client')+' '+st+' '+due+'</div>'+
+      return '<div class="q"><div class="who"><div style="font-weight:650">'+esc(q.client.company||q.client.name||isoNum(q.client.phone)||'Client')+' '+st+' '+due+'</div>'+
         '<div class="tiny muted">'+esc(q.no)+' · '+frDate(q.sentAt)+' · '+(q.lines.length)+(LANG==='ar'?' سطر':' ligne(s)')+((q.client.address||q.client.city)?' · '+esc(q.client.address||q.client.city):'')+'</div></div>'+
         '<div class="amt">'+moneyHTML(q.totals.ttc)+'</div><div class="acts">'+acts+'</div></div>';
     }).join('');
@@ -3310,7 +3312,7 @@ function sheetDelAt(k){ var s=(S.sheets||[])[k]; if(s) sheetDel(s.id); }
 function sheetDoc(s){
   var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length, co=S.settings||{};
   var rows=[];
-  rows.push([t('Client'),esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))]);
+  rows.push([t('Client'),esc((s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''))]);
   rows.push([t('Service'),esc(s.service||'—')]);
   rows.push([t('Prix convenu'),moneyHTML(s.price||0)]);
   if((s.extras||[]).length){
@@ -3331,7 +3333,7 @@ function sheetDoc(s){
   rows.push([t('Si ça change'),esc(s.change||defaultChange())]);
   return '<div class="doc lay-sheet">'+
     '<div class="shhead"><div><h2>'+esc(co.company||t('Votre entreprise'))+'</h2>'+
-      '<div class="shmeta">'+esc([co.phone,co.address].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="shmeta">'+esc([isoNum(co.phone),co.address].filter(Boolean).join(' · '))+'</div></div>'+
       '<div style="text-align:end"><h2>'+esc(t('Feuille d’accord'))+'</h2>'+
       '<div class="shmeta">'+esc(s.no)+' · '+esc(frDate(s.date))+'</div></div></div>'+
     rows.map(function(r){ return '<div class="shrow"><div class="k">'+esc(r[0])+'</div><div class="v">'+r[1]+'</div></div>'; }).join('')+
@@ -3352,7 +3354,7 @@ function sheetText(s){
   var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length;
   var L=[];
   L.push('*'+t('Feuille d’accord')+' '+s.no+'*');
-  L.push(t('Client')+' : '+(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''));
+  L.push(t('Client')+' : '+(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''));
   L.push(t('Service')+' : '+(s.service||'—'));
   L.push(t('Prix convenu')+' : '+money(s.price||0));
   if((s.extras||[]).length){
@@ -3489,12 +3491,12 @@ function sheetCanvas(s){
     // en-tete
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(t('Feuille d’accord'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
-    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(s.no+' · '+frDate(s.date),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=34;
     // lignes
     var rows=[];
-    rows.push([t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')]);
+    rows.push([t('Client'),(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):'')]);
     rows.push([t('Service'),s.service||'—']);
     rows.push([t('Prix convenu'),money(s.price||0)]);
     if((s.extras||[]).length){
@@ -3869,10 +3871,10 @@ function stageDoc(s,st,i){
   var ph=(st.photos||[]);
   return '<div class="doc lay-sheet">'+
     '<div class="shhead"><div><h2>'+esc(co.company||t('Votre entreprise'))+'</h2>'+
-      '<div class="shmeta">'+esc([co.phone,co.address].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="shmeta">'+esc([isoNum(co.phone),co.address].filter(Boolean).join(' · '))+'</div></div>'+
       '<div style="text-align:end"><h2>'+esc(t('Reçu d’achèvement'))+'</h2>'+
       '<div class="shmeta">'+esc(s.no)+' · '+esc(t2('Étape %1',i+1))+(st.date?' · '+esc(frDate(st.date)):'')+'</div></div></div>'+
-    '<div class="shrow"><div class="k">'+esc(t('Client'))+'</div><div class="v">'+esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Client'))+'</div><div class="v">'+esc((s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''))+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Étape'))+'</div><div class="v">'+esc(st.name||t2('Étape %1',i+1))+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Service'))+'</div><div class="v">'+esc(s.service||'—')+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Prix convenu'))+'</div><div class="v">'+moneyHTML(s.price||0)+'</div></div>'+
@@ -3951,10 +3953,10 @@ function stageCanvas(s,st,i){
     var y=M;
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(t('Reçu d’achèvement'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
-    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(s.no+' · '+frDate(st.date||todayISO()),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=40;
-    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')],
+    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):'')],
               [t('Étape'),(st.name||t2('Étape %1',i+1))],
               [t('Service'),s.service||'—'],
               [t('Prix convenu'),money(s.price||0)]];
@@ -4151,10 +4153,10 @@ function extraDoc(s,e,i){
   var base=Number(s.price)||0, tot=base+extrasTotal(s);
   return '<div class="doc lay-sheet">'+
     '<div class="shhead"><div><h2>'+esc(co.company||t('Votre entreprise'))+'</h2>'+
-      '<div class="shmeta">'+esc([co.phone,co.address].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div class="shmeta">'+esc([isoNum(co.phone),co.address].filter(Boolean).join(' · '))+'</div></div>'+
       '<div style="text-align:end"><h2>'+esc(t('Feuille d’extra'))+'</h2>'+
       '<div class="shmeta">'+esc(s.no)+' · '+esc(t2('Extra %1',i+1))+(e.date?' · '+esc(frDate(e.date)):'')+'</div></div></div>'+
-    '<div class="shrow"><div class="k">'+esc(t('Client'))+'</div><div class="v">'+esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Client'))+'</div><div class="v">'+esc((s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''))+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Service de départ'))+'</div><div class="v">'+esc(s.service||'—')+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Ce qui s’ajoute'))+'</div><div class="v">'+esc(e.desc||'—')+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Prix de l’extra'))+'</div><div class="v">'+moneyHTML(Number(e.price)||0)+'</div></div>'+
@@ -4228,11 +4230,11 @@ function extraCanvas(s,e,i){
     var y=M;
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(t('Feuille d’extra'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
-    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(s.no+' · '+frDate(e.date||todayISO()),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=40;
     var base=Number(s.price)||0, tot=base+extrasTotal(s);
-    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')],
+    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):'')],
               [t('Service de départ'),s.service||'—'],
               [t('Ce qui s’ajoute'),e.desc||'—'],
               [t('Prix de l’extra'),money(Number(e.price)||0)],
@@ -4409,7 +4411,7 @@ function remindClient(i){
   var days=g.days;
   /* le message part en darija, dans sa langue a lui, quel que soit l'affichage de l'app */
   var num=String(Math.round(g.due)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
-  var txt='سلام '+(g.name||'')+'، هادي رسالة من '+(co||'')+'. عندك عندي '+num+' درهم على الخدمة اللي درنا، من '+dateTxt+' ('+days+' يوم). واش ممكن تخلصهم هاد السيمانة؟ شكرا.';
+  var txt='سلام '+(g.name||'')+'، هادي رسالة من '+(co||'')+'. عندك عندي '+isoNum(num)+' درهم على الخدمة اللي درنا، من '+dateTxt+' ('+days+' يوم). واش ممكن تخلصهم هاد السيمانة؟ شكرا.';
   remOpen(g, txt);
 }
 function renderLedger(){
@@ -4526,11 +4528,11 @@ function dossierSummaryCanvas(s){
     var y=M;
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(t('Dossier complet'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
-    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(s.no+' · '+frDate(s.date),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=40;
     var total=sheetTotal(s), paid=sheetPaid(s), due=sheetDue(s);
-    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')],
+    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):'')],
               [t('Service'),s.service||'—'],
               [t('Total'),money(total)],
               [t('Déjà payé'),money(paid)],
@@ -4595,7 +4597,7 @@ function dossierCoverCanvas(s,refs){
     var y=M;
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(t('Dossier complet'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
-    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(s.no+' · '+frDate(s.date),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=50;
     /* l'encadre : ce que c'est / ce que ce n'est pas */
@@ -4604,7 +4606,7 @@ function dossierCoverCanvas(s,refs){
     x.beginPath(); x.lineWidth=2; x.strokeStyle='#12211c'; x.rect(M,y,W-2*M,bh); x.stroke();
     box.forEach(function(ln,ix){ line(ln,22,true,rtl?'right':'left',rtl?W-M-24:M+24,y+34+ix*34); });
     y+=bh+40;
-    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')],
+    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):'')],
               [t('Total'),money(sheetTotal(s))],
               [t('Déjà payé'),money(sheetPaid(s))],
               [t('Reste'),money(sheetDue(s))]];
