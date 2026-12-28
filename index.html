@@ -624,6 +624,15 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
           <button class="btn sm" onclick="stageAdd()" id="stgAdd">+ étape</button>
         </div>
       </div>
+      <div id="shExtrasSec" style="margin-top:14px;border-top:1px solid #e3e6e4;padding-top:12px">
+        <div style="font-weight:700">Extras</div>
+        <div class="tiny muted">Ce qui s’ajoute en cours de route : on l’écrit, on le signe, et on le fait après. Jamais l’inverse.</div>
+        <div id="shExtras"></div>
+        <div class="tiny" id="shExtrasTot" style="margin-top:6px;font-weight:700"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" onclick="extraAdd()" id="exAdd">+ extra</button>
+        </div>
+      </div>
       <label class="tiny muted" style="display:block;margin-top:10px">Remarques (facultatif)</label>
       <input class="in" id="shNotes" placeholder="Accès, horaires, ce qui n'est pas compris…" oninput="sheetSet()">
       <div class="row" style="margin-top:12px">
@@ -798,7 +807,9 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
     <button class="btn hide" id="editBtn" onclick="editCurrent()">Modifier</button>
     <button class="btn primary hide" id="sheetPdfBtn" onclick="sheetSharePDF()">PDF + WhatsApp</button>
     <button class="btn primary hide" id="stagePdfBtn" onclick="stageSharePDF()">وصل الإنجاز PDF</button>
-    <button class="btn hide" id="sheetStgBtn" onclick="sheetStagesOpen()">Étapes</button>
+    <button class="btn hide" id="sheetStgBtn" onclick="sheetStagesOpen()">Extras et étapes</button>
+    <button class="btn primary hide" id="extraPdfBtn" onclick="extraSharePDF()">PDF de l’extra</button>
+    <button class="btn hide" id="extraNewBtn" onclick="sheetExtraNew()">+ extra</button>
     <button class="btn primary" onclick="printDoc()">Imprimer / PDF</button>
     <button class="btn" onclick="sendWhatsApp()">Envoyer sur WhatsApp</button>
     <button class="btn" onclick="copyQuoteText()">Copier le texte</button>
@@ -1161,6 +1172,7 @@ Object.assign(AR,{
  "Photos : %1": "التصاور: %1",
  "espace : %1": "الحجم: %1",
  "stockage du téléphone : %1": "المخزّن ف التيليفون: %1",
+ "stockage du téléphone (approx.) : %1": "المخزّن ف التيليفون (تقريبي): %1",
  "%1 photo(s)": "%1 تصويرة",
  "Compression de %1 photo(s)…": "كنضغط %1 تصويرة…",
  "%1 photo(s) ajoutée(s) · %2": "تزادو %1 تصويرة · %2",
@@ -1173,7 +1185,25 @@ Object.assign(AR,{
  "Pas de signature": "بلا توقيع",
  "Étapes": "المراحل",
  "+ étape": "+ مرحلة",
+ "Extras": "الزيادات",
+ "Ce qui s’ajoute en cours de route : on l’écrit, on le signe, et on le fait après. Jamais l’inverse.": "اللي كيتزاد ف وسط الخدمة: كنكتبوه، كنوقّعوه، و من بعد كنديروه. ماشي العكس.",
+ "+ extra": "+ زيادة",
+ "Aucun extra. Le jour où le client en demande un, il s’écrit et se signe ici, avant de le faire.": "ما كاينة حتى زيادة. نهار ما يطلب العميل وحدة، كتكتب و كتوقّع هنا، قبل ما تدار.",
+ "Ce qui s’ajoute (ex : plus de carrelage, une porte en plus)": "شنو كيتزاد (مثلا: شوية كارلاج زيادة، باب زيادة)",
+ "Supprimer cet extra ?": "تحيّد هاد الزيادة؟",
+ "Voir l’extra": "شوف الزيادة",
+ "La signature n’est pas obligatoire.": "التوقيع ماشي إجباري.",
+ "Feuille d’extra": "ورقة زيادة",
+ "Extra %1": "الزيادة %1",
+ "Service de départ": "الخدمة الأصلية",
+ "Ce qui s’ajoute": "شنو كيتزاد",
+ "Prix de l’extra": "ثمن الزيادة",
+ "Total maintenant": "المجموع دابا",
+ "Écrit et signé avant de le faire. Le prix de départ et le total sont sur cette feuille.": "مكتوبة و موقّعة قبل ما تدار. الثمن الأصلي و المجموع كاينين ف هاد الورقة.",
+ "Total : %1 + %2 = %3": "المجموع: %1 + %2 = %3",
+ "Extras et étapes": "الزيادات و المراحل",
  "Reçu d’achèvement copié": "تنسخ وصل الإنجاز",
+ "Feuille d’extra copiée": "تنسخت ورقة الزيادة",
  "Feuille d’accord écrite entre les deux, avant les travaux. Un exemplaire pour chacun.": "ورقة اتفاق مكتوبة بين الجوج قبل الأشغال. نسخة لكل واحد.",
  "Feuille d’accord copiée": "تنسخت الورقة",
  "Les tranches s’affichent dès que le prix est saisi.": "الدفعات كتبان من بعد ما تكتب الثمن.",
@@ -1338,6 +1368,7 @@ function migrate(){
   S.sheets=S.sheets.filter(function(sh){ return sh&&typeof sh==='object'; });
   S.sheets.forEach(function(sh){
     if(!Array.isArray(sh.stages)) sh.stages=[];
+    if(!Array.isArray(sh.extras)) sh.extras=[];
     sh.stages=sh.stages.filter(function(st){ return st&&typeof st==='object'; });
     sh.stages.forEach(function(st){
       if(!st.id) st.id=uid();
@@ -2531,9 +2562,11 @@ function preview(){
   document.getElementById('editBtn').classList.add('hide');
   window.scrollTo(0,0);
 }
-function closeDoc(){ restorePaging(); document.getElementById('docSheet').classList.add('hide'); currentDoc=null; currentSheet=null; currentStage=null;
+function closeDoc(){ restorePaging(); document.getElementById('docSheet').classList.add('hide'); currentDoc=null; currentSheet=null; currentStage=null; currentExtra=null;
   var sp=document.getElementById('stagePdfBtn'); if(sp) sp.classList.add('hide');
-  var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide'); }
+  var xp=document.getElementById('extraPdfBtn'); if(xp) xp.classList.add('hide');
+  var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide');
+  var xn=document.getElementById('extraNewBtn'); if(xn) xn.classList.add('hide'); }
 function paintSaveBtn(){
   var b=document.getElementById('saveBtn'); if(!b) return;
   b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
@@ -2541,7 +2574,9 @@ function paintSaveBtn(){
 function renderDocTools(){
   var pb=document.getElementById('sheetPdfBtn'); if(pb) pb.classList.add('hide');
   var sp=document.getElementById('stagePdfBtn'); if(sp) sp.classList.add('hide');
+  var xp=document.getElementById('extraPdfBtn'); if(xp) xp.classList.add('hide');
   var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide');
+  var xn=document.getElementById('extraNewBtn'); if(xn) xn.classList.add('hide');
   paintSaveBtn();
   var host=document.getElementById('docLayouts');
   var cur=(currentDoc&&currentDoc.layout)||'classique';
@@ -2653,6 +2688,7 @@ function fallbackCopy(t){
   ta.remove();
 }
 function sendWhatsApp(){
+  if(currentExtra){ extraWhatsApp(); return; }
   if(currentStage){ stageWhatsApp(); return; }
   if(currentSheet){ sheetWhatsApp(); return; }
   if(!currentDoc){ preview(); }
@@ -2661,6 +2697,8 @@ function sendWhatsApp(){
   window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(quoteText(q)),'_blank');
 }
 function copyQuoteText(){
+  if(currentExtra){ var ce=currentExtra, se=ce.sheet, ee=(se.extras||[])[ce.idx];
+    if(ee){ copyText(extraText(se,ee,ce.idx)); toast(t('Feuille d’extra copiée')); return; } }
   if(currentStage){ var cs=currentStage, ss=cs.sheet, stt=(ss.stages||[])[cs.idx];
     if(stt){ copyText(stageText(ss,stt,cs.idx)); toast(t('Reçu d’achèvement copié')); return; } }
   if(currentSheet){ copyText(sheetText(currentSheet)); toast(t('Feuille d’accord copiée')); return; }
@@ -2999,7 +3037,7 @@ function nextSheetNo(){
 }
 function newSheet(){
   return {id:uid(),no:nextSheetNo(),date:todayISO(),client:{name:'',phone:''},service:'',price:0,
-          mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon',stages:[]};
+          mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon',stages:[],extras:[]};
 }
 var sheetDraft=null;
 function sheetNew(){ sheetDraft=newSheet(); sheetFill(); document.getElementById('shFormCard').classList.remove('hide'); document.getElementById('shFormTitle').textContent=t('Nouvel accord'); document.getElementById('shFormSub').textContent=sheetDraft.no; document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -3027,6 +3065,7 @@ function sheetFill(){
   sheetPayCalc();
   sigInit(); sigDraw('worker',s.sig&&s.sig.worker); sigDraw('client',s.sig&&s.sig.client);
   renderStages();
+  renderExtras();
 }
 function sheetRead(){
   if(!sheetDraft) sheetDraft=newSheet();
@@ -3104,6 +3143,10 @@ function sheetDoc(s){
   rows.push([t('Client'),esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))]);
   rows.push([t('Service'),esc(s.service||'—')]);
   rows.push([t('Prix convenu'),moneyHTML(s.price||0)]);
+  if((s.extras||[]).length){
+    rows.push([t('Extras'),(s.extras||[]).map(function(e,k){ return esc(t2('Extra %1',k+1))+' · '+moneyHTML(Number(e.price)||0); }).join('<br>')]);
+    rows.push([t('Total maintenant'),moneyHTML((Number(s.price)||0)+extrasTotal(s))]);
+  }
   rows.push([t('Matériaux'),esc(MAT_TXT[LANG==='ar'?'ar':'fr'][s.mat]||'—')]);
   rows.push([t('Délai'),esc((s.start?frDate(s.start)+' · ':'')+(s.days?(s.days+' '+t('jours')):'—'))]);
   /* une ligne par tranche : en arabe, un libelle et un montant par ligne se lisent sans melange */
@@ -3134,6 +3177,10 @@ function sheetText(s){
   L.push(t('Client')+' : '+(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''));
   L.push(t('Service')+' : '+(s.service||'—'));
   L.push(t('Prix convenu')+' : '+money(s.price||0));
+  if((s.extras||[]).length){
+    (s.extras||[]).forEach(function(e,k){ L.push(t2('Extra %1',k+1)+' : '+(e.desc||'—')+' — '+money(Number(e.price)||0)); });
+    L.push(t('Total maintenant')+' : '+money((Number(s.price)||0)+extrasTotal(s)));
+  }
   L.push(t('Matériaux')+' : '+(MAT_TXT[LANG==='ar'?'ar':'fr'][s.mat]||'—'));
   L.push(t('Délai')+' : '+(s.start?frDate(s.start)+' · ':'')+(s.days?s.days+' '+t('jours'):'—'));
   L.push(t('Paiement')+' : '+st.map(function(p,i){return payStageName(i,n)+' '+p+'% ('+money((s.price||0)*p/100)+')';}).join(', '));
@@ -3156,7 +3203,9 @@ var currentSheet=null;
 function renderSheetTools(){
   var pb=document.getElementById('sheetPdfBtn'); if(pb) pb.classList.remove('hide');
   var sp=document.getElementById('stagePdfBtn'); if(sp) sp.classList.add('hide');
+  var xp=document.getElementById('extraPdfBtn'); if(xp) xp.classList.add('hide');
   var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.remove('hide');
+  var xn=document.getElementById('extraNewBtn'); if(xn) xn.classList.remove('hide');
   var t2=document.getElementById('docTools'); if(t2) t2.classList.add('hide');
   var sb=document.getElementById('saveBtn'); if(sb) sb.classList.add('hide');
   var eb=document.getElementById('editBtn'); if(eb) eb.classList.add('hide');
@@ -3269,6 +3318,10 @@ function sheetCanvas(s){
     rows.push([t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')]);
     rows.push([t('Service'),s.service||'—']);
     rows.push([t('Prix convenu'),money(s.price||0)]);
+    if((s.extras||[]).length){
+      (s.extras||[]).forEach(function(e,k){ rows.push([t2('Extra %1',k+1),(e.desc||'—')+' · '+money(Number(e.price)||0)]); });
+      rows.push([t('Total maintenant'),money((Number(s.price)||0)+extrasTotal(s))]);
+    }
     rows.push([t('Matériaux'),MAT_TXT[rtl?'ar':'fr'][s.mat]||'—']);
     rows.push([t('Délai'),(s.start?frDate(s.start)+' · ':'')+(s.days?s.days+' '+t('jours'):'—')]);
     var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length;
@@ -3458,7 +3511,7 @@ function spaceLine(){
     var parts=[t2('Photos : %1',n), t2('espace : %1',sz(bytes))];
     if(navigator.storage&&navigator.storage.estimate){
       navigator.storage.estimate().then(function(e){
-        parts.push(t2('stockage du téléphone : %1',sz(e.usage||0)));
+        parts.push(t2('stockage du téléphone (approx.) : %1',sz(e.usage||0)));
         el.textContent=parts.join(' · ');
       }).catch(function(){ el.textContent=parts.join(' · '); });
     } else el.textContent=parts.join(' · ');
@@ -3611,6 +3664,8 @@ function stageReceiptPreview(i){
   document.getElementById('editBtn').classList.add('hide');
   document.getElementById('sheetPdfBtn').classList.add('hide');
   var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide');
+  var xn2=document.getElementById('extraNewBtn'); if(xn2) xn2.classList.add('hide');
+  var xp2=document.getElementById('extraPdfBtn'); if(xp2) xp2.classList.add('hide');
   var pb=document.getElementById('stagePdfBtn'); if(pb) pb.classList.remove('hide');
   document.getElementById('docSheet').classList.remove('hide');
   var host=document.getElementById('stgDocPh');
@@ -3762,6 +3817,244 @@ function sheetStagesOpen(){
   if(id){ sheetOpen(id); }
   var el=document.getElementById('shStagesSec');
   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- phase 4 : l'extra ecrit et signe avant les travaux ---------- */
+function exStages(){ return (sheetDraft&&Array.isArray(sheetDraft.extras))?sheetDraft.extras:[]; }
+function extraAdd(){
+  if(!sheetDraft){ toast(t('Ouvrez un accord d’abord')); return; }
+  if(!Array.isArray(sheetDraft.extras)) sheetDraft.extras=[];
+  sheetDraft.extras.push({id:uid(),date:todayISO(),desc:'',price:0,sig:{},sigAt:{}});
+  renderExtras();
+  var host=document.getElementById('shExtras');
+  if(host&&host.lastElementChild) host.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
+  var inp=document.getElementById('exDesc'+(sheetDraft.extras.length-1));
+  if(inp) setTimeout(function(){ try{inp.focus();}catch(e){} },400);
+}
+function extraSet(i,f,v){
+  var e=exStages()[i]; if(!e) return;
+  e[f]=(f==='price')?(Math.max(0,Number(String(v).replace(',','.'))||0)):v;
+  if(f==='price') extraTotals();
+}
+function extraDel(i){
+  var e=exStages()[i]; if(!e) return;
+  if(!confirm(t('Supprimer cet extra ?'))) return;
+  sheetDraft.extras.splice(i,1); renderExtras();
+}
+function extraSig(i){
+  var e=exStages()[i]; if(!e) return;
+  e.sig=e.sig||{}; e.sigAt=e.sigAt||{};
+  ['worker','client'].forEach(function(k){
+    var d=padData(document.getElementById('exPad'+i+'_'+k));
+    if(d){ e.sig[k]=d; e.sigAt[k]=e.sigAt[k]||todayISO(); }
+  });
+}
+function extraSigClear(i,k){
+  var cv=document.getElementById('exPad'+i+'_'+k);
+  if(cv) cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  var e=exStages()[i]; if(e&&e.sig) e.sig[k]=null;
+}
+function extrasTotal(s){ return (s.extras||[]).reduce(function(a,e){ return a+(Number(e.price)||0); },0); }
+function extraTotals(){
+  var el=document.getElementById('shExtrasTot'); if(!el) return;
+  var s=sheetDraft; if(!s) return;
+  var ex=extrasTotal(s), base=Number(s.price)||0;
+  if(!(s.extras||[]).length){ el.textContent=''; return; }
+  el.textContent=t2('Total : %1 + %2 = %3', money(base), money(ex), money(base+ex));
+}
+function renderExtras(){
+  var host=document.getElementById('shExtras'); if(!host) return;
+  if(!sheetDraft){ host.innerHTML=''; return; }
+  if(!Array.isArray(sheetDraft.extras)) sheetDraft.extras=[];
+  var list=sheetDraft.extras;
+  if(!list.length){
+    host.innerHTML='<div class="tiny muted">'+esc(t('Aucun extra. Le jour où le client en demande un, il s’écrit et se signe ici, avant de le faire.'))+'</div>';
+    extraTotals(); return;
+  }
+  host.innerHTML=list.map(function(e,i){
+    return '<div class="stgcard">'+
+      '<div class="row" style="gap:8px;align-items:center">'+
+        '<input class="in" id="exDesc'+i+'" style="flex:1 1 160px" value="'+esc(e.desc||'')+'" placeholder="'+esc(t('Ce qui s’ajoute (ex : plus de carrelage, une porte en plus)'))+'" oninput="extraSet('+i+',\'desc\',this.value)">'+
+        '<input class="in" style="flex:0 1 120px" type="number" inputmode="decimal" min="0" value="'+(Number(e.price)||0)+'" placeholder="0" oninput="extraSet('+i+',\'price\',this.value)">'+
+        '<input class="in" style="flex:0 1 150px" type="date" value="'+esc(e.date||'')+'" oninput="extraSet('+i+',\'date\',this.value)">'+
+        '<button class="btn sm ghost" onclick="extraDel('+i+')" title="'+esc(t('Supprimer'))+'">✕</button>'+
+      '</div>'+
+      '<div class="sigwrap" style="margin-top:8px">'+
+        '<div class="sigbox"><div class="tiny muted">'+esc(t('Signature du maçon'))+'</div>'+
+          '<canvas class="sigpad" id="exPad'+i+'_worker" width="600" height="160"></canvas>'+
+          '<button class="btn sm ghost" onclick="extraSigClear('+i+',\'worker\')">'+esc(t('Effacer'))+'</button></div>'+
+        '<div class="sigbox"><div class="tiny muted">'+esc(t('Signature du client'))+'</div>'+
+          '<canvas class="sigpad" id="exPad'+i+'_client" width="600" height="160"></canvas>'+
+          '<button class="btn sm ghost" onclick="extraSigClear('+i+',\'client\')">'+esc(t('Effacer'))+'</button></div>'+
+      '</div>'+
+      '<div class="row" style="gap:6px;margin-top:8px;align-items:center">'+
+        '<button class="btn sm" onclick="extraPreview('+i+')">'+esc(t('Voir l’extra'))+'</button>'+
+        '<span class="tiny muted">'+esc(t('La signature n’est pas obligatoire.'))+'</span>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+  list.forEach(function(e,i){
+    ['worker','client'].forEach(function(k){
+      var cv=document.getElementById('exPad'+i+'_'+k);
+      padBind(cv);
+      if(e.sig&&e.sig[k]) padDraw(cv,e.sig[k]);
+    });
+  });
+  extraTotals();
+}
+var currentExtra=null;
+function extraDoc(s,e,i){
+  var co=S.settings||{};
+  var base=Number(s.price)||0, tot=base+extrasTotal(s);
+  return '<div class="doc lay-sheet">'+
+    '<div class="shhead"><div><h2>'+esc(co.company||t('Votre entreprise'))+'</h2>'+
+      '<div class="shmeta">'+esc([co.phone,co.address].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div style="text-align:end"><h2>'+esc(t('Feuille d’extra'))+'</h2>'+
+      '<div class="shmeta">'+esc(s.no)+' · '+esc(t2('Extra %1',i+1))+(e.date?' · '+esc(frDate(e.date)):'')+'</div></div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Client'))+'</div><div class="v">'+esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Service de départ'))+'</div><div class="v">'+esc(s.service||'—')+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Ce qui s’ajoute'))+'</div><div class="v">'+esc(e.desc||'—')+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Prix de l’extra'))+'</div><div class="v">'+moneyHTML(Number(e.price)||0)+'</div></div>'+
+    '<div class="shrow"><div class="k">'+esc(t('Total maintenant'))+'</div><div class="v">'+moneyHTML(tot)+'</div></div>'+
+    '<div class="shsigs">'+['worker','client'].map(function(k){
+      var url=e.sig&&e.sig[k];
+      return '<div class="shsig">'+esc(t(k==='worker'?'Signature du maçon':'Signature du client'))+
+        (url?'<img class="sigimg" src="'+url+'">':'<br><br>')+
+        '<br>'+esc(t('Date'))+' : '+esc((e.sigAt&&e.sigAt[k])?frDate(e.sigAt[k]):'')+'</div>';
+    }).join('')+'</div>'+
+    '<div class="shfoot">'+esc(t('Écrit et signé avant de le faire. Le prix de départ et le total sont sur cette feuille.'))+'</div>'+
+  '</div>';
+}
+function extraPreview(i){
+  if(!sheetDraft) return;
+  var s=sheetDraft, e=exStages()[i]; if(!e) return;
+  extraSig(i);
+  currentDoc=null; currentSheet=null; currentStage=null; currentExtra={sheet:s,idx:i};
+  document.getElementById('docBody').innerHTML=extraDoc(s,e,i);
+  translateDom(document.getElementById('docBody'));
+  document.getElementById('docTools').classList.add('hide');
+  document.getElementById('saveBtn').classList.add('hide');
+  document.getElementById('editBtn').classList.add('hide');
+  document.getElementById('sheetPdfBtn').classList.add('hide');
+  var sp=document.getElementById('stagePdfBtn'); if(sp) sp.classList.add('hide');
+  var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide');
+  var pb=document.getElementById('extraPdfBtn'); if(pb) pb.classList.remove('hide');
+  document.getElementById('docSheet').classList.remove('hide');
+}
+function extraText(s,e,i){
+  var L=[];
+  L.push('*'+t('Feuille d’extra')+'* '+s.no+' · '+t2('Extra %1',i+1));
+  L.push(t('Client')+' : '+(s.client.name||'—'));
+  L.push(t('Ce qui s’ajoute')+' : '+(e.desc||'—'));
+  L.push(t('Prix de l’extra')+' : '+money(Number(e.price)||0));
+  L.push(t('Total maintenant')+' : '+money((Number(s.price)||0)+extrasTotal(s)));
+  return L.join('\n');
+}
+function extraWhatsApp(){
+  var cs=currentExtra; if(!cs) return;
+  var s=cs.sheet, e=(s.extras||[])[cs.idx]; if(!e) return;
+  var url='https://wa.me/'+(String(s.client.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'212'))+'?text='+encodeURIComponent(extraText(s,e,cs.idx));
+  window.open(url,'_blank');
+}
+function extraCanvas(s,e,i){
+  return new Promise(function(done){
+    var W=1240,H=1754,M=84;
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var x=cv.getContext('2d');
+    var rtl=(LANG==='ar'), co=S.settings||{};
+    x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#12211c'; x.strokeStyle='#12211c';
+    function setFont(px,bold,dir){ x.font=(bold?'700 ':'400 ')+px+'px "Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",sans-serif'; x.direction=dir||(rtl?'rtl':'ltr'); }
+    function dirOf(txt){ var m=String(txt||'').match(/[A-Za-z\u0600-\u06FF]/); return (m&&/[A-Za-z]/.test(m[0]))?'ltr':'rtl'; }
+    function wrap(txt,px,bold,maxW,dir){ setFont(px,bold,dir); var w=String(txt||'').split(/\s+/),ls=[],cur='';
+      w.forEach(function(q){ var test=cur?cur+' '+q:q; if(x.measureText(test).width>maxW&&cur){ ls.push(cur); cur=q; } else cur=test; }); if(cur) ls.push(cur); return ls; }
+    function line(txt,px,bold,align,xx,yy,dir){ setFont(px,bold,dir); x.textAlign=align; x.fillText(txt,xx,yy); }
+    var y=M;
+    line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
+    line(t('Feuille d’extra'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
+    line([co.phone,co.address].filter(Boolean).join(' · '),18,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line(s.no+' · '+frDate(e.date||todayISO()),18,false,rtl?'left':'right',rtl?M:W-M,y+48);
+    y+=76; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=40;
+    var base=Number(s.price)||0, tot=base+extrasTotal(s);
+    var rows=[[t('Client'),(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:'')],
+              [t('Service de départ'),s.service||'—'],
+              [t('Ce qui s’ajoute'),e.desc||'—'],
+              [t('Prix de l’extra'),money(Number(e.price)||0)],
+              [t('Total maintenant'),money(tot)]];
+    var labelW=Math.round((W-2*M)*0.34);
+    rows.forEach(function(r,ri){
+      var vdir=dirOf(r[1]);
+      var vLeft=rtl?M:(M+labelW+24), vRight=rtl?(W-M-labelW-24):(W-M);
+      var valign=(vdir==='rtl')?'right':'left';
+      var vx=(vdir==='rtl')?vRight:vLeft;
+      var big=(ri===rows.length-1);
+      var lines=wrap(r[1],big?26:20,big,(W-2*M)-labelW-24,vdir);
+      line(r[0],20,true,rtl?'right':'left',rtl?W-M:M,y+14);
+      lines.forEach(function(ln,ix){ line(ln,big?26:20,big,valign,vx,y+14+ix*(big?34:28),vdir); });
+      y+=Math.max(big?56:46,lines.length*(big?34:28)+18);
+      x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y-10); x.lineTo(W-M,y-10); x.stroke(); x.strokeStyle='#12211c';
+    });
+    y+=40;
+    var boxW=(W-2*M-24)/2;
+    var boxes=rtl?[['client',M],['worker',M+boxW+24]]:[['worker',M],['client',M+boxW+24]];
+    var top=y;
+    boxes.forEach(function(b){
+      var k=b[0], bx=b[1];
+      x.beginPath(); x.lineWidth=2; x.strokeStyle='#9fb0a8'; x.rect(bx,top,boxW,190); x.stroke(); x.strokeStyle='#12211c';
+      line(t(k==='worker'?'Signature du maçon':'Signature du client'),18,true,rtl?'right':'left',rtl?bx+boxW-14:bx+14,top+26);
+      line(t('Date')+' : '+((e.sigAt&&e.sigAt[k])?frDate(e.sigAt[k]):''),16,false,rtl?'right':'left',rtl?bx+boxW-14:bx+14,top+172);
+    });
+    y=top+214;
+    var foot=wrap(t('Écrit et signé avant de le faire. Le prix de départ et le total sont sur cette feuille.'),15,false,W-2*M,'rtl');
+    foot.forEach(function(ln,ix){ line(ln,15,false,rtl?'right':'left',rtl?W-M:M,y+ix*24); });
+    var pend=[];
+    boxes.forEach(function(b){
+      if(!(e.sig&&e.sig[b[0]])) return;
+      pend.push(imgLoad(e.sig[b[0]]).then(function(img){
+        if(!img) return;
+        var bw=boxW-28,bh=120, sc=Math.min(bw/img.width,bh/img.height);
+        x.drawImage(img,b[1]+(boxW-img.width*sc)/2,top+34+(120-img.height*sc)/2,img.width*sc,img.height*sc);
+      }));
+    });
+    Promise.all(pend).then(function(){ done(cv); }).catch(function(){ done(cv); });
+  });
+}
+function extraPDFBlob(s,e,i){
+  return extraCanvas(s,e,i).then(function(cv){
+    var b64=cv.toDataURL('image/jpeg',0.9).split(',')[1];
+    return new Blob([pdfFromJpeg(b64,cv.width,cv.height)],{type:'application/pdf'});
+  });
+}
+function extraSharePDF(){
+  var cs=currentExtra; if(!cs) return;
+  var s=cs.sheet, e=(s.extras||[])[cs.idx]; if(!e) return;
+  extraSig(cs.idx);
+  extraPDFBlob(s,e,cs.idx).then(function(blob){
+    var name='زيادة-'+(s.no||'')+'-'+(cs.idx+1)+'.pdf';
+    var file=null;
+    try{ file=new File([blob],name,{type:'application/pdf'}); }catch(err){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],text:extraText(s,e,cs.idx)}).catch(function(){});
+    }else{
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(t('PDF enregistré — joignez-le à WhatsApp'));
+    }
+  });
+}
+function sheetExtrasOpen(){
+  var id=(currentSheet&&currentSheet.id)||(currentStage&&currentStage.sheet&&currentStage.sheet.id)||(currentExtra&&currentExtra.sheet&&currentExtra.sheet.id);
+  closeDoc();
+  if(id) sheetOpen(id);
+  var el=document.getElementById('shExtrasSec');
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function sheetExtraNew(){
+  var id=(currentSheet&&currentSheet.id)||(currentExtra&&currentExtra.sheet&&currentExtra.sheet.id);
+  closeDoc();
+  if(id) sheetOpen(id);
+  extraAdd();
 }
 
 /* ---------- init ---------- */
