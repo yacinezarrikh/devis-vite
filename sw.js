@@ -1,5 +1,5 @@
 /* Devis Vite — hors ligne : le devis doit s'ouvrir même sans réseau. */
-var CACHE='devis-vite-v8';
+var CACHE='devis-vite-v9';
 var PREFIX='devis-vite-';   /* nos caches seulement : l'origine est partagee avec les autres applications */
 var PAGE='./index.html';
 self.addEventListener('install',function(e){
