@@ -584,9 +584,10 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <textarea class="in" id="shService" rows="3" placeholder="Ex : peinture du salon, 24 m², deux couches" oninput="sheetSet()"></textarea>
       <div class="row" style="margin-top:10px">
         <div style="flex:1 1 140px"><label class="tiny muted">Prix (MAD)</label><input class="in" id="shPrice" type="number" inputmode="decimal" min="0" placeholder="0" oninput="sheetSet()"></div>
-        <div style="flex:1 1 140px"><label class="tiny muted">Début</label><input class="in" id="shStart" type="date" oninput="sheetSet()"></div>
+        <div style="flex:1 1 140px"><label class="tiny muted">Début</label><input class="in" id="shStart" type="text" inputmode="numeric" autocomplete="off" placeholder="jj/mm/aaaa" oninput="sheetSet()"></div>
         <div style="flex:1 1 110px"><label class="tiny muted">Jours</label><input class="in" id="shDays" type="number" inputmode="numeric" min="0" placeholder="3" oninput="sheetSet()"></div>
       </div>
+      <div class="tiny muted" id="shDateHint" style="margin-top:4px">Les dates s’écrivent jour/mois/année, comme 28/12/2026.</div>
       <label class="tiny muted" style="display:block;margin-top:10px">Qui achète les matériaux ?</label>
       <div class="laybar" id="shMatPick">
         <button class="chip" data-mat="me" onclick="sheetMat('me')">Moi</button>
@@ -1211,6 +1212,7 @@ Object.assign(AR,{
  "Reçu d’achèvement, une copie pour chacun.": "وصل الإنجاز، نسخة لكل واحد.",
  "+ %1 photos dans l’application": "+ %1 تصويرة ف التطبيق",
  "+ %1 photo(s) sur les pages suivantes": "+ %1 تصويرة ف الصفحات اللي من بعد",
+ "Les dates s’écrivent jour/mois/année, comme 28/12/2026.": "التواريخ كتبان و كتكتب نهار/شهر/عام، بحال 28/12/2026.",
  "Pas de signature": "بلا توقيع",
  "Étapes": "المراحل",
  "+ étape": "+ مرحلة",
@@ -1638,6 +1640,54 @@ function money(n){
   return s+' '+cur;
 }
 function todayISO(){var d=new Date();return d.toISOString().slice(0,10);}
+/* les dates : on ecrit et on lit toujours en jour/mois/annee, jamais selon la langue du telephone */
+function datePh(){ return LANG==='ar'?'نهار/شهر/عام':'jj/mm/aaaa'; }
+function dateBadMsg(){ return LANG==='ar'?'التاريخ ما مقروءش. كتبو بحال هكذا: 28/12/2026':'Date illisible. Écrivez-la comme ceci : 28/12/2026'; }
+function dParse(v){
+  v=String(v||'').trim();
+  if(!v) return '';
+  var d,mo,y,m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if(m){ d=+m[1]; mo=+m[2]; y=+m[3]; if(y<100) y+=2000; }
+  else {
+    var m2=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(!m2) return null;
+    y=+m2[1]; mo=+m2[2]; d=+m2[3];
+  }
+  if(y<1900||y>2200||mo<1||mo>12||d<1||d>31) return null;
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d) return null;
+  return y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);
+}
+function dField(el,iso,onSet){
+  if(!el) return;
+  el.__iso=iso||'';
+  el.value=el.__iso?frDate(el.__iso):'';
+  el.placeholder=datePh();
+  el.setAttribute('inputmode','numeric'); el.setAttribute('autocomplete','off');
+  el.onchange=function(){
+    var v=el.value.trim();
+    if(!v){ el.style.borderColor=''; el.__iso=''; onSet(''); return; }
+    var p=dParse(v);
+    if(p===null){ el.style.borderColor='#a5342c'; el.value=el.__iso?frDate(el.__iso):''; toast(dateBadMsg()); return; }
+    el.style.borderColor=''; el.__iso=p; el.value=frDate(p); onSet(p);
+  };
+}
+function stageDateSet(i,el){
+  var st=stgStages()[i]; if(!st) return;
+  var v=el.value.trim();
+  if(!v){ el.style.borderColor=''; st.date=''; el.value=''; return; }
+  var p=dParse(v);
+  if(p===null){ el.style.borderColor='#a5342c'; el.value=st.date?frDate(st.date):''; toast(dateBadMsg()); return; }
+  el.style.borderColor=''; st.date=p; el.value=frDate(p);
+}
+function extraDateSet(i,el){
+  var e=exStages()[i]; if(!e) return;
+  var v=el.value.trim();
+  if(!v){ el.style.borderColor=''; e.date=''; el.value=''; return; }
+  var p=dParse(v);
+  if(p===null){ el.style.borderColor='#a5342c'; el.value=e.date?frDate(e.date):''; toast(dateBadMsg()); return; }
+  el.style.borderColor=''; e.date=p; el.value=frDate(p);
+}
 function frDate(iso){
   if(!iso) return '';
   var p=iso.slice(0,10).split('-');
@@ -3168,7 +3218,8 @@ function sheetFill(){
   document.getElementById('shPhone').value=s.client.phone||'';
   document.getElementById('shService').value=s.service||'';
   document.getElementById('shPrice').value=s.price||'';
-  document.getElementById('shStart').value=s.start||'';
+  dField(document.getElementById('shStart'),s.start,function(iso){ if(sheetDraft) sheetDraft.start=iso; });
+  var dh=document.getElementById('shDateHint'); if(dh) dh.placeholder='';
   document.getElementById('shDays').value=s.days||'';
   document.getElementById('shChange').value=s.change||'';
   document.getElementById('shNotes').value=s.notes||'';
@@ -3185,7 +3236,8 @@ function sheetRead(){
   sheetDraft.client={name:document.getElementById('shName').value.trim(),phone:document.getElementById('shPhone').value.trim()};
   sheetDraft.service=document.getElementById('shService').value.trim();
   sheetDraft.price=Math.max(0,Number(String(document.getElementById('shPrice').value).replace(',','.'))||0);
-  sheetDraft.start=document.getElementById('shStart').value||'';
+  var dv=document.getElementById('shStart').value.trim(), dp=dParse(dv);
+  if(dp!==null) sheetDraft.start=dp;
   sheetDraft.days=document.getElementById('shDays').value||'';
   sheetDraft.change=document.getElementById('shChange').value;
   sheetDraft.notes=document.getElementById('shNotes').value.trim();
@@ -3781,7 +3833,7 @@ function renderStages(){
     return '<div class="stgcard">'+
       '<div class="row" style="gap:8px;align-items:center">'+
         '<input class="in" style="flex:1 1 120px" value="'+esc(s.name||'')+'" placeholder="'+esc(t2('Étape %1',i+1))+'" oninput="stageSet('+i+',\'name\',this.value)">'+
-        '<input class="in" style="flex:0 1 150px" type="date" value="'+esc(s.date||'')+'" oninput="stageSet('+i+',\'date\',this.value)">'+
+        '<input class="in" style="flex:0 1 150px" type="text" inputmode="numeric" autocomplete="off" placeholder="'+esc(datePh())+'" value="'+esc(frDate(s.date||''))+'" onchange="stageDateSet('+i+',this)">'+
         '<button class="btn sm ghost" onclick="stageDel('+i+')" title="'+esc(t('Supprimer'))+'">✕</button>'+
       '</div>'+
       '<div class="phgrid" id="stgGrid'+i+'"></div>'+
@@ -4058,7 +4110,7 @@ function renderExtras(){
       '<div class="row" style="gap:8px;align-items:center">'+
         '<input class="in" id="exDesc'+i+'" style="flex:1 1 160px" value="'+esc(e.desc||'')+'" placeholder="'+esc(t('Ce qui s’ajoute (ex : plus de carrelage, une porte en plus)'))+'" oninput="extraSet('+i+',\'desc\',this.value)">'+
         '<input class="in" style="flex:0 1 120px" type="number" inputmode="decimal" min="0" value="'+(Number(e.price)||0)+'" placeholder="0" oninput="extraSet('+i+',\'price\',this.value)">'+
-        '<input class="in" style="flex:0 1 150px" type="date" value="'+esc(e.date||'')+'" oninput="extraSet('+i+',\'date\',this.value)">'+
+        '<input class="in" style="flex:0 1 150px" type="text" inputmode="numeric" autocomplete="off" placeholder="'+esc(datePh())+'" value="'+esc(frDate(e.date||''))+'" onchange="extraDateSet('+i+',this)">'+
         '<button class="btn sm ghost" onclick="extraDel('+i+')" title="'+esc(t('Supprimer'))+'">✕</button>'+
       '</div>'+
       '<div class="phgrid" id="exGrid'+i+'"></div>'+
