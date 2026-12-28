@@ -339,6 +339,16 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   @page{size:A4;margin:11mm}
   .pgfoot{break-inside:avoid;page-break-inside:avoid;margin:7px 0 0;padding-top:5px;border-top:1px solid #d8dcd8;font-size:.62rem;color:#55605a;text-align:center}
 }
+/* «الورقة» : la feuille d'accord imprimee */
+.doc.lay-sheet .shhead{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #12211c;padding-bottom:8px;margin-bottom:12px}
+.doc.lay-sheet h2{font-size:1.06rem;margin:0 0 3px;font-weight:800}
+.doc.lay-sheet .shmeta{font-size:.8rem;color:#555;line-height:1.4}
+.doc.lay-sheet .shrow{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #ececec;font-size:.9rem}
+.doc.lay-sheet .shrow .k{flex:0 0 33%;color:#44554d;font-weight:700}
+.doc.lay-sheet .shrow .v{flex:1;white-space:pre-line}
+.doc.lay-sheet .shsigs{display:flex;gap:14px;margin-top:16px}
+.doc.lay-sheet .shsig{flex:1;border:1px dashed #9fb0a8;border-radius:8px;padding:9px;min-height:74px;font-size:.78rem;color:#55605a}
+.doc.lay-sheet .shfoot{margin-top:10px;font-size:.66rem;color:#66756d;border-top:1px solid #eee;padding-top:6px}
 /* ecran de choix de la langue, au tout premier lancement */
 #langGate{position:fixed;inset:0;z-index:60;background:#0f2a22;display:flex;align-items:center;justify-content:center;padding:18px}
 #langGate.hide{display:none}
@@ -377,6 +387,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
       <button id="tab-new" class="on" onclick="go('new')">Devis</button>
       <button id="tab-prod" onclick="go('prod')">Produits</button>
       <button id="tab-quotes" onclick="go('quotes')">Suivi <span id="badgeDue" class="pill amber tiny hide"></span></button>
+      <button id="tab-sheet" onclick="go('sheet')">Accord</button>
       <button id="tab-set" onclick="go('set')">Réglages</button>
     </div>
   </div>
@@ -536,6 +547,54 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   </section>
 
   <!-- ============ PRODUITS ============ -->
+  <section id="view-sheet" class="hide">
+    <div class="card">
+      <h1 id="shTitle">L'accord écrit</h1>
+      <p class="muted small" id="shIntro">Ce qui est écrit et signé avant les travaux évite la discussion après. Trois minutes, et le client repart avec la même feuille.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" onclick="sheetNew()" id="shNew">Nouvel accord</button>
+        <button class="btn" onclick="sheetExample()" id="shEx">Voir un exemple</button>
+      </div>
+    </div>
+    <div class="card hide" id="shFormCard">
+      <div style="font-weight:700" id="shFormTitle">Accord</div>
+      <div class="tiny muted" id="shFormSub"></div>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1 1 150px"><label class="tiny muted">Client</label><input class="in" id="shName" placeholder="Nom du client" oninput="sheetSet()"></div>
+        <div style="flex:1 1 150px"><label class="tiny muted">Téléphone</label><input class="in" id="shPhone" inputmode="tel" placeholder="06…" oninput="sheetSet()"></div>
+      </div>
+      <label class="tiny muted" style="display:block;margin-top:10px">Service</label>
+      <textarea class="in" id="shService" rows="3" placeholder="Ex : peinture du salon, 24 m², deux couches" oninput="sheetSet()"></textarea>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1 1 140px"><label class="tiny muted">Prix (MAD)</label><input class="in" id="shPrice" type="number" inputmode="decimal" min="0" placeholder="0" oninput="sheetSet()"></div>
+        <div style="flex:1 1 140px"><label class="tiny muted">Début</label><input class="in" id="shStart" type="date" oninput="sheetSet()"></div>
+        <div style="flex:1 1 110px"><label class="tiny muted">Jours</label><input class="in" id="shDays" type="number" inputmode="numeric" min="0" placeholder="3" oninput="sheetSet()"></div>
+      </div>
+      <label class="tiny muted" style="display:block;margin-top:10px">Qui achète les matériaux ?</label>
+      <div class="laybar" id="shMatPick">
+        <button class="chip" data-mat="me" onclick="sheetMat('me')">Moi</button>
+        <button class="chip" data-mat="client" onclick="sheetMat('client')">Le client</button>
+        <button class="chip" data-mat="shared" onclick="sheetMat('shared')">Moitié-moitié</button>
+      </div>
+      <label class="tiny muted" style="display:block;margin-top:10px">Paiement</label>
+      <div class="laybar" id="shPayPick">
+        <button class="chip" data-pay="end" onclick="sheetPay('end')">Tout à la fin</button>
+        <button class="chip" data-pay="4020" onclick="sheetPay('4020')">40 % puis 60 %</button>
+        <button class="chip" data-pay="334" onclick="sheetPay('334')">30 / 40 / 30</button>
+      </div>
+      <div class="tiny muted" id="shPayCalc" style="margin-top:6px"></div>
+      <label class="tiny muted" style="display:block;margin-top:10px">Si quelque chose change</label>
+      <textarea class="in" id="shChange" rows="3" oninput="sheetSet()"></textarea>
+      <label class="tiny muted" style="display:block;margin-top:10px">Remarques (facultatif)</label>
+      <input class="in" id="shNotes" placeholder="Accès, horaires, ce qui n'est pas compris…" oninput="sheetSet()">
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" onclick="sheetPreview()" id="shPreview">Voir la feuille</button>
+        <button class="btn" onclick="sheetSave()" id="shSave">Enregistrer</button>
+        <button class="btn ghost" onclick="sheetCancel()" id="shCancel">Annuler</button>
+      </div>
+    </div>
+    <div id="shList"></div>
+  </section>
   <section id="view-prod" class="hide">
     <div class="card">
       <h2>Vos produits et vos prix</h2>
@@ -992,6 +1051,52 @@ var AR={
 "ajoute le produit au devis en cours. La croix le supprime de votre liste, pas des devis déjà enregistrés.": "يضيف المنتج إلى العرض الجاري. أما ✕ فيحذفه من قائمتك، لا من العروض المسجلة."
 };
 Object.assign(AR,{
+ "Accord": "الورقة",
+ "L'accord écrit": "الورقة",
+ "Ce qui est écrit et signé avant les travaux évite la discussion après. Trois minutes, et le client repart avec la même feuille.": "اللي مكتوب وموقّع قبل الأشغال كيمنع الهدرة من بعد. تلاتة دقايق، والعميل كيمشي بلا ورقة كيفها.",
+ "Nouvel accord": "ورقة جديدة",
+ "Voir un exemple": "شوف مثال",
+ "Exemple": "مثال",
+ "Client": "العميل",
+ "Téléphone": "التيليفون",
+ "Service": "الخدمة",
+ "Prix (MAD)": "الثمن (درهم)",
+ "Début": "امتى تبدا",
+ "Jours": "شحال من يوم",
+ "Qui achète les matériaux ?": "شكون كيشري المواد؟",
+ "Moi": "أنا",
+ "Le client": "العميل",
+ "Moitié-moitié": "نص بنص",
+ "Paiement": "الدفعات",
+ "Tout à la fin": "كولشي في النهاية",
+ "40 % puis 60 %": "40% من بعد 60%",
+ "30 / 40 / 30": "30 / 40 / 30",
+ "Si quelque chose change": "إلا تبدل شي حاجة",
+ "Remarques (facultatif)": "ملاحظات (اختياري)",
+ "Voir la feuille": "شوف الورقة",
+ "Enregistrer": "سجّل",
+ "Annuler": "لا",
+ "Voir": "شوف",
+ "Modifier": "بدّل",
+ "Accord %1 enregistré": "تسجّلت الورقة %1",
+ "Accord supprimé": "تحيدت الورقة",
+ "Écrivez ce que vous allez faire": "كتب اللي غادي دير",
+ "Mettez le prix convenu": "كتب الثمن اللي تفقتو عليه",
+ "Supprimer l’accord %1 ?": "تحيد الورقة %1؟",
+ "Aucun accord pour l'instant. Le premier prend trois minutes.": "ما كاين حتى ورقة دابا. الأولى كتاخد تلاتة دقايق.",
+ "Feuille d’accord": "ورقة الاتفاق",
+ "Prix convenu": "الثمن المتفق عليه",
+ "Matériaux": "المواد",
+ "Délai": "المدة",
+ "Si ça change": "إلا تبدل شي حاجة",
+ "Signature du maçon": "توقيع المقاول",
+ "Signature du client": "توقيع العميل",
+ "Date": "التاريخ",
+ "jours": "أيام",
+ "Remarques": "ملاحظات",
+ "Feuille d’accord écrite entre les deux, avant les travaux. Un exemplaire pour chacun.": "ورقة اتفاق مكتوبة بين الجوج قبل الأشغال. نسخة لكل واحد.",
+ "Feuille d’accord copiée": "تنسخت الورقة",
+ "Les tranches s’affichent dès que le prix est saisi.": "الدفعات كتبان من بعد ما تكتب الثمن.",
  "Supprimer le devis %1 ?": "حذف العرض %1؟",
  "Devis": "عرض",
  "Client": "العميل",
@@ -1064,7 +1169,7 @@ function maybeAskLang(){
 }
 function curView(){
   var v='new';
-  ['new','prod','quotes','set'].forEach(function(k){ var e=document.getElementById('view-'+k); if(e&&!e.classList.contains('hide')) v=k; });
+  ['new','prod','quotes','sheet','set'].forEach(function(k){ var e=document.getElementById('view-'+k); if(e&&!e.classList.contains('hide')) v=k; });
   return v;
 }
 function applyLang(){
@@ -1149,6 +1254,7 @@ function migrate(){
     if(!c.id) c.id=uid();
   });
   if(!Array.isArray(S.quotes)) S.quotes=[];
+  if(!Array.isArray(S.sheets)) S.sheets=[];
   S.quotes=S.quotes.filter(function(q){return q&&typeof q==='object';});
   S.quotes.forEach(function(q){
     var c=(q.client&&typeof q.client==='object')?q.client:{};
@@ -1894,7 +2000,7 @@ function syncFormControls(){
 }
 /* ---------- navigation ---------- */
 function go(v){
-  ['new','prod','quotes','set'].forEach(function(k){
+  ['new','prod','quotes','sheet','set'].forEach(function(k){
     document.getElementById('view-'+k).classList.toggle('hide',k!==v);
     document.getElementById('tab-'+k).classList.toggle('on',k===v);
   });
@@ -1902,6 +2008,7 @@ function go(v){
   if(v==='quotes') renderQuotes();
   if(v==='prod') renderProd();
   if(v==='set') fillSettings();
+  if(v==='sheet') renderSheets();
   if(LANG==='ar') translateDom(document.body);
   window.scrollTo(0,0);
 }
@@ -2330,7 +2437,7 @@ function preview(){
   document.getElementById('editBtn').classList.add('hide');
   window.scrollTo(0,0);
 }
-function closeDoc(){ restorePaging(); document.getElementById('docSheet').classList.add('hide'); currentDoc=null; }
+function closeDoc(){ restorePaging(); document.getElementById('docSheet').classList.add('hide'); currentDoc=null; currentSheet=null; }
 function paintSaveBtn(){
   var b=document.getElementById('saveBtn'); if(!b) return;
   b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
@@ -2447,12 +2554,14 @@ function fallbackCopy(t){
   ta.remove();
 }
 function sendWhatsApp(){
+  if(currentSheet){ sheetWhatsApp(); return; }
   if(!currentDoc){ preview(); }
   var q=currentDoc||buildQuote();
   var ph=normPhone(q.client.phone);
   window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(quoteText(q)),'_blank');
 }
 function copyQuoteText(){
+  if(currentSheet){ copyText(sheetText(currentSheet)); toast(t('Feuille d’accord copiée')); return; }
   var q=currentDoc||buildQuote();
   copyText(quoteText(q)); toast('Devis copié — collez-le où vous voulez');
 }
@@ -2766,11 +2875,189 @@ function wipe(){
   S=null; load(); form=newForm(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); go('new'); toast('Tout est effacé');
 }
 
+/* ---------- «الورقة» : l'accord ecrit entre le macon et son client ---------- */
+var MAT_TXT={fr:{me:'Je fournis les matériaux',client:'Le client achète les matériaux',shared:'Matériaux moitié-moitié'},
+             ar:{me:'أنا كنجيب المواد',client:'العميل كيشري المواد',shared:'المواد نص بنص'}};
+var PAY_STAGES={end:[100],'4020':[40,60],'334':[30,40,30]};
+function payStageName(i,n){
+  if(n===1) return LANG==='ar'?'عند النهاية':'à la fin';
+  if(i===0) return LANG==='ar'?'عند البدء':'au démarrage';
+  if(i===n-1) return LANG==='ar'?'عند النهاية':'à la fin';
+  return LANG==='ar'?'وسط الأشغال':'à mi-travaux';
+}
+function defaultChange(){
+  return LANG==='ar'
+    ? 'إلا تبدل شي حاجة في وسط الأشغال، كنتفقو عليها قبل ما نديروها، وكنكتبوها هنا. ما كاين حتى خدمة زايدة كتبدا بلا موافقة الجوج.'
+    : "Si quelque chose change en cours de route, on se met d'accord avant de le faire, et on l'écrit ici. Aucun travail en plus ne commence sans l'accord des deux.";
+}
+function nextSheetNo(){
+  var n=1; (S.sheets||[]).forEach(function(x){ var m=String(x.no||'').match(/(\d+)/); if(m) n=Math.max(n,Number(m[1])+1); });
+  return 'W-'+String(n).padStart(3,'0');
+}
+function newSheet(){
+  return {id:uid(),no:nextSheetNo(),date:todayISO(),client:{name:'',phone:''},service:'',price:0,
+          mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon'};
+}
+var sheetDraft=null;
+function sheetNew(){ sheetDraft=newSheet(); sheetFill(); document.getElementById('shFormCard').classList.remove('hide'); document.getElementById('shFormTitle').textContent=t('Nouvel accord'); document.getElementById('shFormSub').textContent=sheetDraft.no; document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'}); }
+function sheetExample(){
+  sheetDraft=newSheet();
+  sheetDraft.client={name:'Karim Benali',phone:'0661234567'};
+  sheetDraft.service=LANG==='ar'?'صباغة الصالون والكوزينة، طبقتان، مع تحضير الجدران':'Peinture du salon et de la cuisine, deux couches, murs préparés';
+  sheetDraft.price=2600; sheetDraft.days=3; sheetDraft.mat='me'; sheetDraft.pay='4020';
+  sheetDraft.notes=LANG==='ar'?'الأثاث كيتنحى من عند العميل.':'Les meubles sont déplacés par le client.';
+  sheetFill(); document.getElementById('shFormCard').classList.remove('hide');
+  document.getElementById('shFormTitle').textContent=t('Exemple'); document.getElementById('shFormSub').textContent=sheetDraft.no;
+}
+function sheetFill(){
+  var s=sheetDraft||newSheet();
+  document.getElementById('shName').value=s.client.name||'';
+  document.getElementById('shPhone').value=s.client.phone||'';
+  document.getElementById('shService').value=s.service||'';
+  document.getElementById('shPrice').value=s.price||'';
+  document.getElementById('shStart').value=s.start||'';
+  document.getElementById('shDays').value=s.days||'';
+  document.getElementById('shChange').value=s.change||'';
+  document.getElementById('shNotes').value=s.notes||'';
+  document.querySelectorAll('#shMatPick .chip').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-mat')===s.mat); });
+  document.querySelectorAll('#shPayPick .chip').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-pay')===s.pay); });
+  sheetPayCalc();
+}
+function sheetRead(){
+  if(!sheetDraft) sheetDraft=newSheet();
+  sheetDraft.client={name:document.getElementById('shName').value.trim(),phone:document.getElementById('shPhone').value.trim()};
+  sheetDraft.service=document.getElementById('shService').value.trim();
+  sheetDraft.price=Math.max(0,Number(String(document.getElementById('shPrice').value).replace(',','.'))||0);
+  sheetDraft.start=document.getElementById('shStart').value||'';
+  sheetDraft.days=document.getElementById('shDays').value||'';
+  sheetDraft.change=document.getElementById('shChange').value;
+  sheetDraft.notes=document.getElementById('shNotes').value.trim();
+  return sheetDraft;
+}
+function sheetSet(){ sheetRead(); sheetPayCalc(); }
+function sheetMat(m){ if(!sheetDraft) sheetDraft=newSheet(); sheetDraft.mat=m; sheetFill(); }
+function sheetPay(p){ if(!sheetDraft) sheetDraft=newSheet(); sheetDraft.pay=p; sheetFill(); }
+function sheetPayCalc(){
+  var el=document.getElementById('shPayCalc'); if(!el) return;
+  var s=sheetRead(), st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length;
+  if(!s.price){ el.textContent=LANG==='ar'?'الدفعات كتبان من بعد ما تكتب الثمن.':'Les tranches s’affichent dès que le prix est saisi.'; return; }
+  el.innerHTML=st.map(function(p,i){
+    return (LANG==='ar'?'<span dir="rtl">':'')+esc(payStageName(i,n))+' : '+money(s.price*p/100)+' ('+p+'%)'+(LANG==='ar'?'</span>':'');
+  }).join(' · ');
+}
+function sheetCancel(){ sheetDraft=null; document.getElementById('shFormCard').classList.add('hide'); }
+function sheetSave(){
+  var s=sheetRead();
+  if(!s.service){ toast(t('Écrivez ce que vous allez faire')); return; }
+  if(!s.price){ toast(t('Mettez le prix convenu')); return; }
+  if(!Array.isArray(S.sheets)) S.sheets=[];
+  var i=-1; S.sheets.forEach(function(x,k){ if(x.id===s.id) i=k; });
+  if(i>=0) S.sheets[i]=s; else S.sheets.unshift(s);
+  save();
+  toast(t2('Accord %1 enregistré',s.no));
+  sheetDraft=null; document.getElementById('shFormCard').classList.add('hide');
+  renderSheets();
+}
+function sheetById(id){ return (S.sheets||[]).filter(function(x){return x.id===id;})[0]; }
+function sheetOpen(id){
+  var s=sheetById(id); if(!s) return;
+  sheetDraft=JSON.parse(JSON.stringify(s));
+  sheetFill(); document.getElementById('shFormCard').classList.remove('hide');
+  document.getElementById('shFormTitle').textContent=t('Modifier'); document.getElementById('shFormSub').textContent=s.no;
+  document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function sheetDel(id){
+  var s=sheetById(id); if(!s) return;
+  if(!confirm(t2('Supprimer l’accord %1 ?',s.no))) return;
+  S.sheets=(S.sheets||[]).filter(function(x){return x.id!==id;}); save(); renderSheets(); toast(t('Accord supprimé'));
+}
+function renderSheets(){
+  var host=document.getElementById('shList'); if(!host) return;
+  var list=S.sheets||[];
+  if(!list.length){
+    host.innerHTML='<div class="card"><div class="muted small">'+esc(t("Aucun accord pour l'instant. Le premier prend trois minutes."))+'</div></div>';
+    return;
+  }
+  host.innerHTML=list.map(function(s,k){
+    var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'];
+    return '<div class="card tight" style="margin-bottom:10px"><div class="row" style="align-items:center;gap:8px">'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(s.no)+' · '+esc(s.client.name||'—')+'</div>'+
+      '<div class="tiny muted">'+esc(frDate(s.date))+' · '+moneyHTML(s.price||0)+' · '+esc(st.join('/'))+'</div></div>'+
+      '<button class="btn sm" onclick="sheetViewAt('+k+')">'+esc(t('Voir'))+'</button>'+
+      '<button class="btn sm ghost" onclick="sheetOpenAt('+k+')">'+esc(t('Modifier'))+'</button>'+
+      '<button class="btn sm ghost" onclick="sheetDelAt('+k+')">✕</button></div></div>';
+  }).join('');
+}
+function sheetViewAt(k){ var s=(S.sheets||[])[k]; if(s) sheetView(s.id); }
+function sheetOpenAt(k){ var s=(S.sheets||[])[k]; if(s) sheetOpen(s.id); }
+function sheetDelAt(k){ var s=(S.sheets||[])[k]; if(s) sheetDel(s.id); }
+function sheetDoc(s){
+  var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length, co=S.settings||{};
+  var rows=[];
+  rows.push([t('Client'),esc((s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''))]);
+  rows.push([t('Service'),esc(s.service||'—')]);
+  rows.push([t('Prix convenu'),moneyHTML(s.price||0)]);
+  rows.push([t('Matériaux'),esc(MAT_TXT[LANG==='ar'?'ar':'fr'][s.mat]||'—')]);
+  rows.push([t('Délai'),esc((s.start?frDate(s.start)+' · ':'')+(s.days?(s.days+' '+t('jours')):'—'))]);
+  /* une ligne par tranche : en arabe, un libelle et un montant par ligne se lisent sans melange */
+  st.forEach(function(p,i){
+    rows.push([t('Paiement')+' '+(i+1)+' · '+p+'% · '+payStageName(i,n), moneyHTML((s.price||0)*p/100)]);
+  });
+  if(s.notes) rows.push([t('Remarques'),esc(s.notes)]);
+  rows.push([t('Si ça change'),esc(s.change||defaultChange())]);
+  return '<div class="doc lay-sheet">'+
+    '<div class="shhead"><div><h2>'+esc(co.company||t('Votre entreprise'))+'</h2>'+
+      '<div class="shmeta">'+esc([co.phone,co.address].filter(Boolean).join(' · '))+'</div></div>'+
+      '<div style="text-align:end"><h2>'+esc(t('Feuille d’accord'))+'</h2>'+
+      '<div class="shmeta">'+esc(s.no)+' · '+esc(frDate(s.date))+'</div></div></div>'+
+    rows.map(function(r){ return '<div class="shrow"><div class="k">'+esc(r[0])+'</div><div class="v">'+r[1]+'</div></div>'; }).join('')+
+    '<div class="shsigs"><div class="shsig">'+esc(t('Signature du maçon'))+'<br><br>'+esc(t('Date'))+' : </div>'+
+      '<div class="shsig">'+esc(t('Signature du client'))+'<br><br>'+esc(t('Date'))+' : </div></div>'+
+    '<div class="shfoot">'+esc(t('Feuille d’accord écrite entre les deux, avant les travaux. Un exemplaire pour chacun.'))+'</div>'+
+  '</div>';
+}
+function sheetText(s){
+  var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length;
+  var L=[];
+  L.push('*'+t('Feuille d’accord')+' '+s.no+'*');
+  L.push(t('Client')+' : '+(s.client.name||'—')+(s.client.phone?' · '+s.client.phone:''));
+  L.push(t('Service')+' : '+(s.service||'—'));
+  L.push(t('Prix convenu')+' : '+money(s.price||0));
+  L.push(t('Matériaux')+' : '+(MAT_TXT[LANG==='ar'?'ar':'fr'][s.mat]||'—'));
+  L.push(t('Délai')+' : '+(s.start?frDate(s.start)+' · ':'')+(s.days?s.days+' '+t('jours'):'—'));
+  L.push(t('Paiement')+' : '+st.map(function(p,i){return payStageName(i,n)+' '+p+'% ('+money((s.price||0)*p/100)+')';}).join(', '));
+  L.push(t('Si ça change')+' : '+(s.change||defaultChange()));
+  if(s.notes) L.push(t('Remarques')+' : '+s.notes);
+  return L.join('\n');
+}
+function sheetView(id){
+  var s=sheetById(id); if(!s) return;
+  currentDoc=null; currentSheet=s;
+  document.getElementById('docBody').innerHTML=sheetDoc(s);
+  translateDom(document.getElementById('docBody'));
+  renderSheetTools();
+  document.getElementById('docSheet').classList.remove('hide');
+}
+function sheetPreview(){ var s=sheetRead(); currentDoc=null; currentSheet=s;
+  document.getElementById('docBody').innerHTML=sheetDoc(s); translateDom(document.getElementById('docBody'));
+  renderSheetTools(); document.getElementById('docSheet').classList.remove('hide'); }
+var currentSheet=null;
+function renderSheetTools(){
+  var t2=document.getElementById('docTools'); if(t2) t2.classList.add('hide');
+  var sb=document.getElementById('saveBtn'); if(sb) sb.classList.add('hide');
+  var eb=document.getElementById('editBtn'); if(eb) eb.classList.add('hide');
+}
+function sheetWhatsApp(){
+  var s=currentSheet; if(!s) return;
+  var url='https://wa.me/'+(String(s.client.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'212'))+'?text='+encodeURIComponent(sheetText(s));
+  window.open(url,'_blank');
+}
 /* ---------- init ---------- */
 function init(){
   load(); form=newForm(); applyLang();
   renderCatalogPicker(); renderProd(); fillSettings(); renderLines(); renderQuotes(); syncFormControls(); go('new');
   maybeAskLang();
+  renderSheets();
 }
 init();
 </script>
