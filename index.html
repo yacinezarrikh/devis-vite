@@ -1369,6 +1369,16 @@ function migrate(){
   S.sheets.forEach(function(sh){
     if(!Array.isArray(sh.stages)) sh.stages=[];
     if(!Array.isArray(sh.extras)) sh.extras=[];
+    sh.extras=sh.extras.filter(function(e){ return e&&typeof e==='object'; });
+    sh.extras.forEach(function(e){
+      if(!e.id) e.id=uid();
+      if(!Array.isArray(e.photos)) e.photos=[];
+      if(e.desc==null) e.desc='';
+      if(e.date==null) e.date='';
+      if(e.sig==null) e.sig={};
+      if(e.sigAt==null) e.sigAt={};
+      var pr=Number(e.price); e.price=isFinite(pr)?Math.max(0,pr):0;
+    });
     sh.stages=sh.stages.filter(function(st){ return st&&typeof st==='object'; });
     sh.stages.forEach(function(st){
       if(!st.id) st.id=uid();
@@ -3114,6 +3124,7 @@ function sheetDel(id){
   var s=sheetById(id); if(!s) return;
   if(!confirm(t2('Supprimer l’accord %1 ?',s.no))) return;
   (s.stages||[]).forEach(function(st){ (st.photos||[]).forEach(function(p){ pdel(p); }); });
+  (s.extras||[]).forEach(function(ex){ (ex.photos||[]).forEach(function(p){ pdel(p); }); });
   S.sheets=(S.sheets||[]).filter(function(x){return x.id!==id;}); save(); renderSheets(); spaceLine(); toast(t('Accord supprimé'));
 }
 function renderSheets(){
@@ -3504,7 +3515,10 @@ function stageSet(i,f,v){ var st=stgStages()[i]; if(st) st[f]=v; }
 function spaceLine(){
   var el=document.getElementById('shSpace'); if(!el) return;
   var n=0;
-  (S.sheets||[]).forEach(function(sh){ (sh.stages||[]).forEach(function(st){ n+=(st.photos||[]).length; }); });
+  (S.sheets||[]).forEach(function(sh){
+    (sh.stages||[]).forEach(function(st){ n+=(st.photos||[]).length; });
+    (sh.extras||[]).forEach(function(ex){ n+=(ex.photos||[]).length; });
+  });
   pall().then(function(list){
     var bytes=0;
     list.forEach(function(x){ if(x&&x.id){ PHMETA[x.id]={size:Number(x.size)||0}; bytes+=Number(x.size)||0; } });
@@ -3550,6 +3564,48 @@ function stagePhotos(input,i){
     renderStages();
     if(added) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes)));
     else toast(t('Photo non lue sur ce téléphone'));
+  });
+}
+function extraPhotos(input,i){
+  var e=exStages()[i]; if(!e) return;
+  var files=[].slice.call(input.files||[]); input.value='';
+  if(!files.length) return;
+  toast(t2('Compression de %1 photo(s)…',files.length));
+  var added=0, bytes=0;
+  files.reduce(function(chain,f){
+    return chain.then(function(){
+      return compressPhoto(f,1280,0.72).then(function(ph){
+        var id='ph-'+uid()+uid();
+        return pput({id:id,ts:Date.now(),w:ph.w,h:ph.h,size:ph.size,data:ph.data}).then(function(){
+          e.photos=e.photos||[]; e.photos.push(id); added++; bytes+=ph.size;
+        });
+      }).catch(function(){});
+    });
+  },Promise.resolve()).then(function(){
+    renderExtras();
+    if(added) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes)));
+  });
+}
+function extraPhotoDel(i,k){
+  var e=exStages()[i]; if(!e) return;
+  var id=(e.photos||[])[k]; if(!id) return;
+  if(!confirm(t('Retirer cette photo ?'))) return;
+  e.photos.splice(k,1); pdel(id); renderExtras();
+}
+function extraThumbs(i){
+  var e=exStages()[i]; if(!e) return;
+  var grid=document.getElementById('exGrid'+i); if(!grid) return;
+  var ids=(e.photos||[]).slice();
+  if(!ids.length){ grid.innerHTML=''; return; }
+  grid.innerHTML=ids.map(function(id,k){
+    return '<div class="ph" id="exp-'+esc(id)+'"><div class="phimg"></div>'+
+      '<button class="phdel" onclick="extraPhotoDel('+i+','+k+')" title="'+esc(t('Retirer cette photo ?'))+'">✕</button></div>';
+  }).join('');
+  ids.forEach(function(id){
+    pget(id).then(function(rec){
+      var el=document.getElementById('exp-'+id); if(!el||!rec||!rec.data) return;
+      el.querySelector('.phimg').innerHTML='<img src="'+rec.data+'" alt="">';
+    });
   });
 }
 function stagePhotoDel(i,k){
@@ -3824,7 +3880,7 @@ function exStages(){ return (sheetDraft&&Array.isArray(sheetDraft.extras))?sheet
 function extraAdd(){
   if(!sheetDraft){ toast(t('Ouvrez un accord d’abord')); return; }
   if(!Array.isArray(sheetDraft.extras)) sheetDraft.extras=[];
-  sheetDraft.extras.push({id:uid(),date:todayISO(),desc:'',price:0,sig:{},sigAt:{}});
+  sheetDraft.extras.push({id:uid(),date:todayISO(),desc:'',price:0,sig:{},sigAt:{},photos:[]});
   renderExtras();
   var host=document.getElementById('shExtras');
   if(host&&host.lastElementChild) host.lastElementChild.scrollIntoView({behavior:'smooth',block:'center'});
@@ -3839,6 +3895,7 @@ function extraSet(i,f,v){
 function extraDel(i){
   var e=exStages()[i]; if(!e) return;
   if(!confirm(t('Supprimer cet extra ?'))) return;
+  (e.photos||[]).forEach(function(p){ pdel(p); });
   sheetDraft.extras.splice(i,1); renderExtras();
 }
 function extraSig(i){
@@ -3880,6 +3937,11 @@ function renderExtras(){
         '<input class="in" style="flex:0 1 150px" type="date" value="'+esc(e.date||'')+'" oninput="extraSet('+i+',\'date\',this.value)">'+
         '<button class="btn sm ghost" onclick="extraDel('+i+')" title="'+esc(t('Supprimer'))+'">✕</button>'+
       '</div>'+
+      '<div class="phgrid" id="exGrid'+i+'"></div>'+
+      '<div class="row" style="gap:6px;margin-top:8px;align-items:center">'+
+        '<label class="btn sm ghost" style="margin:0">'+esc(t('+ photos'))+
+          '<input type="file" accept="image/*" multiple style="display:none" onchange="extraPhotos(this,'+i+')"></label>'+
+      '</div>'+
       '<div class="sigwrap" style="margin-top:8px">'+
         '<div class="sigbox"><div class="tiny muted">'+esc(t('Signature du maçon'))+'</div>'+
           '<canvas class="sigpad" id="exPad'+i+'_worker" width="600" height="160"></canvas>'+
@@ -3900,6 +3962,7 @@ function renderExtras(){
       padBind(cv);
       if(e.sig&&e.sig[k]) padDraw(cv,e.sig[k]);
     });
+    extraThumbs(i);
   });
   extraTotals();
 }
@@ -3917,6 +3980,7 @@ function extraDoc(s,e,i){
     '<div class="shrow"><div class="k">'+esc(t('Ce qui s’ajoute'))+'</div><div class="v">'+esc(e.desc||'—')+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Prix de l’extra'))+'</div><div class="v">'+moneyHTML(Number(e.price)||0)+'</div></div>'+
     '<div class="shrow"><div class="k">'+esc(t('Total maintenant'))+'</div><div class="v">'+moneyHTML(tot)+'</div></div>'+
+    '<div class="phgrid docph" id="exDocPh">'+((e.photos||[]).length?'':'')+'</div>'+
     '<div class="shsigs">'+['worker','client'].map(function(k){
       var url=e.sig&&e.sig[k];
       return '<div class="shsig">'+esc(t(k==='worker'?'Signature du maçon':'Signature du client'))+
@@ -3941,6 +4005,17 @@ function extraPreview(i){
   var sg=document.getElementById('sheetStgBtn'); if(sg) sg.classList.add('hide');
   var pb=document.getElementById('extraPdfBtn'); if(pb) pb.classList.remove('hide');
   document.getElementById('docSheet').classList.remove('hide');
+  var host=document.getElementById('exDocPh');
+  if(host&&(e.photos||[]).length){
+    host.innerHTML=(e.photos||[]).slice(0,2).map(function(id){ return '<div class="ph" id="edp-'+esc(id)+'"><div class="phimg"></div></div>'; }).join('');
+    (e.photos||[]).slice(0,2).forEach(function(id){
+      pget(id).then(function(rec){
+        var el=document.getElementById('edp-'+id); if(!el||!rec||!rec.data) return;
+        el.querySelector('.phimg').innerHTML='<img src="'+rec.data+'" alt="">';
+      });
+    });
+    if((e.photos||[]).length>2) host.insertAdjacentHTML('beforeend','<div class="tiny muted">'+esc(t2('+ %1 photos dans l’application',(e.photos||[]).length-2))+'</div>');
+  }
 }
 function extraText(s,e,i){
   var L=[];
@@ -3995,7 +4070,23 @@ function extraCanvas(s,e,i){
       y+=Math.max(big?56:46,lines.length*(big?34:28)+18);
       x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y-10); x.lineTo(W-M,y-10); x.stroke(); x.strokeStyle='#12211c';
     });
-    y+=40;
+    var ph=(e.photos||[]).slice(0,2), gap2=18, pw=Math.round((W-2*M-gap2)/2), phh=Math.round(pw*0.62);
+    var py=y+10;
+    var phReady=Promise.all(ph.map(function(id){ return pget(id); })).then(function(recs){
+      return Promise.all(recs.filter(function(r){ return r&&r.data; }).map(function(r){ return imgLoad(r.data); }));
+    }).then(function(ims){
+      (ims||[]).filter(Boolean).forEach(function(img,k){
+        var bx=rtl?(W-M-pw-k*(pw+gap2)):(M+k*(pw+gap2));
+        x.save(); x.beginPath(); x.rect(bx,py,pw,phh); x.clip();
+        var sc=Math.max(pw/img.width,phh/img.height), iw=img.width*sc, ih=img.height*sc;
+        x.drawImage(img,bx+(pw-iw)/2,py+(phh-ih)/2,iw,ih); x.restore();
+        x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.rect(bx,py,pw,phh); x.stroke(); x.strokeStyle='#12211c';
+      });
+      if((e.photos||[]).length>2){ line(t2('+ %1 photos dans l’application',(e.photos||[]).length-2),15,false,rtl?'right':'left',rtl?W-M:M,py+phh+22); return py+phh+34; }
+      return (ims&&ims.length)?py+phh+18:y;
+    }).catch(function(){ return y; });
+    phReady.then(function(yAfter){
+    y=yAfter;
     var boxW=(W-2*M-24)/2;
     var boxes=rtl?[['client',M],['worker',M+boxW+24]]:[['worker',M],['client',M+boxW+24]];
     var top=y;
@@ -4005,7 +4096,7 @@ function extraCanvas(s,e,i){
       line(t(k==='worker'?'Signature du maçon':'Signature du client'),18,true,rtl?'right':'left',rtl?bx+boxW-14:bx+14,top+26);
       line(t('Date')+' : '+((e.sigAt&&e.sigAt[k])?frDate(e.sigAt[k]):''),16,false,rtl?'right':'left',rtl?bx+boxW-14:bx+14,top+172);
     });
-    y=top+214;
+    y=top+236;
     var foot=wrap(t('Écrit et signé avant de le faire. Le prix de départ et le total sont sur cette feuille.'),15,false,W-2*M,'rtl');
     foot.forEach(function(ln,ix){ line(ln,15,false,rtl?'right':'left',rtl?W-M:M,y+ix*24); });
     var pend=[];
@@ -4018,6 +4109,7 @@ function extraCanvas(s,e,i){
       }));
     });
     Promise.all(pend).then(function(){ done(cv); }).catch(function(){ done(cv); });
+    });
   });
 }
 function extraPDFBlob(s,e,i){
