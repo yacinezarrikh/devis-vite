@@ -4595,7 +4595,7 @@ function stampPages(cvs,s){
   });
   return cvs;
 }
-/* toutes les photos passent dans le dossier, quatre par page, avec leur date */
+/* toutes les photos passent dans le dossier, six par page, avec leur date */
 function photoGridCanvas(s,title,ids,from,total){
   return new Promise(function(done){
     var W=1240,H=1754,M=84;
@@ -4613,7 +4613,7 @@ function photoGridCanvas(s,title,ids,from,total){
     line(t('Photos'),18,false,rtl?'right':'left',rtl?W-M:M,y+46);
     line(s.no+' · '+frDate(todayISO()),18,false,rtl?'left':'right',rtl?M:W-M,y+46);
     y+=72; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=26;
-    var gap=20, cw=Math.round((W-2*M-gap)/2), ih=Math.round(cw*0.72), cap=34, ch=ih+cap+16;
+    var gap=18, cw=Math.round((W-2*M-gap)/2), ih=Math.min(Math.round(cw*0.75),394), cap=32, ch=ih+cap+16;
     var cells=[];
     ids.forEach(function(id,k){ cells.push({id:id,idx:from+k}); });
     Promise.all(cells.map(function(c){ return pget(c.id); })).then(function(recs){
@@ -4649,7 +4649,7 @@ function dossierPlan(s){
   var plan=[{kind:'cover'},{kind:'sheet'}];
   function pushPhotos(list,i,title){
     var n=(list||[]).length;
-    for(var k=0;k<n;k+=4) plan.push({kind:'photos',i:i,from:k,ids:list.slice(k,k+4),total:n,title:title});
+    for(var k=0;k<n;k+=6) plan.push({kind:'photos',i:i,from:k,ids:list.slice(k,k+6),total:n,title:title});
   }
   (s.extras||[]).forEach(function(e,i){ plan.push({kind:'extra',e:e,i:i}); pushPhotos(e.photos||[],i,t2('Extra %1',i+1)); });
   (s.stages||[]).forEach(function(st,i){ plan.push({kind:'stage',st:st,i:i}); pushPhotos(st.photos||[],i,t2('Étape %1',i+1)); });
