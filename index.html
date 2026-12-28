@@ -809,6 +809,19 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   </div>
 </div>
 
+<div id="remModal" class="hide" style="position:fixed;inset:0;background:rgba(18,33,28,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:12px">
+  <div class="card" style="max-width:560px;width:100%;margin:0">
+    <div style="font-weight:700" id="remTitle">Rappel</div>
+    <div class="tiny muted" id="remSub"></div>
+    <textarea class="in" id="remText" rows="5" dir="auto" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn primary" onclick="remSend()" id="remSendBtn">Envoyer sur WhatsApp</button>
+      <button class="btn" onclick="remCopy()" id="remCopyBtn">Copier</button>
+      <button class="btn ghost" onclick="remClose()" id="remCloseBtn">Non</button>
+    </div>
+    <div class="tiny muted" style="margin-top:6px">Vous voyez le message avant l’envoi. Il ne part jamais tout seul.</div>
+  </div>
+</div>
 <div id="docSheet" class="hide" style="position:fixed;inset:0;background:#eef0ee;overflow:auto;z-index:40;padding:14px">
   <div class="noprint" style="max-width:820px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="closeDoc()">← Retour</button>
@@ -1227,6 +1240,13 @@ Object.assign(AR,{
  "depuis 1 jour": "منذ يوم",
  "Encaissé": "خلّص",
  "Autre montant": "مبلغ آخر",
+ "Rappel": "تذكير",
+ "Rappel à": "تذكير لـ",
+ "Rappel copié": "تنسخ التذكير",
+ "%1 accord(s)": "%1 ورقة",
+ "Encaissé sur %1": "تسجّل على %1",
+ "reste %1 · depuis %2 jour(s)": "باقي %1 · منذ %2 يوم",
+ "Vous voyez le message avant l’envoi. Il ne part jamais tout seul.": "الرسالة كتبان ليك قبل ما تصيفط. ما كتصيفطش بوحدها.",
  "Déjà payé": "تخلّص",
  "Reste": "الباقي",
  "Feuille d’accord écrite entre les deux, avant les travaux. Un exemplaire pour chacun.": "ورقة اتفاق مكتوبة بين الجوج قبل الأشغال. نسخة لكل واحد.",
@@ -4230,36 +4250,106 @@ function payDel(id,k){
   s.pays=(s.pays||[]).filter(function(p,i){ return i!==k; });
   save(); renderSheets();
 }
+/* un client = un nom a relancer, pas six lignes a additionner */
+function clientKey(s){
+  var ph=String((s.client&&s.client.phone)||'').replace(/[^0-9]/g,'');
+  return ph?('p:'+ph):('n:'+String((s.client&&s.client.name)||'').trim().toLowerCase());
+}
+function ledgerGroups(){
+  var map={};
+  (S.sheets||[]).forEach(function(s){
+    var k=clientKey(s), g=map[k];
+    if(!g){ g=map[k]={key:k,name:(s.client&&s.client.name)||'—',phone:(s.client&&s.client.phone)||'',due:0,since:null,sheets:[]}; }
+    g.sheets.push(s);
+    var d=sheetDue(s);
+    if(d>0){ g.due+=d; var si=sheetSince(s); if(!g.since||String(si)<String(g.since)) g.since=si; }
+  });
+  return Object.keys(map).map(function(k){ return map[k]; })
+    .filter(function(g){ return g.due>0; })
+    .map(function(g){ g.days=daysSince(g.since); g.sheets.sort(function(a,b){ return String(sheetSince(a)).localeCompare(String(sheetSince(b))); }); return g; })
+    .sort(function(a,b){ return b.days-a.days; });
+}
+var LEDGER=[];
+function ledgerToggle(i){
+  var el=document.getElementById('lgDet'+i); if(!el) return;
+  el.classList.toggle('hide');
+}
+/* un appui : on encaisse sur la dette la plus ancienne du client */
+function payOldest(i){
+  var g=LEDGER[i]; if(!g) return;
+  var s=g.sheets.filter(function(x){ return sheetDue(x)>0; })[0];
+  if(!s) return;
+  payNow(s.id, sheetDue(s));
+  toast(t2('Encaissé sur %1',s.no));
+}
+function remindClient(i){
+  var g=LEDGER[i]; if(!g) return;
+  var co=(S.settings&&S.settings.company)||'';
+  var dateTxt=g.since?frDate(g.since):'';
+  var days=g.days;
+  /* le message part en darija, dans sa langue a lui, quel que soit l'affichage de l'app */
+  var num=String(Math.round(g.due)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  var txt='سلام '+(g.name||'')+'، هادي رسالة من '+(co||'')+'. عندك عندي '+num+' درهم على الخدمة اللي درنا، من '+dateTxt+' ('+days+' يوم). واش ممكن تخلصهم هاد السيمانة؟ شكرا.';
+  remOpen(g, txt);
+}
 function renderLedger(){
   var host=document.getElementById('shLedger'); if(!host) return;
-  var rows=(S.sheets||[]).map(function(s){
-    return {s:s, due:sheetDue(s), since:sheetSince(s), days:daysSince(sheetSince(s)), paid:sheetPaid(s)};
-  }).filter(function(r){ return r.due>0; });
-  rows.sort(function(a,b){ return b.days-a.days; });
-  var sum=rows.reduce(function(a,r){ return a+r.due; },0);
+  LEDGER=ledgerGroups();
+  var sum=LEDGER.reduce(function(a,g){ return a+g.due; },0);
   var sumEl=document.getElementById('shLedgerSum');
   if(sumEl){
-    sumEl.innerHTML = rows.length
-      ? esc(t2('%1 client(s) vous doivent %2',rows.length,money(sum)))
+    sumEl.innerHTML = LEDGER.length
+      ? esc(t2('%1 client(s) vous doivent %2',LEDGER.length,money(sum)))
       : esc(t('Personne ne vous doit rien.'));
   }
   var card=document.getElementById('shLedgerCard');
-  if(card) card.classList.toggle('hide', !rows.length && !(S.sheets||[]).length);
-  if(!rows.length){
+  if(card) card.classList.toggle('hide', !LEDGER.length && !(S.sheets||[]).length);
+  if(!LEDGER.length){
     host.innerHTML='<div class="tiny muted">'+esc(t('Aucune dette en cours.'))+'</div>';
     return;
   }
-  host.innerHTML=rows.map(function(r){
-    var s=r.s;
-    return '<div class="ledgerrow">'+
+  host.innerHTML=LEDGER.map(function(g,i){
+    var sinceTxt=g.days===0?t("aujourd’hui"):(g.days===1?t('depuis 1 jour'):t2('depuis %1 jours',g.days));
+    var det=g.sheets.filter(function(x){ return sheetDue(x)>0; }).map(function(x){
+      return '<div class="ledgerrow" style="border-top:1px dashed #e3e6e4">'+
+        '<div style="flex:1;min-width:0" class="tiny">'+esc(x.no)+' · '+esc(frDate(x.date))+' · '+esc(t2('reste %1',money(sheetDue(x))))+'</div>'+
+        '<button class="btn sm ghost" onclick="payFull(\''+x.id+'\')">'+esc(t('Encaissé'))+'</button>'+
+        '<button class="btn sm ghost" onclick="payPartial(\''+x.id+'\')">'+esc(t('Autre montant'))+'</button>'+
+      '</div>';
+    }).join('');
+    return '<div class="ledgerrow" onclick="ledgerToggle('+i+')" style="cursor:pointer">'+
       '<div style="flex:1;min-width:0">'+
-        '<div style="font-weight:700">'+esc(s.client.name||'—')+'</div>'+
-        '<div class="tiny muted">'+esc(s.no)+' · '+esc(t2('reste %1',money(r.due)))+' · '+esc(r.days===0?t("aujourd’hui"):(r.days===1?t('depuis 1 jour'):t2('depuis %1 jours',r.days)))+'</div>'+
+        '<div style="font-weight:700">'+esc(g.name||'—')+'</div>'+
+        '<div class="tiny muted">'+esc(t2('%1 accord(s)',g.sheets.filter(function(x){return sheetDue(x)>0;}).length))+' · '+esc(t2('reste %1',money(g.due)))+' · '+esc(sinceTxt)+'</div>'+
       '</div>'+
-      '<button class="btn sm primary" onclick="payFull(\''+s.id+'\')">'+esc(t('Encaissé'))+'</button>'+
-      '<button class="btn sm ghost" onclick="payPartial(\''+s.id+'\')">'+esc(t('Autre montant'))+'</button>'+
-    '</div>';
+      '<button class="btn sm primary" onclick="event.stopPropagation();payOldest('+i+')">'+esc(t('Encaissé'))+'</button>'+
+      '<button class="btn sm" onclick="event.stopPropagation();remindClient('+i+')">'+esc(t('Rappel'))+'</button>'+
+    '</div>'+
+    '<div class="hide" id="lgDet'+i+'">'+det+'</div>';
   }).join('');
+}
+/* le rappel : ecrit d'avance, modifiable, jamais envoye tout seul */
+var REM=null;
+function remOpen(g,txt){
+  REM={group:g};
+  document.getElementById('remTitle').textContent=t('Rappel à')+' '+(g.name||'—');
+  document.getElementById('remSub').textContent=t2('reste %1 · depuis %2 jour(s)',money(g.due),g.days);
+  document.getElementById('remText').value=txt;
+  document.getElementById('remModal').classList.remove('hide');
+  setTimeout(function(){ var el=document.getElementById('remText'); if(el){ el.focus(); try{ el.setSelectionRange(el.value.length,el.value.length);}catch(e){} } },150);
+}
+function remClose(){ document.getElementById('remModal').classList.add('hide'); REM=null; }
+function remSend(){
+  if(!REM) return;
+  var txt=document.getElementById('remText').value||'';
+  var ph=String(REM.group.phone||'').replace(/[^0-9]/g,'').replace(/^0/,'212');
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(txt),'_blank');
+  remClose();
+}
+function remCopy(){
+  var el=document.getElementById('remText'); if(!el) return;
+  copyText(el.value); toast(t('Rappel copié'));
+  remClose();
 }
 function ledgerOpen(){ go('sheet'); setTimeout(function(){ var el=document.getElementById('shLedgerCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },120); }
 
