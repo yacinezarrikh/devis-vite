@@ -1367,6 +1367,7 @@ function applyLang(){
     b.classList.toggle('on', b.getAttribute('data-lang')===LANG);
   });
   translateDom(document.body);
+  var dst=document.getElementById('shStart'); if(dst) dst.placeholder=datePh();
 }
 /* traduit le texte déjà rendu : seules les chaînes exactement connues changent */
 function translateDom(root){
