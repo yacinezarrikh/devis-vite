@@ -355,6 +355,8 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
 .sigimg{max-width:100%;height:54px;object-fit:contain;display:block;margin:6px 0}
 .sigpad{width:100%;height:110px;background:#fff;border:1px dashed #9fb0a8;border-radius:10px;touch-action:none;display:block}
   .stgcard{border:1px solid #e3e6e4;border-radius:12px;padding:10px;margin-top:10px;background:#fff}
+  .ledgerrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #eef0ee}
+  .ledgerrow:first-child{border-top:0}
   .phgrid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .ph{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;background:#f1f3f2;border:1px solid #e3e6e4}
   .ph .phimg{width:100%;height:100%}
@@ -640,6 +642,12 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <button class="btn" onclick="sheetSave()" id="shSave">Enregistrer</button>
         <button class="btn ghost" onclick="sheetCancel()" id="shCancel">Annuler</button>
       </div>
+    </div>
+    <div class="card hide" id="shLedgerCard">
+      <div style="font-weight:700">Argent</div>
+      <div class="tiny muted">Qui vous doit, combien, et depuis quand. Un appui et c’est encaissé.</div>
+      <div class="tiny" id="shLedgerSum" style="margin-top:8px;font-weight:700"></div>
+      <div id="shLedger" style="margin-top:8px"></div>
     </div>
     <div id="shList"></div>
   </section>
@@ -1204,6 +1212,23 @@ Object.assign(AR,{
  "Extras et étapes": "الزيادات و المراحل",
  "Reçu d’achèvement copié": "تنسخ وصل الإنجاز",
  "Feuille d’extra copiée": "تنسخت ورقة الزيادة",
+ "Argent": "الفلوس",
+ "Qui vous doit, combien, et depuis quand. Un appui et c’est encaissé.": "شكون عندو فلوس عندك، شحال، و من امتى. ضغطة وحدة و كتتسجل.",
+ "Personne ne vous doit rien.": "ما عندك حتى واحد عندو عندك فلوس.",
+ "Aucune dette en cours.": "ما كاين حتى دين دابا.",
+ "Cet accord est déjà soldé": "هاد الورقة خالصة",
+ "Encaissé : %1": "تسجّل خلاص %1",
+ "Combien a-t-il payé ? (reste %1)": "شحال خلّص؟ (الباقي %1)",
+ "Annuler ce paiement ?": "تلغي هاد الخلاص؟",
+ "%1 client(s) vous doivent %2": "%1 عميل عندهم عندك %2",
+ "reste %1": "باقي %1",
+ "aujourd’hui": "اليوم",
+ "depuis %1 jours": "منذ %1 يوم",
+ "depuis 1 jour": "منذ يوم",
+ "Encaissé": "خلّص",
+ "Autre montant": "مبلغ آخر",
+ "Déjà payé": "تخلّص",
+ "Reste": "الباقي",
  "Feuille d’accord écrite entre les deux, avant les travaux. Un exemplaire pour chacun.": "ورقة اتفاق مكتوبة بين الجوج قبل الأشغال. نسخة لكل واحد.",
  "Feuille d’accord copiée": "تنسخت الورقة",
  "Les tranches s’affichent dès que le prix est saisi.": "الدفعات كتبان من بعد ما تكتب الثمن.",
@@ -1369,6 +1394,13 @@ function migrate(){
   S.sheets.forEach(function(sh){
     if(!Array.isArray(sh.stages)) sh.stages=[];
     if(!Array.isArray(sh.extras)) sh.extras=[];
+    if(!Array.isArray(sh.pays)) sh.pays=[];
+    sh.pays=sh.pays.filter(function(x){ return x&&typeof x==='object'; });
+    sh.pays.forEach(function(x){
+      if(!x.id) x.id=uid();
+      if(!x.date) x.date=sh.date||todayISO();
+      var v=Number(x.amount); x.amount=isFinite(v)?Math.max(0,v):0;
+    });
     sh.extras=sh.extras.filter(function(e){ return e&&typeof e==='object'; });
     sh.extras.forEach(function(e){
       if(!e.id) e.id=uid();
@@ -3047,7 +3079,7 @@ function nextSheetNo(){
 }
 function newSheet(){
   return {id:uid(),no:nextSheetNo(),date:todayISO(),client:{name:'',phone:''},service:'',price:0,
-          mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon',stages:[],extras:[]};
+          mat:'me',start:todayISO(),days:'',pay:'4020',change:defaultChange(),notes:'',status:'brouillon',stages:[],extras:[],pays:[]};
 }
 var sheetDraft=null;
 function sheetNew(){ sheetDraft=newSheet(); sheetFill(); document.getElementById('shFormCard').classList.remove('hide'); document.getElementById('shFormTitle').textContent=t('Nouvel accord'); document.getElementById('shFormSub').textContent=sheetDraft.no; document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -3143,6 +3175,7 @@ function renderSheets(){
       '<button class="btn sm ghost" onclick="sheetOpenAt('+k+')">'+esc(t('Modifier'))+'</button>'+
       '<button class="btn sm ghost" onclick="sheetDelAt('+k+')">✕</button></div></div>';
   }).join('');
+  renderLedger();
   spaceLine();
 }
 function sheetViewAt(k){ var s=(S.sheets||[])[k]; if(s) sheetView(s.id); }
@@ -3157,6 +3190,10 @@ function sheetDoc(s){
   if((s.extras||[]).length){
     rows.push([t('Extras'),(s.extras||[]).map(function(e,k){ return esc(t2('Extra %1',k+1))+' · '+moneyHTML(Number(e.price)||0); }).join('<br>')]);
     rows.push([t('Total maintenant'),moneyHTML((Number(s.price)||0)+extrasTotal(s))]);
+  }
+  if((s.pays||[]).length){
+    rows.push([t('Déjà payé'),moneyHTML(sheetPaid(s))]);
+    rows.push([t('Reste'),moneyHTML(sheetDue(s))]);
   }
   rows.push([t('Matériaux'),esc(MAT_TXT[LANG==='ar'?'ar':'fr'][s.mat]||'—')]);
   rows.push([t('Délai'),esc((s.start?frDate(s.start)+' · ':'')+(s.days?(s.days+' '+t('jours')):'—'))]);
@@ -3332,6 +3369,10 @@ function sheetCanvas(s){
     if((s.extras||[]).length){
       (s.extras||[]).forEach(function(e,k){ rows.push([t2('Extra %1',k+1),(e.desc||'—')+' · '+money(Number(e.price)||0)]); });
       rows.push([t('Total maintenant'),money((Number(s.price)||0)+extrasTotal(s))]);
+    }
+    if((s.pays||[]).length){
+      rows.push([t('Déjà payé'),money(sheetPaid(s))]);
+      rows.push([t('Reste'),money(sheetDue(s))]);
     }
     rows.push([t('Matériaux'),MAT_TXT[rtl?'ar':'fr'][s.mat]||'—']);
     rows.push([t('Délai'),(s.start?frDate(s.start)+' · ':'')+(s.days?s.days+' '+t('jours'):'—')]);
@@ -4149,6 +4190,78 @@ function sheetExtraNew(){
   if(id) sheetOpen(id);
   extraAdd();
 }
+
+/* ---------- phase 5 : le carnet par client, paye / reste / depuis quand ---------- */
+function sheetTotal(s){ return (Number(s.price)||0)+extrasTotal(s); }
+function sheetPaid(s){ return (s.pays||[]).reduce(function(a,p){ return a+(Number(p.amount)||0); },0); }
+function sheetDue(s){ return Math.max(0, sheetTotal(s)-sheetPaid(s)); }
+/* depuis quand il doit : la date du dernier paiement, sinon la date de l'accord */
+function sheetSince(s){
+  var ps=(s.pays||[]).slice().sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')); });
+  return (ps.length?ps[ps.length-1].date:s.date)||todayISO();
+}
+function daysSince(d){
+  if(!d) return 0;
+  var a=new Date(String(d)+'T00:00:00'), b=new Date(todayISO()+'T00:00:00');
+  return Math.max(0, Math.round((b-a)/86400000));
+}
+function payNow(id, amount){
+  var s=sheetById(id); if(!s) return;
+  var due=sheetDue(s);
+  if(due<=0){ toast(t('Cet accord est déjà soldé')); return; }
+  var amt=Number(amount);
+  if(!(amt>0)) amt=due;
+  amt=Math.min(due,amt);
+  if(!Array.isArray(s.pays)) s.pays=[];
+  s.pays.push({id:uid(),date:todayISO(),amount:amt});
+  save(); renderSheets(); toast(t2('Encaissé : %1',money(amt)));
+}
+function payPartial(id){
+  var s=sheetById(id); if(!s) return;
+  var due=sheetDue(s);
+  var v=prompt(t2('Combien a-t-il payé ? (reste %1)',money(due)), String(due));
+  if(v===null||v===undefined) return;
+  payNow(id, Number(String(v).replace(',','.')));
+}
+function payFull(id){ payNow(id, sheetDue(sheetById(id))); }
+function payDel(id,k){
+  var s=sheetById(id); if(!s) return;
+  if(!confirm(t('Annuler ce paiement ?'))) return;
+  s.pays=(s.pays||[]).filter(function(p,i){ return i!==k; });
+  save(); renderSheets();
+}
+function renderLedger(){
+  var host=document.getElementById('shLedger'); if(!host) return;
+  var rows=(S.sheets||[]).map(function(s){
+    return {s:s, due:sheetDue(s), since:sheetSince(s), days:daysSince(sheetSince(s)), paid:sheetPaid(s)};
+  }).filter(function(r){ return r.due>0; });
+  rows.sort(function(a,b){ return b.days-a.days; });
+  var sum=rows.reduce(function(a,r){ return a+r.due; },0);
+  var sumEl=document.getElementById('shLedgerSum');
+  if(sumEl){
+    sumEl.innerHTML = rows.length
+      ? esc(t2('%1 client(s) vous doivent %2',rows.length,money(sum)))
+      : esc(t('Personne ne vous doit rien.'));
+  }
+  var card=document.getElementById('shLedgerCard');
+  if(card) card.classList.toggle('hide', !rows.length && !(S.sheets||[]).length);
+  if(!rows.length){
+    host.innerHTML='<div class="tiny muted">'+esc(t('Aucune dette en cours.'))+'</div>';
+    return;
+  }
+  host.innerHTML=rows.map(function(r){
+    var s=r.s;
+    return '<div class="ledgerrow">'+
+      '<div style="flex:1;min-width:0">'+
+        '<div style="font-weight:700">'+esc(s.client.name||'—')+'</div>'+
+        '<div class="tiny muted">'+esc(s.no)+' · '+esc(t2('reste %1',money(r.due)))+' · '+esc(r.days===0?t("aujourd’hui"):(r.days===1?t('depuis 1 jour'):t2('depuis %1 jours',r.days)))+'</div>'+
+      '</div>'+
+      '<button class="btn sm primary" onclick="payFull(\''+s.id+'\')">'+esc(t('Encaissé'))+'</button>'+
+      '<button class="btn sm ghost" onclick="payPartial(\''+s.id+'\')">'+esc(t('Autre montant'))+'</button>'+
+    '</div>';
+  }).join('');
+}
+function ledgerOpen(){ go('sheet'); setTimeout(function(){ var el=document.getElementById('shLedgerCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },120); }
 
 /* ---------- init ---------- */
 function init(){
