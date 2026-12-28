@@ -3860,7 +3860,8 @@ function extraTotals(){
   var s=sheetDraft; if(!s) return;
   var ex=extrasTotal(s), base=Number(s.price)||0;
   if(!(s.extras||[]).length){ el.textContent=''; return; }
-  el.textContent=t2('Total : %1 + %2 = %3', money(base), money(ex), money(base+ex));
+  var form=money(base)+' + '+money(ex)+' = '+money(base+ex);
+  el.innerHTML=esc(t('Total'))+' : <span dir="ltr" style="unicode-bidi:isolate">'+esc(form)+'</span>';
 }
 function renderExtras(){
   var host=document.getElementById('shExtras'); if(!host) return;
