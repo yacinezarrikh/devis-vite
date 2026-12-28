@@ -616,7 +616,11 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         </div>
       </div>
       <div class="tiny muted" style="margin-top:4px" id="sigHint">La signature n'est pas obligatoire : on peut enregistrer et envoyer sans.</div>
-      <div id="shStagesSec" style="margin-top:14px;border-top:1px solid #e3e6e4;padding-top:12px">
+      <div id="shMoreWrap" style="margin-top:14px;border-top:1px solid #e3e6e4;padding-top:12px">
+      <button class="btn sm ghost" id="shMoreBtn" style="width:100%" onclick="sheetMoreToggle()">+ Étapes et extras</button>
+      <div class="tiny muted" id="shMoreHint" style="margin-top:6px"></div>
+      <div id="shMoreBody" class="hide">
+      <div id="shStagesSec" style="margin-top:12px;border-top:1px solid #e3e6e4;padding-top:12px">
         <div class="row" style="align-items:center;gap:8px">
           <div style="flex:1;font-weight:700" id="shStagesTitle">Étapes du chantier et reçu d’achèvement</div>
         </div>
@@ -634,6 +638,8 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <div class="row" style="margin-top:8px">
           <button class="btn sm" onclick="extraAdd()" id="exAdd">+ extra</button>
         </div>
+      </div>
+      </div>
       </div>
       <label class="tiny muted" style="display:block;margin-top:10px">Remarques (facultatif)</label>
       <input class="in" id="shNotes" placeholder="Accès, horaires, ce qui n'est pas compris…" oninput="sheetSet()">
@@ -1645,7 +1651,7 @@ function addDays(iso,n){
   var d=new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n);
   return d.toISOString().slice(0,10);
 }
-function toast(msg){
+function toast(msg,ms){
   var t=document.getElementById('toast'); if(!t) return;
   t.textContent=msg;
   if(LANG==='ar') translateDom(t);
@@ -1654,7 +1660,7 @@ function toast(msg){
   var slot=document.getElementById(open?'toastSlotDoc':'toastSlot');
   if(slot&&t.parentNode!==slot){ slot.appendChild(t); }
   t.classList.add('on');
-  clearTimeout(window.__tt); window.__tt=setTimeout(function(){t.classList.remove('on');},2400);
+  clearTimeout(window.__tt); window.__tt=setTimeout(function(){t.classList.remove('on');},ms||2400);
 }
 
 /* ---------- line math ---------- */
@@ -3134,6 +3140,27 @@ function sheetExample(){
   sheetFill(); document.getElementById('shFormCard').classList.remove('hide');
   document.getElementById('shFormTitle').textContent=t('Exemple'); document.getElementById('shFormSub').textContent=sheetDraft.no;
 }
+function sheetMoreSync(){
+  var body=document.getElementById('shMoreBody'), btn=document.getElementById('shMoreBtn'), hint=document.getElementById('shMoreHint');
+  if(!body||!btn) return;
+  var st=(sheetDraft&&Array.isArray(sheetDraft.stages))?sheetDraft.stages:[];
+  var ex=(sheetDraft&&Array.isArray(sheetDraft.extras))?sheetDraft.extras:[];
+  var n='';
+  if(st.length) n+=(LANG==='ar')?st.length+' مرحلة':st.length+(st.length>1?' étapes':' étape');
+  if(ex.length) n+=(n?' · ':'')+((LANG==='ar')?ex.length+' زيادة':ex.length+(ex.length>1?' extras':' extra'));
+  var open=!body.classList.contains('hide');
+  btn.textContent=open?((LANG==='ar')?'− زيد':'− Étapes et extras'):((LANG==='ar')?'+ زيد : مراحل و زيادات':'+ Étapes et extras');
+  if(hint) hint.textContent=(!open&&n)?((LANG==='ar')?('ف هاد الورقة: '+n):(n+' dans cet accord')):'';
+}
+function sheetMoreOpen(){
+  var body=document.getElementById('shMoreBody'); if(!body) return;
+  body.classList.remove('hide'); sheetMoreSync();
+}
+function sheetMoreToggle(){
+  var body=document.getElementById('shMoreBody'); if(!body) return;
+  body.classList.toggle('hide'); sheetMoreSync();
+  if(!body.classList.contains('hide')) body.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function sheetFill(){
   var s=sheetDraft||newSheet();
   document.getElementById('shName').value=s.client.name||'';
@@ -3150,6 +3177,7 @@ function sheetFill(){
   sigInit(); sigDraw('worker',s.sig&&s.sig.worker); sigDraw('client',s.sig&&s.sig.client);
   renderStages();
   renderExtras();
+  sheetMoreSync();
 }
 function sheetRead(){
   if(!sheetDraft) sheetDraft=newSheet();
@@ -3528,6 +3556,11 @@ function sheetSharePDF(){
 /* ---------- phase 3 : photos datees + recu d'achevement par etape ---------- */
 /* les photos vivent dans IndexedDB : localStorage n'a pas la place, et rien ne part sur le reseau */
 var PDB=null, PHMETA={};
+/* rien ne doit attendre IndexedDB sans fin : au-dela de 9 s on rend la main */
+function pWait(p,ms){ return new Promise(function(ok,bad){
+  var t=setTimeout(function(){ bad(new Error('timeout')); },ms||9000);
+  p.then(function(v){ clearTimeout(t); ok(v); },function(e){ clearTimeout(t); bad(e); });
+}); }
 function pdbOpen(){
   return new Promise(function(ok,bad){
     if(PDB) return ok(PDB);
@@ -3540,29 +3573,30 @@ function pdbOpen(){
   });
 }
 function pput(rec){
-  return pdbOpen().then(function(d){ return new Promise(function(ok,bad){
+  return pWait(pdbOpen().then(function(d){ return new Promise(function(ok,bad){
     var tx=d.transaction('p','readwrite'); tx.objectStore('p').put(rec);
     tx.oncomplete=function(){ ok(rec); }; tx.onerror=function(){ bad(tx.error); };
-  }); });
+    tx.onabort=function(){ bad(tx.error||new Error('abort')); };
+  }); }),9000);
 }
 function pget(id){
-  return pdbOpen().then(function(d){ return new Promise(function(ok){
+  return pWait(pdbOpen().then(function(d){ return new Promise(function(ok){
     var tx=d.transaction('p','readonly'); var q=tx.objectStore('p').get(id);
     q.onsuccess=function(){ ok(q.result||null); }; q.onerror=function(){ ok(null); };
-  }); }).catch(function(){ return null; });
+  }); }),9000).catch(function(){ return null; });
 }
 function pdel(id){
-  return pdbOpen().then(function(d){ return new Promise(function(ok){
+  return pWait(pdbOpen().then(function(d){ return new Promise(function(ok){
     var tx=d.transaction('p','readwrite'); tx.objectStore('p').delete(id);
     tx.oncomplete=function(){ ok(true); }; tx.onerror=function(){ ok(false); };
-  }); }).catch(function(){ return false; });
+  }); }),9000).catch(function(){ return false; });
 }
 function pall(){
-  return pdbOpen().then(function(d){ return new Promise(function(ok){
+  return pWait(pdbOpen().then(function(d){ return new Promise(function(ok){
     var out=[], tx=d.transaction('p','readonly'), q=tx.objectStore('p').openCursor();
     q.onsuccess=function(e){ var c=e.target.result; if(c){ out.push(c.value); c.continue(); } else ok(out); };
     q.onerror=function(){ ok(out); };
-  }); }).catch(function(){ return []; });
+  }); }),9000).catch(function(){ return []; });
 }
 function sz(b){
   b=Number(b)||0;
@@ -3633,46 +3667,44 @@ function stageDel(i){
   (st.photos||[]).forEach(function(p){ pdel(p); });
   stgStages().splice(i,1); renderStages();
 }
+function photoStuckMsg(){
+  toast(LANG==='ar'?'التصويرة ما تسجلتش: التخزين ف التيليفون ما بغاش يجاوب. سدّ التطبيق و عاود حلّه، من بعد عاود زيد التصاور.':'Photo non enregistrée : le stockage du téléphone ne répond pas. Fermez l’app, rouvrez-la, puis réessayez.',9000);
+}
+function photoAddTo(arr,files,after){
+  if(!files.length) return;
+  var added=0, failed=0, bytes=0;
+  toast(t2('Compression de %1 photo(s)…',files.length));
+  var stuck=setTimeout(function(){
+    toast(LANG==='ar'?'التخزين بطيء. كنستنى، ما تسدّش التطبيق.':'Le stockage répond lentement. J’attends, ne fermez pas.',8000);
+  },12000);
+  files.reduce(function(chain,f){
+    return chain.then(function(){
+      return pWait(compressPhoto(f,1280,0.72),20000).then(function(ph){
+        var id='ph-'+uid()+uid();
+        return pput({id:id,ts:Date.now(),w:ph.w,h:ph.h,size:ph.size,data:ph.data}).then(function(){
+          arr.push(id); added++; bytes+=ph.size;
+        });
+      }).catch(function(){ failed++; });
+    });
+  },Promise.resolve()).then(function(){
+    clearTimeout(stuck);
+    if(after) after();
+    if(added && failed) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes))+' · '+(LANG==='ar'?(failed+' ما تسجلتش'):(failed+' non enregistrée(s)')),7000);
+    else if(added) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes)));
+    else if(failed) photoStuckMsg();
+  });
+}
 function stagePhotos(input,i){
   var st=stgStages()[i]; if(!st) return;
   var files=[].slice.call(input.files||[]); input.value='';
-  if(!files.length) return;
-  toast(t2('Compression de %1 photo(s)…',files.length));
-  var added=0, bytes=0;
-  files.reduce(function(chain,f){
-    return chain.then(function(){
-      return compressPhoto(f,1280,0.72).then(function(ph){
-        var id='ph-'+uid()+uid();
-        return pput({id:id,ts:Date.now(),w:ph.w,h:ph.h,size:ph.size,data:ph.data}).then(function(){
-          st.photos=st.photos||[]; st.photos.push(id); added++; bytes+=ph.size;
-        });
-      }).catch(function(){});
-    });
-  },Promise.resolve()).then(function(){
-    renderStages();
-    if(added) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes)));
-    else toast(t('Photo non lue sur ce téléphone'));
-  });
+  if(!st.photos) st.photos=[];
+  photoAddTo(st.photos,files,renderStages);
 }
 function extraPhotos(input,i){
   var e=exStages()[i]; if(!e) return;
   var files=[].slice.call(input.files||[]); input.value='';
-  if(!files.length) return;
-  toast(t2('Compression de %1 photo(s)…',files.length));
-  var added=0, bytes=0;
-  files.reduce(function(chain,f){
-    return chain.then(function(){
-      return compressPhoto(f,1280,0.72).then(function(ph){
-        var id='ph-'+uid()+uid();
-        return pput({id:id,ts:Date.now(),w:ph.w,h:ph.h,size:ph.size,data:ph.data}).then(function(){
-          e.photos=e.photos||[]; e.photos.push(id); added++; bytes+=ph.size;
-        });
-      }).catch(function(){});
-    });
-  },Promise.resolve()).then(function(){
-    renderExtras();
-    if(added) toast(t2('%1 photo(s) ajoutée(s) · %2',added,sz(bytes)));
-  });
+  if(!e.photos) e.photos=[];
+  photoAddTo(e.photos,files,renderExtras);
 }
 function extraPhotoDel(i,k){
   var e=exStages()[i]; if(!e) return;
@@ -3771,6 +3803,7 @@ function renderStages(){
     if(s.sig) padDraw(cv,s.sig);
     stgThumbs(i);
   });
+  sheetMoreSync();
   spaceLine();
 }
 /* ---------- le recu d'achevement : une page, les photos du jour, la signature du client ---------- */
@@ -3960,6 +3993,7 @@ function sheetStagesOpen(){
   var id=(currentSheet&&currentSheet.id)||(currentStage&&currentStage.sheet&&currentStage.sheet.id);
   closeDoc();
   if(id){ sheetOpen(id); }
+  sheetMoreOpen();
   var el=document.getElementById('shStagesSec');
   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -4230,6 +4264,7 @@ function sheetExtrasOpen(){
   var id=(currentSheet&&currentSheet.id)||(currentStage&&currentStage.sheet&&currentStage.sheet.id)||(currentExtra&&currentExtra.sheet&&currentExtra.sheet.id);
   closeDoc();
   if(id) sheetOpen(id);
+  sheetMoreOpen();
   var el=document.getElementById('shExtrasSec');
   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
 }
