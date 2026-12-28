@@ -1260,6 +1260,7 @@ Object.assign(AR,{
  "Total": "المجموع",
  "Paiements": "الخلاصات",
  "signé le": "توقّع ف",
+ "photos": "تصويرة",
  "Préparation du dossier…": "كنوجد الملف…",
  "Ce dossier est fait de la feuille d’accord, des extras, des reçus d’achèvement et du carnet de paiements, tous signés sur place.": "هاد الملف فيه ورقة الاتفاق، الزيادات، وصولات الإنجاز، و حساب الخلاصات، كلهم موقّعين ف عين المكان.",
  "%1 accord(s)": "%1 ورقة",
@@ -4466,14 +4467,15 @@ function dossierSummaryCanvas(s){
         y+=lines.length*24+8;
       });
     }
+    function iso(txt){ return '\u2066'+String(txt)+'\u2069'; }
     block(t('Extras'), (s.extras||[]).map(function(e,i){
-      return t2('Extra %1',i+1)+' · '+(e.desc||'—')+' · '+money(Number(e.price)||0)+(e.sigAt&&e.sigAt.client?' · '+t('signé le')+' '+frDate(e.sigAt.client):'');
+      return iso(t2('Extra %1',i+1))+' · '+(e.desc||'—')+' · '+iso(money(Number(e.price)||0))+(e.sigAt&&e.sigAt.client?' · '+t('signé le')+' '+iso(frDate(e.sigAt.client)):'');
     }));
     block(t('Étapes'), (s.stages||[]).map(function(st,i){
-      return t2('Étape %1',i+1)+' · '+(st.name||'—')+' · '+frDate(st.date||'')+' · '+t2('%1 photo(s)',(st.photos||[]).length)+(st.sigAt?' · '+t('signé le')+' '+frDate(st.sigAt):'');
+      return iso(t2('Étape %1',i+1))+' · '+(st.name||'—')+' · '+iso(frDate(st.date||''))+' · '+iso((st.photos||[]).length)+' '+t('photos')+(st.sigAt?' · '+t('signé le')+' '+iso(frDate(st.sigAt)):'');
     }));
     block(t('Paiements'), (s.pays||[]).map(function(pp){
-      return frDate(pp.date||'')+' · '+money(Number(pp.amount)||0);
+      return iso(frDate(pp.date||''))+' · '+iso(money(Number(pp.amount)||0));
     }));
     y+=26;
     x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); x.strokeStyle='#12211c';
