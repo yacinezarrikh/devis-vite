@@ -4489,7 +4489,7 @@ function remindClient(i){
   var dateTxt=g.since?frDate(g.since):'';
   var days=g.days;
   /* le message part en darija, dans sa langue a lui, quel que soit l'affichage de l'app */
-  var num=String(Math.round(g.due)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  var num=numSpace(g.due);
   var txt='سلام '+(g.name||'')+'، هادي رسالة من '+(co||'')+'. عندك عندي '+isoNum(num)+' درهم على الخدمة اللي درنا، من '+dateTxt+' ('+days+' يوم). واش ممكن تخلصهم هاد السيمانة؟ شكرا.';
   remOpen(g, txt);
 }
@@ -4553,13 +4553,19 @@ function remCopy(){
   copyText(el.value); toast(t('Rappel copié'));
   remClose();
 }
+function numSpace(v){
+  var n=Math.round(Number(v||0)*100)/100;
+  var p=String(n).split('.');
+  var ip=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return p[1]?(ip+','+p[1]):ip;
+}
 /* le rappel d'un service : meme message darija, dans sa langue a lui */
 function remJob(id){
   var j=jobById(id); if(!j) return;
   var due=jobDue(j); if(due<=0) return;
   var days=daysSince(jobLastPay(j));
   var co=(S.settings&&S.settings.company)||'';
-  var num=String(Math.round(due)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  var num=numSpace(due);
   var txt='سلام '+(j.client.name||'')+'، هادي رسالة من '+(co||'')+'. باقي عندك عندي '+isoNum(num)+' درهم على '+(j.title||'الخدمة')+'، من '+isoNum(frDate(jobLastPay(j)))+' ('+days+' يوم). واش ممكن تخلصهم هاد السيمانة؟ شكرا.';
   remOpen({name:(j.client.name||'—'),phone:(j.client.phone||''),due:due,days:days,key:'job:'+id}, txt);
 }
