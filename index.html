@@ -4679,8 +4679,8 @@ function dossierBlob(s,onStep){
   }
   function step(){
     if(i>=plan.length) return Promise.resolve();
-    if(onStep) onStep(i+1,plan.length);
-    var p=plan[i-1];
+    var p=plan[i]; i++;
+    if(onStep) onStep(i,plan.length);
     return one(p).then(function(cvs){
       cvs.forEach(function(cv){
         stampOne(cv,s,i,plan.length);
