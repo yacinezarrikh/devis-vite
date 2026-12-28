@@ -4555,7 +4555,7 @@ function remCopy(){
 }
 function numSpace(v){
   var n=Math.round(Number(v||0)*100)/100;
-  var p=String(n).split('.');
+  var p=((n%1)?n.toFixed(2):String(n)).split('.');
   var ip=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   return p[1]?(ip+','+p[1]):ip;
 }
