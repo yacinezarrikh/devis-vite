@@ -1210,6 +1210,7 @@ Object.assign(AR,{
  "Le client reconnaît avoir vu cette étape terminée.": "العميل كيشهد بلي شاف هاد المرحلة تعاونت و كملات.",
  "Reçu d’achèvement, une copie pour chacun.": "وصل الإنجاز، نسخة لكل واحد.",
  "+ %1 photos dans l’application": "+ %1 تصويرة ف التطبيق",
+ "+ %1 photo(s) sur les pages suivantes": "+ %1 تصويرة ف الصفحات اللي من بعد",
  "Pas de signature": "بلا توقيع",
  "Étapes": "المراحل",
  "+ étape": "+ مرحلة",
@@ -3855,7 +3856,7 @@ function stageReceiptPreview(i){
         el.querySelector('.phimg').innerHTML='<img src="'+rec.data+'" alt="">';
       });
     });
-    if((st.photos||[]).length>4) host.insertAdjacentHTML('beforeend','<div class="tiny muted">'+esc(t2('+ %1 photos dans l’application',(st.photos.length-4)))+'</div>');
+    if((st.photos||[]).length>4) host.insertAdjacentHTML('beforeend','<div class="tiny muted">'+esc(t2('+ %1 photo(s) sur les pages suivantes',(st.photos.length-4)))+'</div>');
   }
 }
 function stageText(s,st,i){
@@ -3941,7 +3942,7 @@ function stageCanvas(s,st,i){
     }).catch(function(){ finish(py); });
     function finish(y0){
       var y2=y0+18;
-      if((st.photos||[]).length>4){ line(t2('+ %1 photos dans l’application',st.photos.length-4),15,false,rtl?'right':'left',rtl?W-M:M,y2); y2+=34; }
+      if((st.photos||[]).length>4){ line(t2('+ %1 photo(s) sur les pages suivantes',st.photos.length-4),15,false,rtl?'right':'left',rtl?W-M:M,y2); y2+=34; }
       var txt=wrap(t('Le client reconnaît avoir vu cette étape terminée.'),18,false,W-2*M,'rtl');
       txt.forEach(function(ln,ix){ line(ln,18,false,rtl?'right':'left',rtl?W-M:M,y2+ix*26); });
       y2+=txt.length*26+18;
@@ -4138,7 +4139,7 @@ function extraPreview(i){
         el.querySelector('.phimg').innerHTML='<img src="'+rec.data+'" alt="">';
       });
     });
-    if((e.photos||[]).length>2) host.insertAdjacentHTML('beforeend','<div class="tiny muted">'+esc(t2('+ %1 photos dans l’application',(e.photos||[]).length-2))+'</div>');
+    if((e.photos||[]).length>2) host.insertAdjacentHTML('beforeend','<div class="tiny muted">'+esc(t2('+ %1 photo(s) sur les pages suivantes',(e.photos||[]).length-2))+'</div>');
   }
 }
 function extraText(s,e,i){
@@ -4206,7 +4207,7 @@ function extraCanvas(s,e,i){
         x.drawImage(img,bx+(pw-iw)/2,py+(phh-ih)/2,iw,ih); x.restore();
         x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.rect(bx,py,pw,phh); x.stroke(); x.strokeStyle='#12211c';
       });
-      if((e.photos||[]).length>2){ line(t2('+ %1 photos dans l’application',(e.photos||[]).length-2),15,false,rtl?'right':'left',rtl?W-M:M,py+phh+22); return py+phh+34; }
+      if((e.photos||[]).length>2){ line(t2('+ %1 photo(s) sur les pages suivantes',(e.photos||[]).length-2),15,false,rtl?'right':'left',rtl?W-M:M,py+phh+22); return py+phh+34; }
       return (ims&&ims.length)?py+phh+18:y;
     }).catch(function(){ return y; });
     phReady.then(function(yAfter){
@@ -4524,7 +4525,7 @@ function dossierSummaryCanvas(s){
   });
 }
 /* ce que c'est, ce que ce n'est pas : en haut de la premiere page, pas en note de bas de page */
-function dossierCoverCanvas(s){
+function dossierCoverCanvas(s,refs){
   return new Promise(function(done){
     var W=1240,H=1754,M=84;
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
@@ -4560,10 +4561,12 @@ function dossierCoverCanvas(s){
       x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y-10); x.lineTo(W-M,y-10); x.stroke(); x.strokeStyle='#12211c';
     });
     y+=26;
-    var idx=[t('1. La feuille d’accord signée'),
-             t2('%1 extra(s) signé(s)',(s.extras||[]).length),
-             t2('%1 étape(s) avec photos et reçu',(s.stages||[]).length),
-             t2('%1 paiement(s) et le reste à payer',(s.pays||[]).length)];
+    refs=refs||{};
+    function pg(n){ return n?('  ·  '+(LANG==='ar'?'صفحة':'page')+' '+n):''; }
+    var idx=[t('1. La feuille d’accord signée')+pg(refs.sheet),
+             t2('%1 extra(s) signé(s)',(s.extras||[]).length)+pg(refs.extras),
+             t2('%1 étape(s) avec photos et reçu',(s.stages||[]).length)+pg(refs.stages),
+             t2('%1 paiement(s) et le reste à payer',(s.pays||[]).length)+pg(refs.summary)];
     line(t('Ce que contient ce dossier'),22,true,rtl?'right':'left',rtl?W-M:M,y); y+=34;
     idx.forEach(function(it){
       var ls=wrap(it,19,false,W-2*M,'rtl');
@@ -4592,23 +4595,124 @@ function stampPages(cvs,s){
   });
   return cvs;
 }
-function dossierBlob(s){
-  var jobs=[dossierCoverCanvas(s), sheetCanvas(s)];
-  (s.extras||[]).forEach(function(e,i){ jobs.push(extraCanvas(s,e,i)); });
-  (s.stages||[]).forEach(function(st,i){ jobs.push(stageCanvas(s,st,i)); });
-  jobs.push(dossierSummaryCanvas(s));
-  return Promise.all(jobs).then(function(cvs){
-    stampPages(cvs,s);
-    var pages=cvs.map(function(cv){ return {b64:cv.toDataURL('image/jpeg',0.9).split(',')[1],w:cv.width,h:cv.height}; });
-    return new Blob([pdfFromJpegs(pages)],{type:'application/pdf'});
+/* toutes les photos passent dans le dossier, quatre par page, avec leur date */
+function photoGridCanvas(s,title,ids,from,total){
+  return new Promise(function(done){
+    var W=1240,H=1754,M=84;
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var x=cv.getContext('2d');
+    var rtl=(LANG==='ar'), co=S.settings||{};
+    x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#12211c'; x.strokeStyle='#12211c';
+    function setFont(px,bold,dir){ x.font=(bold?'700 ':'400 ')+px+'px "Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",sans-serif'; x.direction=dir||(rtl?'rtl':'ltr'); }
+    function line(txt,px,bold,align,xx,yy,dir){ setFont(px,bold,dir); x.textAlign=align; x.fillText(txt,xx,yy); }
+    function iso(txt){ return '\u2066'+String(txt)+'\u2069'; }
+    var y=M;
+    line(co.company||t('Votre entreprise'),26,true,rtl?'right':'left',rtl?W-M:M,y+16);
+    line(title,26,true,rtl?'left':'right',rtl?M:W-M,y+16);
+    line(t('Photos'),18,false,rtl?'right':'left',rtl?W-M:M,y+46);
+    line(s.no+' · '+frDate(todayISO()),18,false,rtl?'left':'right',rtl?M:W-M,y+46);
+    y+=72; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=26;
+    var gap=20, cw=Math.round((W-2*M-gap)/2), ih=Math.round(cw*0.72), cap=34, ch=ih+cap+16;
+    var cells=[];
+    ids.forEach(function(id,k){ cells.push({id:id,idx:from+k}); });
+    Promise.all(cells.map(function(c){ return pget(c.id); })).then(function(recs){
+      return Promise.all(recs.map(function(rec){
+        if(!rec||!rec.data) return Promise.resolve(null);
+        return imgLoad(rec.data).then(function(im){ return im?{im:im,ts:rec.ts}:null; });
+      }));
+    }).then(function(imgs){
+      cells.forEach(function(c,k){
+        var col=k%2, row=Math.floor(k/2);
+        var cx=M+col*(cw+gap), cy=y+row*(ch+gap);
+        x.save();
+        x.beginPath(); x.lineWidth=2; x.strokeStyle='#e3e6e4'; x.rect(cx,cy,cw,ih); x.stroke();
+        var got=imgs[k];
+        if(got){
+          var sc=Math.min(cw/got.im.width,ih/got.im.height);
+          var dw=got.im.width*sc, dh=got.im.height*sc;
+          x.drawImage(got.im,cx+(cw-dw)/2,cy+(ih-dh)/2,dw,dh);
+        }else{
+          line(t('Photo'),16,false,'center',cx+cw/2,cy+ih/2);
+        }
+        x.restore();
+        var dt=got&&got.ts?frDate(new Date(got.ts).toISOString().slice(0,10)):'';
+        var cap1=iso(t2('Photo %1 / %2',c.idx+1,total));
+        line(cap1,16,true,rtl?'right':'left',rtl?cx+cw:cx,cy+ih+24);
+        if(dt) line(iso(dt),15,false,rtl?'left':'right',rtl?cx:cx+cw,cy+ih+24);
+      });
+      done(cv);
+    });
   });
+}
+function dossierPlan(s){
+  var plan=[{kind:'cover'},{kind:'sheet'}];
+  function pushPhotos(list,i,title){
+    var n=(list||[]).length;
+    for(var k=0;k<n;k+=4) plan.push({kind:'photos',i:i,from:k,ids:list.slice(k,k+4),total:n,title:title});
+  }
+  (s.extras||[]).forEach(function(e,i){ plan.push({kind:'extra',e:e,i:i}); pushPhotos(e.photos||[],i,t2('Extra %1',i+1)); });
+  (s.stages||[]).forEach(function(st,i){ plan.push({kind:'stage',st:st,i:i}); pushPhotos(st.photos||[],i,t2('Étape %1',i+1)); });
+  plan.push({kind:'summary'});
+  return plan;
+}
+function dossierRefs(plan){
+  var r={total:plan.length,sheet:0,extras:0,stages:0,summary:0};
+  plan.forEach(function(p,i){ var n=i+1;
+    if(p.kind==='sheet'&&!r.sheet) r.sheet=n;
+    if(p.kind==='extra'&&!r.extras) r.extras=n;
+    if(p.kind==='stage'&&!r.stages) r.stages=n;
+    if(p.kind==='summary') r.summary=n;
+  });
+  return r;
+}
+function dossierBlob(s,onStep){
+  var plan=dossierPlan(s), refs=dossierRefs(plan), out=[], i=0;
+  function one(p){
+    if(p.kind==='cover') return dossierCoverCanvas(s,refs).then(function(c){ return [c]; });
+    if(p.kind==='sheet') return sheetCanvas(s).then(function(c){ return [c]; });
+    if(p.kind==='extra') return extraCanvas(s,p.e,p.i).then(function(c){ return [c]; });
+    if(p.kind==='stage') return stageCanvas(s,p.st,p.i).then(function(c){ return [c]; });
+    if(p.kind==='photos') return photoGridCanvas(s,p.title,p.ids,p.from,p.total).then(function(c){ return [c]; });
+    if(p.kind==='summary') return dossierSummaryCanvas(s).then(function(c){ return [c]; });
+    return Promise.resolve([]);
+  }
+  function step(){
+    if(i>=plan.length) return Promise.resolve();
+    if(onStep) onStep(i+1,plan.length);
+    var p=plan[i-1];
+    return one(p).then(function(cvs){
+      cvs.forEach(function(cv){
+        stampOne(cv,s,i,plan.length);
+        out.push({b64:cv.toDataURL('image/jpeg',0.9).split(',')[1],w:cv.width,h:cv.height});
+        try{ cv.width=1; cv.height=1; }catch(e){}
+      });
+      return new Promise(function(r){ setTimeout(r,16); }).then(step);
+    });
+  }
+  return step().then(function(){
+    return new Blob([pdfFromJpegs(out)],{type:'application/pdf'});
+  });
+}
+/* numero de page et date, page par page, avant la conversion en JPEG */
+function stampOne(cv,s,idx,n){
+  var x=cv.getContext('2d'), rtl=(LANG==='ar');
+  x.fillStyle='#12211c'; x.strokeStyle='#12211c';
+  x.font='400 15px "Helvetica Neue",Arial,"Noto Naskh Arabic",sans-serif';
+  x.direction=rtl?'rtl':'ltr';
+  x.textAlign=rtl?'right':'left';
+  x.fillText((s.no||'')+' · '+frDate(todayISO()),rtl?cv.width-84:84,cv.height-46);
+  x.direction='ltr'; x.textAlign=rtl?'left':'right';
+  x.fillText(t2('صفحة %1 / %2',idx,n),rtl?84:cv.width-84,cv.height-46);
 }
 function dossierShare(){
   var s=currentSheet||currentExtra&&currentExtra.sheet||currentStage&&currentStage.sheet;
   if(!s){ s=sheetDraft; }
   if(!s) return;
-  toast(t('Préparation du dossier…'));
-  dossierBlob(s).then(function(blob){
+  toast(t('Préparation du dossier…'),60000);
+  dossierBlob(s,function(n,tot){
+    toast(t('Préparation du dossier…')+' '+n+' / '+tot,60000);
+  }).then(function(blob){
     var name='ملف-'+(s.no||'')+'.pdf';
     var file=null;
     try{ file=new File([blob],name,{type:'application/pdf'}); }catch(err){}
