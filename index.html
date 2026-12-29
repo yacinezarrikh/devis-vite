@@ -1530,6 +1530,11 @@ function migrate(){
   });
   S.sheets=S.sheets.filter(function(sh){ return sh&&typeof sh==='object'; });
   S.sheets.forEach(function(sh){
+    if(!sh.client||typeof sh.client!=='object') sh.client={name:'',phone:'',company:'',ice:'',address:''};
+    if(sh.no==null) sh.no='';
+    if(sh.date==null) sh.date=todayISO();
+    if(sh.price==null) sh.price=0;
+    if(sh.pay==null) sh.pay='4020';
     if(!Array.isArray(sh.stages)) sh.stages=[];
     if(!Array.isArray(sh.extras)) sh.extras=[];
     if(!Array.isArray(sh.pays)) sh.pays=[];
@@ -3422,7 +3427,7 @@ function renderSheets(){
   host.innerHTML=list.map(function(s,k){
     var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'];
     return '<div class="card tight" style="margin-bottom:10px"><div class="row" style="align-items:center;gap:8px">'+
-      '<div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(s.no)+' · '+esc(s.client.name||'—')+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(s.no)+' · '+esc((s.client||{}).name||'—')+'</div>'+
       '<div class="tiny muted">'+esc(frDate(s.date))+' · '+moneyHTML(s.price||0)+' · '+esc(st.join('/'))+'</div></div>'+
       '<button class="btn sm" onclick="sheetViewAt('+k+')">'+esc(t('Voir'))+'</button>'+
       '<button class="btn sm ghost" onclick="sheetOpenAt('+k+')">'+esc(t('Modifier'))+'</button>'+
