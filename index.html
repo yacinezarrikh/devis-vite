@@ -415,6 +415,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   <!-- ============ NEW QUOTE ============ -->
   <section id="view-new">
     <div id="moneyStrip" class="card hide" onclick="go('money')" style="cursor:pointer;border:1px solid #d7e3dc;background:#f3f8f5"></div>
+    <div id="backupNudge" class="card tight hide" style="border-color:#efdcae;background:#fdf7e8"></div>
     <div class="card tight hide" id="editBar" style="border-color:#bcd9cb;background:var(--green-soft)">
       <div class="mini" style="align-items:center">
         <div style="flex:1;min-width:0">
@@ -714,11 +715,13 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
         <select id="filterStatus" class="in" style="flex:0 0 170px" onchange="renderQuotes()">
           <option value="open">À suivre</option>
           <option value="all">Tous</option>
+          <option value="brouillon">Brouillons</option>
           <option value="envoye">Envoyés</option>
           <option value="gagne">Gagnés</option>
           <option value="perdu">Perdus</option>
         </select>
       </div>
+      <input id="qsearch" class="in" style="margin-top:10px" oninput="renderQuotes()" placeholder="Rechercher : client, numéro, ville…" autocomplete="off">
       <div id="qlist" style="margin-top:12px"></div>
     </div>
   </section>
@@ -1022,6 +1025,20 @@ var LANG='fr';
 var AR_READY=true;
 var AR={};  /* dictionnaire arabe : clé = texte français exact */
 var AR={
+"Brouillon": "مسودة",
+"Brouillons": "مسودات",
+"Marquer envoyé": "بيّن كمُرسل",
+"Devis marqué envoyé — suivi activé": "تسجّل كمُرسل — المتابعة تفعّلت",
+"Devis %1 enregistré — brouillon": "العرض %1 تسجّل — مسودة",
+"Copie %1 enregistrée — brouillon": "النسخة %1 تسجّلت — مسودة",
+"Numéro de téléphone invalide — pas enregistré.": "رقم الهاتف ماشي صحيح — ما تسجّلش.",
+"ICE invalide (9 à 15 chiffres) — pas enregistré.": "ICE ماشي صحيح (9 إلى 15 رقم) — ما تسجّلش.",
+"Numéro de téléphone du client invalide — pas enregistré.": "رقم هاتف العميل ماشي صحيح — ما تسجّلش.",
+"Montant au-dessus du plafond (%1) — pas enregistré.": "المبلغ فوق السقف (%1) — ما تسجّلش.",
+"Ligne « %1 » : prix au-dessus du plafond — pas enregistré.": "السطر «%1»: الثمن فوق السقف — ما تسجّلش.",
+"Rechercher : client, numéro, ville…": "قلّب: العميل، الرقم، المدينة…",
+"Sauvegarde de la semaine ?": "نسخة احتياطية هاد السيمانة؟",
+"Tout est sur ce téléphone. Un fichier suffit.": "كلشي ف هاد الهاتف. ملف واحد كافي.",
 "Relancer aujourd'hui": "تذكير اليوم",
 "Relance dans %1 j": "تذكير بعد %1 يوم",
 "Client :": "العميل:",
@@ -1477,6 +1494,16 @@ function translateDom(root){
 var editing=null, editingDate=null, duplicating=false;
 
 function uid(){return Math.random().toString(36).slice(2,9);}
+var CAP=10000000;   /* سقف أي مبلغ: 10 ملايين درهم */
+function overCap(v){ var n=Number(v); return isFinite(n) && Math.abs(n)>CAP; }
+function capToast(){ toast(t2('Montant au-dessus du plafond (%1) — pas enregistré.', money(CAP))); }
+function badPhone(p){
+  var d=String(p||'').replace(/[^0-9+]/g,'').replace(/^\+/,'');
+  if(!d) return false;
+  d=d.replace(/^212/,'0');
+  return !/^0[5-8][0-9]{8}$/.test(d);
+}
+function badIce(v){ var d=String(v||'').replace(/\s/g,''); if(!d) return false; return !/^[0-9]{9,15}$/.test(d); }
 function load(){
   var raw=null; try{raw=localStorage.getItem(KEY);}catch(e){}
   if(raw){ try{S=JSON.parse(raw);}catch(e){S=null;} }
@@ -2387,7 +2414,7 @@ function go(v){
   if(v==='set') fillSettings();
   if(v==='sheet') renderSheets();
   if(v==='money') renderMoney();
-  if(v==='new') moneyStrip();
+  if(v==='new'){ moneyStrip(); renderBackupNudge(); }
   if(LANG==='ar') translateDom(document.body);
   window.scrollTo(0,0);
 }
@@ -2949,6 +2976,7 @@ function sendWhatsApp(){
   if(currentSheet){ sheetWhatsApp(); return; }
   if(!currentDoc){ preview(); }
   var q=currentDoc||buildQuote();
+  if(currentDoc) markSent(currentDoc);
   var ph=normPhone(q.client.phone);
   window.open('https://wa.me/'+(ph||'')+'?text='+encodeURIComponent(quoteText(q)),'_blank');
 }
@@ -2959,6 +2987,7 @@ function copyQuoteText(){
     if(stt){ copyText(stageText(ss,stt,cs.idx)); toast(t('Reçu d’achèvement copié')); return; } }
   if(currentSheet){ copyText(sheetText(currentSheet)); toast(t('Feuille d’accord copiée')); return; }
   var q=currentDoc||buildQuote();
+  if(currentDoc) markSent(currentDoc);
   copyText(quoteText(q)); toast('Devis copié — collez-le où vous voulez');
 }
 
@@ -3026,6 +3055,10 @@ function saveQuote(){
   if(!q.client.name && !q.client.phone && !q.client.company){ toast('Ajoutez au moins le nom, l\'entreprise ou le téléphone du client'); return; }
   var filled=(q.lines||[]).filter(function(l){ return String(l.desc||'').trim() || (Number(l.qty)||0)>0 || (Number(l.price)||0)>0; });
   if(!filled.length){ toast(t('Ajoutez au moins une ligne au devis avant d\'enregistrer')); return; }
+  if(q.client.phone && badPhone(q.client.phone)){ toast(t('Numéro de téléphone du client invalide — pas enregistré.')); return; }
+  var over=filled.filter(function(l){ return overCap(l.price); });
+  if(over.length){ toast(t2('Ligne « %1 » : prix au-dessus du plafond — pas enregistré.', String(over[0].desc||'').slice(0,24))); return; }
+  if(overCap(totals(q).ttc)||overCap(totals(q).ht)){ capToast(); return; }
   if(editing){
     var old=byId(editing);
     if(!old){ toast('Devis introuvable'); editing=null; return; }
@@ -3041,11 +3074,11 @@ function saveQuote(){
     return;
   }
   var wasDupe=duplicating;
-  q.id=uid(); q.status='envoye'; q.sentAt=todayISO(); q.followUps=[]; q.createdAt=new Date().toISOString(); q.rev=1;
+  q.id=uid(); q.status='brouillon'; q.sentAt=''; q.followUps=[]; q.createdAt=new Date().toISOString(); q.rev=1;
   S.quotes.unshift(q); S.nextNo++; save();
   editing=null; editingDate=null; duplicating=false;
   currentDoc=null; closeDoc(); resetForm(); go('quotes');
-  toast(wasDupe?t2('Copie %1 enregistrée — suivi activé',q.no):t2('Devis %1 enregistré — suivi activé',q.no));
+  toast(wasDupe?t2('Copie %1 enregistrée — brouillon',q.no):t2('Devis %1 enregistré — brouillon',q.no));
 }
 function resetForm(){
   form=newForm(); currentDoc=null;
@@ -3084,19 +3117,29 @@ function renderQuotes(){
   var list=S.quotes.slice();
   if(f==='open') list=list.filter(function(q){return q.status==='envoye';});
   else if(f!=='all') list=list.filter(function(q){return q.status===f;});
+  var se=document.getElementById('qsearch');
+  var term=se?(se.value||'').trim().toLowerCase():'';
+  if(term) list=list.filter(function(q){
+    var hay=[q.no,(q.client&&q.client.name)||'',(q.client&&q.client.company)||'',(q.client&&q.client.phone)||'',(q.client&&q.client.city)||'',(q.client&&q.client.address)||''].join(' ').toLowerCase();
+    return hay.indexOf(term)>=0;
+  });
   var host=document.getElementById('qlist');
   if(!list.length){
     host.innerHTML='<div class="empty"><div class="big">📋</div><p>Rien ici pour l\'instant.</p><p class="small">Vos devis apparaissent dès que vous en enregistrez un. Le suivi, c\'est l\'argent qui dort dans les devis oubliés.</p><button class="btn" onclick="go(\'new\')">Créer un devis</button></div>';
   }else{
     host.innerHTML=list.map(function(q){
       var nd=nextDue(q);
-      var st=q.status==='envoye'?'<span class="pill blue">Envoyé</span>':q.status==='gagne'?'<span class="pill">Gagné</span>':'<span class="pill grey">Perdu</span>';
+      var st=q.status==='brouillon'?'<span class="pill grey">'+t('Brouillon')+'</span>':q.status==='envoye'?'<span class="pill blue">'+t('Envoyé')+'</span>':q.status==='gagne'?'<span class="pill">'+t('Gagné')+'</span>':'<span class="pill grey">'+t('Perdu')+'</span>';
       var due=nd?(nd.overdue?'<span class="pill amber">'+t("Relancer aujourd'hui")+'</span>':'<span class="pill grey">'+t2('Relance dans %1 j',nd.dueIn)+'</span>'):'';
       var acts='<button class="btn sm" onclick="viewQuote(\''+q.id+'\')">Voir</button>';
       acts+='<button class="btn sm" onclick="editQuote(\''+q.id+'\')">Modifier</button>';
       acts+='<button class="btn sm" onclick="sheetFromQuote(\''+q.id+'\')">\u0627\u0644\u0648\u0631\u0642\u0629</button>';
       if(q.status==='gagne') acts+='<button class="btn sm" onclick="jobFromQuote(\''+q.id+'\')">\u0641\u0644\u0648\u0633</button>';
-      if(q.status==='envoye'){
+      if(q.status==='brouillon'){
+        acts+='<button class="btn sm primary" onclick="sentNow(\''+q.id+'\')">'+t('Marquer envoyé')+'</button>';
+        acts+='<button class="btn sm" onclick="dupeQuote(\''+q.id+'\')">Dupliquer</button>';
+        acts+='<button class="btn sm danger" onclick="delQuote(\''+q.id+'\')">Supprimer</button>';
+      }else if(q.status==='envoye'){
         acts+='<button class="btn sm primary" onclick="relance(\''+q.id+'\')">'+t('Relancer')+'</button>';
         acts+='<button class="btn sm" onclick="mark(\''+q.id+'\',\'gagne\')">Gagné</button>';
         acts+='<button class="btn sm" onclick="mark(\''+q.id+'\',\'perdu\')">Perdu</button>';
@@ -3106,7 +3149,7 @@ function renderQuotes(){
         acts+='<button class="btn sm danger" onclick="delQuote(\''+q.id+'\')">Supprimer</button>';
       }
       return '<div class="q"><div class="who"><div style="font-weight:650">'+esc(q.client.company||q.client.name||isoNum(q.client.phone)||'Client')+' '+st+' '+due+'</div>'+
-        '<div class="tiny muted">'+esc(q.no)+' · '+frDate(q.sentAt)+' · '+(q.lines.length)+(LANG==='ar'?' سطر':' ligne(s)')+((q.client.address||q.client.city)?' · '+esc(q.client.address||q.client.city):'')+'</div></div>'+
+        '<div class="tiny muted">'+esc(q.no)+' · '+frDate(q.sentAt||q.date)+' · '+(q.lines.length)+(LANG==='ar'?' سطر':' ligne(s)')+((q.client.address||q.client.city)?' · '+esc(q.client.address||q.client.city):'')+'</div></div>'+
         '<div class="amt">'+moneyHTML(q.totals.ttc)+'</div><div class="acts">'+acts+'</div></div>';
     }).join('');
   }
@@ -3115,6 +3158,13 @@ function renderQuotes(){
   if(LANG==='ar') translateDom(document.body);
 }
 function byId(id){return S.quotes.filter(function(q){return q.id===id;})[0];}
+function markSent(q){
+  if(!q) return;
+  if(q.status!=='brouillon') return;
+  q.status='envoye'; q.sentAt=todayISO(); if(!Array.isArray(q.followUps)) q.followUps=[];
+  save(); renderQuotes();
+}
+function sentNow(id){ var q=byId(id); if(!q) return; markSent(q); toast(t('Devis marqué envoyé — suivi activé')); }
 function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); translateDom(document.getElementById('docBody')); renderDocTools(); translateDom(document.getElementById('docSheet')); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('editBtn').classList.remove('hide'); document.getElementById('docSheet').classList.remove('hide'); }
 function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu')); }
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
@@ -3177,6 +3227,11 @@ function fillSettings(){
 }
 function saveSettings(){
   var s=S.settings;
+  var vPhone=document.getElementById('sPhone').value.trim();
+  var vIce=document.getElementById('sIce').value.trim();
+  if(badPhone(vPhone)){ toast(t('Numéro de téléphone invalide — pas enregistré.')); document.getElementById('sPhone').focus(); return; }
+  if(badIce(vIce)){ toast(t('ICE invalide (9 à 15 chiffres) — pas enregistré.')); document.getElementById('sIce').focus(); return; }
+  if(overCap(document.getElementById('sDep').value)||overCap(document.getElementById('sCapital').value)){ capToast(); return; }
   s.ownerName=document.getElementById('sName').value.trim();
   s.company=document.getElementById('sCompany').value.trim();
   s.ice=document.getElementById('sIce').value.trim();
@@ -3200,9 +3255,7 @@ function saveSettings(){
   s.cond=document.getElementById('sCond').value;
   save(); fillSettings(); recalc();
   var warn=[];
-  if(s.ice && !/^[0-9]{9,15}$/.test(s.ice.replace(/\s/g,''))) warn.push('ICE : 9 à 15 chiffres');
-  if(s.phone && s.phone.replace(/\D/g,'').length<9) warn.push('téléphone trop court');
-  if(s.ifNo && !/^[0-9]{6,10}$/.test(s.ifNo.replace(/\s/g,''))) warn.push('IF : chiffres attendus');
+  if(s.ifNo && !/^[0-9]{6,10}$/.test(s.ifNo.replace(/\s/g,''))) warn.push(t('IF : chiffres attendus'));
   toast(warn.length?t2('Enregistré — à vérifier : %1',warn.join(', ')):t('Réglages enregistrés'));
 }
 function renderCatalog(){ renderProd(); }
@@ -3223,6 +3276,21 @@ function resetCatalog(){
   S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG)); save(); renderProd(); renderLines(); toast('Liste remise à zéro');
 }
 /* une sauvegarde qui dit ce qu'elle contient : devis, accords signes, services */
+function renderBackupNudge(){
+  var el=document.getElementById('backupNudge'); if(!el) return;
+  var n=(S.quotes||[]).length+(S.sheets||[]).length+(S.jobs||[]).length;
+  var week=7*24*3600*1000;
+  var last=S.lastExportAt?new Date(S.lastExportAt).getTime():0;
+  var snz=S.backupNudgeAt?new Date(S.backupNudgeAt).getTime():0;
+  if(!n||Date.now()-last<week||Date.now()-snz<week){ el.classList.add('hide'); return; }
+  el.innerHTML='<div class="mini" style="align-items:center;gap:8px"><div style="flex:1;min-width:0">'+
+    '<div style="font-weight:700">'+esc(t('Sauvegarde de la semaine ?'))+'</div>'+
+    '<div class="tiny muted">'+esc(t('Tout est sur ce téléphone. Un fichier suffit.'))+'</div></div>'+
+    '<button class="btn sm" onclick="exportData()">'+esc(t('Exporter'))+'</button>'+
+    '<button class="btn sm ghost" onclick="snoozeBackup()" title="✕">✕</button></div>';
+  el.classList.remove('hide');
+}
+function snoozeBackup(){ S.backupNudgeAt=new Date().toISOString(); save(); renderBackupNudge(); }
 function backupObject(){
   return {app:'devis-vite', at:new Date().toISOString(), version:S.version||2,
           settings:S.settings||{}, catalog:S.catalog||[], quotes:S.quotes||[], nextNo:S.nextNo||0,
@@ -3235,6 +3303,7 @@ function exportData(){
   a.href=URL.createObjectURL(blob);
   a.download='devis-vite-'+todayISO()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
+  S.lastExportAt=new Date().toISOString(); save(); renderBackupNudge();
   toast(t2('Sauvegarde téléchargée : %1 devis, %2 accords, %3 services',b.quotes.length,b.sheets.length,b.jobs.length));
 }
 function importData(input){
@@ -3410,6 +3479,8 @@ function sheetSave(){
   var s=sheetRead(); sheetSignatures();
   if(!s.service){ toast(t('Écrivez ce que vous allez faire')); return; }
   if(!s.price){ toast(t('Mettez le prix convenu')); return; }
+  if(overCap(s.price)){ capToast(); return; }
+  if((s.pays||[]).some(function(x){ return overCap(x.amount); })){ capToast(); return; }
   if(!Array.isArray(S.sheets)) S.sheets=[];
   var i=-1; S.sheets.forEach(function(x,k){ if(x.id===s.id) i=k; });
   if(i>=0) S.sheets[i]=s; else S.sheets.unshift(s);
@@ -4674,6 +4745,7 @@ function jobPay(id,amount){
   if(due<=0){ toast(t('Ce service est déjà soldé')); return; }
   var amt=Number(amount); if(!(amt>0)) amt=due;
   amt=Math.min(due,amt);
+  if(overCap(amt)){ capToast(); return; }
   if(!Array.isArray(j.pays)) j.pays=[];
   j.pays.push({id:uid(),date:todayISO(),amount:amt});
   j.status=jobDue(j)>0?'encours':'solde';
