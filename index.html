@@ -1245,6 +1245,7 @@ Object.assign(AR,{
  "Les clients te doivent %1": "عند الناس عندك %1",
  "%1 service(s) en cours · voir": "%1 خدمة ماشية · شوف",
  "Service": "خدمة",
+ "Dernière copie : %1 · %2 devis, %3 accords, %4 services": "آخر نسخة: %1 · %2 ديڤي، %3 ورقة، %4 خدمة",
  "Sauvegarde téléchargée : %1 devis, %2 accords, %3 services": "تصدّرات النسخة: %1 ديڤي، %2 ورقة، %3 خدمة.",
  "Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services ? Les photos des accords ne sont pas dans ce fichier.": "غادي نبدل %1 ديڤي، %2 ورقة و %3 خدمة باللي ف الملف: %4 ديڤي، %5 ورقة، %6 خدمة؟ التصاور ديال الوراق ماشي ف هاد الملف.",
  "%1 devis, %2 accords et %3 services restaurés": "ترجعو %1 ديڤي، %2 ورقة و %3 خدمة.",
@@ -1636,7 +1637,8 @@ function backupInfo(){
   try{
     var b=JSON.parse(raw);
     if(!b||typeof b!=='object'||!b.data||!Array.isArray(b.data.quotes)) return {bad:true,at:b&&b.at};
-    return {at:b.at,n:b.data.quotes.length,data:b.data};
+    return {at:b.at,n:b.data.quotes.length,
+            ns:(b.data.sheets||[]).length, nj:(b.data.jobs||[]).length, data:b.data};
   }catch(e){ return {bad:true}; }
 }
 function paintBackup(){
@@ -1647,7 +1649,7 @@ function paintBackup(){
   if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
   var d=b.at?new Date(b.at):null;
   var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
-  el.textContent='Dernière copie : '+when+' · '+b.n+' devis.';
+  el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0);
   if(btn) btn.classList.remove('hide');
 }
 function restoreBackup(){
