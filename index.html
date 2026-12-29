@@ -1648,7 +1648,7 @@ function paintBackup(){
   if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait à l\'ouverture de l\'app et avant chaque import ou effacement.'; if(btn) btn.classList.add('hide'); return; }
   if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
   var d=b.at?new Date(b.at):null;
-  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
+  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
   el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0);
   if(btn) btn.classList.remove('hide');
 }
@@ -1656,7 +1656,7 @@ function restoreBackup(){
   var b=backupInfo();
   if(!b||b.bad){ paintBackup(); toast('Copie automatique illisible — rien n\'a été touché'); return; }
   var d=b.at?new Date(b.at):null;
-  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' à '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
+  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
   if(!confirm(t2('Restaurer la copie du %1 (%2 devis) ?\n\nVos %3 devis actuels seront remplacés par cette copie.',when,b.n,S.quotes.length))) return;
   var prev=S;
   snapBackup('avant restauration');
