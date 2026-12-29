@@ -1022,6 +1022,9 @@ var LANG='fr';
 var AR_READY=true;
 var AR={};  /* dictionnaire arabe : clé = texte français exact */
 var AR={
+"Client :": "العميل:",
+"Tél :": "الهاتف:",
+"Ville :": "المدينة:",
 "Devis": "عرض الثمن",
 "Produits": "المنتجات",
 "Suivi": "المتابعة",
@@ -1518,6 +1521,17 @@ function migrate(){
   S.quotes.forEach(function(q){
     if(!q.client) q.client={};
     if(!Array.isArray(q.lines)) q.lines=[];
+    /* un devis venu d'un vieux fichier ne doit jamais casser le suivi */
+    if(!Array.isArray(q.followUps)) q.followUps=[];
+    if(!q.status) q.status='envoye';
+    if(!q.date) q.date=todayISO();
+    if(!q.sentAt) q.sentAt=q.date;
+    if(q.discount==null) q.discount=0;
+    if(!Array.isArray(q.clauses)) q.clauses=[];
+    if(q.val==null) q.val=15;
+    if(!q.layout) q.layout='classique';
+    if(!q.pay) q.pay='complet';
+    if(q.rev==null) q.rev=1;
     if(!q.totals||typeof q.totals!=='object') q.totals=totals(q);
   });
   if(!Array.isArray(S.sheets)) S.sheets=[];
@@ -2389,9 +2403,9 @@ function analyse(){
   }
   var r=parseMessage(txt);
   var chips=[];
-  if(r.name) chips.push('Client : '+r.name);
-  if(r.phone) chips.push('Tél : '+r.phone);
-  if(r.city) chips.push('Ville : '+r.city);
+  if(r.name) chips.push(t('Client :')+' '+r.name);
+  if(r.phone) chips.push(t('Tél :')+' '+r.phone);
+  if(r.city) chips.push(t('Ville :')+' '+r.city);
   r.items.forEach(function(i){ chips.push(i.desc.slice(0,32)+(i.qty?' · '+i.qty+' '+i.unit:' · qté ?')); });
   document.getElementById('detect').innerHTML=chips.map(function(c){return '<span class="pill">'+esc(c)+'</span>';}).join('');
   var note=document.getElementById('detectNote');
@@ -3042,7 +3056,7 @@ function resetForm(){
 }
 function nextDue(q){
   if(q.status!=='envoye') return null;
-  var d=daysSince(q.sentAt), n=q.followUps.length;
+  var d=daysSince(q.sentAt), n=(q.followUps||[]).length;
   if(n>=FOLLOW_DAYS.length) return null;
   var due=FOLLOW_DAYS[n];
   return {dueIn:Math.max(0,due-d), overdue:d>=due, day:due, n:n};
