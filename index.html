@@ -3251,6 +3251,14 @@ function importData(input){
       renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
       form=newForm(); go('quotes');
       renderSheets(); renderMoney(); moneyStrip();
+      /* les photos des anciens accords n'ont plus de parent : on ne les laisse pas trainer */
+      var keepP={};
+      function markP(sh){ (sh.stages||[]).forEach(function(st){ (st.photos||[]).forEach(function(p){keepP[p]=1;}); }); (sh.extras||[]).forEach(function(ex){ (ex.photos||[]).forEach(function(p){keepP[p]=1;}); }); }
+      (S.sheets||[]).forEach(markP);
+      (prev.sheets||[]).forEach(function(sh){
+        (sh.stages||[]).forEach(function(st){ (st.photos||[]).forEach(function(p){ if(!keepP[p]) pdel(p); }); });
+        (sh.extras||[]).forEach(function(ex){ (ex.photos||[]).forEach(function(p){ if(!keepP[p]) pdel(p); }); });
+      });
       toast(t2('%1 devis, %2 accords et %3 services restaurés',nb,(back.sheets||[]).length,(back.jobs||[]).length));
     }catch(e){
       S=prev; save();
