@@ -1336,7 +1336,8 @@ Object.assign(AR,{
  "Retirer « %1 » de vos produits ? Les devis déjà enregistrés ne changent pas.": "حذف « %1 » من منتجاتك؟ العروض المسجّلة لا تتغيّر.",
  "Remettre les prix par défaut ? Vos lignes de devis ne changent pas.": "إرجاع الأثمنة الافتراضية؟ سطور عروضك لا تتغيّر.",
  "Remplacer vos %1 devis par les %2 devis de ce fichier ? Vos données actuelles seront remplacées.": "استبدال عروضك (%1) بعروض هذا الملف (%2)؟ بياناتك الحالية ستُستبدل.",
- "Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.": "مسح كل العروض والمنتجات والإعدادات؟ لا يمكن التراجع عن هذا.",
+ "Effacer %1 devis, %2 accords, %3 services, les photos, le catalogue et les réglages ? Cette action ne peut pas être annulée.": "مسح %1 عرض، %2 اتفاق، %3 خدمة، والتصاور، والمنتجات، والإعدادات؟ لا يمكن التراجع عن هذا.",
+ "Tout est effacé, photos comprises (%1).": "كلشي تمسح، حتى التصاور (%1).",
  "Copie restaurée : %1 devis": "تمت استعادة النسخة: %1 عرضاً",
  "%1 ligne(s) ajoutée(s) — à vérifier": "أُضيف %1 سطر — تحقّق منه",
  "%1 devis importés": "تم استيراد %1 عرضاً",
@@ -1514,6 +1515,11 @@ function migrate(){
     if(!c.id) c.id=uid();
   });
   if(!Array.isArray(S.quotes)) S.quotes=[];
+  S.quotes.forEach(function(q){
+    if(!q.client) q.client={};
+    if(!Array.isArray(q.lines)) q.lines=[];
+    if(!q.totals||typeof q.totals!=='object') q.totals=totals(q);
+  });
   if(!Array.isArray(S.sheets)) S.sheets=[];
   if(!Array.isArray(S.jobs)) S.jobs=[];
   S.jobs.forEach(function(j){
@@ -3044,9 +3050,9 @@ function renderQuotes(){
   var open=S.quotes.filter(function(q){return q.status==='envoye';});
   var won=S.quotes.filter(function(q){return q.status==='gagne';});
   var lost=S.quotes.filter(function(q){return q.status==='perdu';});
-  var pending=open.reduce(function(a,q){return a+q.totals.ttc;},0);
+  var pending=open.reduce(function(a,q){return a+((q.totals||totals(q)).ttc||0);},0);
   var thisMonth=new Date().toISOString().slice(0,7);
-  var wonMonth=won.filter(function(q){return (q.decidedAt||'').slice(0,7)===thisMonth;}).reduce(function(a,q){return a+q.totals.ttc;},0);
+  var wonMonth=won.filter(function(q){return (q.decidedAt||'').slice(0,7)===thisMonth;}).reduce(function(a,q){return a+((q.totals||totals(q)).ttc||0);},0);
   var rate=(won.length+lost.length)?Math.round(won.length/(won.length+lost.length)*100):0;
   var ar=(LANG==='ar');
   document.getElementById('kpis').innerHTML=
@@ -3255,10 +3261,22 @@ function importData(input){
   r.readAsText(f);
 }
 function wipe(){
-  if(!confirm(t('Effacer tous les devis, le catalogue et les réglages ? Cette action ne peut pas être annulée.'))) return;
+  var nq=(S.quotes||[]).length, ns=(S.sheets||[]).length, nj=(S.jobs||[]).length;
+  if(!confirm(t2('Effacer %1 devis, %2 accords, %3 services, les photos, le catalogue et les réglages ? Cette action ne peut pas être annulée.',nq,ns,nj))) return;
   snapBackup('avant effacement');
-  try{localStorage.removeItem(KEY);}catch(e){}
-  S=null; load(); form=newForm(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); go('new'); toast('Tout est effacé');
+  /* les photos vivent a part : sans ca elles restent sur le telephone, invisibles et increvables */
+  var pgone=0;
+  pall().then(function(list){
+    pgone=list.length;
+    return Promise.all(list.map(function(r){ return pdel(r.id); }));
+  }).then(function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    S=null; load(); form=newForm(); renderCatalogPicker(); renderLines(); fillSettings(); renderQuotes(); go('new');
+    if(typeof renderSheets==='function') renderSheets();
+    if(typeof renderMoney==='function') renderMoney();
+    spaceLine();
+    toast(t2('Tout est effacé, photos comprises (%1).',pgone));
+  });
 }
 
 /* ---------- «الورقة» : l'accord ecrit entre le macon et son client ---------- */
