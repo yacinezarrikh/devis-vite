@@ -1775,6 +1775,8 @@ function money(n){
   var cur=(S&&S.settings&&S.settings.cur)||'MAD';
   var v=(Math.round(n*100)/100);
   var s=v.toLocaleString('fr-FR',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2});
+  /* l'espace fine de fr-FR se superpose aux chiffres en RTL : on prend l'espace insecable normale */
+  s=s.replace(/[\u202f\u2009]/g,'\u00a0');
   return s+' '+cur;
 }
 function todayISO(){var d=new Date();return d.toISOString().slice(0,10);}
