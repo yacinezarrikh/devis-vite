@@ -1245,6 +1245,9 @@ Object.assign(AR,{
  "Les clients te doivent %1": "عند الناس عندك %1",
  "%1 service(s) en cours · voir": "%1 خدمة ماشية · شوف",
  "Service": "خدمة",
+ "Sauvegarde téléchargée : %1 devis, %2 accords, %3 services": "تصدّرات النسخة: %1 ديڤي، %2 ورقة، %3 خدمة.",
+ "Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services ? Les photos des accords ne sont pas dans ce fichier.": "غادي نبدل %1 ديڤي، %2 ورقة و %3 خدمة باللي ف الملف: %4 ديڤي، %5 ورقة، %6 خدمة؟ التصاور ديال الوراق ماشي ف هاد الملف.",
+ "%1 devis, %2 accords et %3 services restaurés": "ترجعو %1 ديڤي، %2 ورقة و %3 خدمة.",
  "Pas de signature": "بلا توقيع",
  "Étapes": "المراحل",
  "+ étape": "+ مرحلة",
@@ -3190,13 +3193,20 @@ function resetCatalog(){
   if(!confirm(t('Remettre les prix par défaut ? Vos lignes de devis ne changent pas.'))) return;
   S.catalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG)); save(); renderProd(); renderLines(); toast('Liste remise à zéro');
 }
+/* une sauvegarde qui dit ce qu'elle contient : devis, accords signes, services */
+function backupObject(){
+  return {app:'devis-vite', at:new Date().toISOString(), version:S.version||2,
+          settings:S.settings||{}, catalog:S.catalog||[], quotes:S.quotes||[], nextNo:S.nextNo||0,
+          sheets:S.sheets||[], jobs:S.jobs||[]};
+}
 function exportData(){
-  var blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  var b=backupObject();
+  var blob=new Blob([JSON.stringify(b,null,2)],{type:'application/json'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download='devis-vite-'+todayISO()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
-  toast('Sauvegarde téléchargée');
+  toast(t2('Sauvegarde téléchargée : %1 devis, %2 accords, %3 services',b.quotes.length,b.sheets.length,b.jobs.length));
 }
 function importData(input){
   var f=input.files&&input.files[0]; if(!f) return;
@@ -3211,21 +3221,29 @@ function importData(input){
       fail(t('Fichier non reconnu : ce n\'est pas un export Devis Vite')); return;
     }
     var nb=d.quotes.length;
-    if(!confirm(t2('Remplacer vos %1 devis par les %2 devis de ce fichier ? Vos données actuelles seront remplacées.',S.quotes.length,nb))){ try{input.value='';}catch(e){} return; }
+    var hasSheets=Array.isArray(d.sheets), hasJobs=Array.isArray(d.jobs);
+    var curS=(S.sheets||[]).length, curJ=(S.jobs||[]).length;
+    var newS=hasSheets?d.sheets.length:curS, newJ=hasJobs?d.jobs.length:curJ;
+    if(!confirm(t2('Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services ? Les photos des accords ne sont pas dans ce fichier.',
+        (S.quotes||[]).length,curS,curJ,nb,newS,newJ))){ try{input.value='';}catch(e){} return; }
     var prev=S;
     snapBackup('avant import');
     try{
-      S={version:2,settings:(d.settings&&typeof d.settings==='object')?d.settings:{},catalog:Array.isArray(d.catalog)?d.catalog:[],quotes:d.quotes,nextNo:Number(d.nextNo)||0};
+      S={version:2,settings:(d.settings&&typeof d.settings==='object')?d.settings:{},catalog:Array.isArray(d.catalog)?d.catalog:[],quotes:d.quotes,nextNo:Number(d.nextNo)||0,
+         sheets:hasSheets?d.sheets:(prev.sheets||[]), jobs:hasJobs?d.jobs:(prev.jobs||[])};
       migrate();
       if(!save()){ S=prev; save(); fail(t('Import annulé : le stockage du téléphone est plein')); return; }
       var back=null;
       try{ back=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ back=null; }
-      if(!back||!Array.isArray(back.quotes)||back.quotes.length!==nb){ S=prev; save(); fail(t('Import annulé : le fichier n\'a pas pu être enregistré')); return; }
+      if(!back||!Array.isArray(back.quotes)||back.quotes.length!==nb
+         ||(back.sheets||[]).length!==newS||(back.jobs||[]).length!==newJ){
+        S=prev; save(); fail(t('Import annulé : le fichier n\'a pas pu être enregistré')); return; }
       S=back;
       currentDoc=null; editing=null; editingDate=null; duplicating=false;
       renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
       form=newForm(); go('quotes');
-      toast(t2('%1 devis importés',nb));
+      renderSheets(); renderMoney(); moneyStrip();
+      toast(t2('%1 devis, %2 accords et %3 services restaurés',nb,(back.sheets||[]).length,(back.jobs||[]).length));
     }catch(e){
       S=prev; save();
       fail(t('Import annulé : fichier illisible'));
