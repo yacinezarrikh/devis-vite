@@ -1763,6 +1763,9 @@ function restoreBackupWith(b){
     if(!back||!Array.isArray(back.quotes)){ S=prev; save(); toast('Restauration annulée — rien n\'a été changé'); return; }
     S=back;
     currentDoc=null; editing=null; editingDate=null; duplicating=false;
+    var g=document.getElementById('langGate'); if(g) g.classList.add('hide');
+    LANG=(S.settings&&S.settings.lang==='ar')?'ar':'fr';
+    if(typeof applyLang==='function') applyLang();
     form=newForm(); renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls(); go('quotes');
     toast(t2('Copie restaurée : %1 devis',S.quotes.length));
   }catch(e){
@@ -3388,6 +3391,9 @@ function importData(input){
       S=back;
       currentDoc=null; editing=null; editingDate=null; duplicating=false;
       renderCatalogPicker(); renderProd(); renderLines(); fillSettings(); renderQuotes(); syncFormControls();
+      var g2=document.getElementById('langGate'); if(g2) g2.classList.add('hide');
+      LANG=(S.settings&&S.settings.lang==='ar')?'ar':'fr';
+      if(typeof applyLang==='function') applyLang();
       form=newForm(); go('quotes');
       renderSheets(); renderMoney(); moneyStrip();
       /* les photos des anciens accords n'ont plus de parent : on ne les laisse pas trainer */
