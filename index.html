@@ -1831,6 +1831,21 @@ function money(n){
 function todayISO(){var d=new Date();return d.toISOString().slice(0,10);}
 /* un numero (telephone, ICE) se lit toujours de gauche a droite, meme dans une phrase arabe */
 function isoNum(v){ return v?('\u2066'+String(v)+'\u2069'):''; }
+/* la ligne client « nom · telephone » : un nom latin doit se lire dans l'ordre, un nom arabe garde le sien */
+function clientVal(s){
+  var c=(s&&s.client)||{};
+  var nm=c.name||'—';
+  var ph=c.phone?(' · '+isoNum(c.phone)):'';
+  return {nm:nm, ph:ph, lat:/[A-Za-z]/.test(nm)&&!/[\u0600-\u06FF]/.test(nm)};
+}
+function clientValHTML(s){
+  var v=clientVal(s);
+  return v.lat?('<span dir="ltr" style="unicode-bidi:isolate">'+esc(v.nm)+v.ph+'</span>'):(esc(v.nm)+v.ph);
+}
+function clientValText(s){
+  var v=clientVal(s);
+  return v.lat?('\u2066'+v.nm+v.ph+'\u2069'):(v.nm+v.ph);
+}
 /* les dates : on ecrit et on lit toujours en jour/mois/annee, jamais selon la langue du telephone */
 function datePh(){ return LANG==='ar'?'نهار/شهر/عام':'jj/mm/aaaa'; }
 function dateBadMsg(){ return LANG==='ar'?'التاريخ ما مقروءش. كتبو بحال هكذا: 28/12/2026':'Date illisible. Écrivez-la comme ceci : 28/12/2026'; }
@@ -3623,7 +3638,7 @@ function sheetDelAt(k){ var s=(S.sheets||[])[k]; if(s) sheetDel(s.id); }
 function sheetDoc(s){
   var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length, co=S.settings||{};
   var rows=[];
-  rows.push([t('Client'),esc((s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''))]);
+  rows.push([t('Client'),clientValHTML(s)]);
   rows.push([t('Service'),esc(s.service||'—')]);
   rows.push([t('Prix convenu'),moneyHTML(s.price||0)]);
   if((s.extras||[]).length){
@@ -3665,7 +3680,7 @@ function sheetText(s){
   var st=PAY_STAGES[s.pay]||PAY_STAGES['4020'], n=st.length;
   var L=[];
   L.push('*'+t('Feuille d’accord')+' '+s.no+'*');
-  L.push(t('Client')+' : '+(s.client.name||'—')+(s.client.phone?' · '+isoNum(s.client.phone):''));
+  L.push(t('Client')+' : '+clientValText(s));
   L.push(t('Service')+' : '+(s.service||'—'));
   L.push(t('Prix convenu')+' : '+money(s.price||0));
   if((s.extras||[]).length){
