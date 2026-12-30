@@ -1025,6 +1025,7 @@ var LANG='fr';
 var AR_READY=true;
 var AR={};  /* dictionnaire arabe : clé = texte français exact */
 var AR={
+"%1 copies gardées": "%1 نسخة محفوظة",
 "Brouillon": "مسودة",
 "Brouillons": "مسودات",
 "Marquer envoyé": "بيّن كمُرسل",
@@ -1740,7 +1741,7 @@ function paintBackup(){
     if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
     var d=b.at?new Date(b.at):null;
     var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
-    el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0)+((b.count>1)?(' · '+(b.count)+' copies gardées'):'');
+    el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0)+((b.count>1)?(' · '+t2('%1 copies gardées',b.count)):'');
     if(btn) btn.classList.remove('hide');
   }).catch(function(){});
 }
