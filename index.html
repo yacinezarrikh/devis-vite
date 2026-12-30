@@ -1025,6 +1025,11 @@ var LANG='fr';
 var AR_READY=true;
 var AR={};  /* dictionnaire arabe : clé = texte français exact */
 var AR={
+"Sauvegarde téléchargée : %1 devis, %2 accords, %3 services, %4 photos (%5 Mo)": "تصدّرت النسخة: %1 ديڤي، %2 ورقة، %3 خدمة، %4 تصويرة (%5 ميغا)",
+"تحضير النسخة: %1 صورة…": "كنحضّر النسخة: %1 تصويرة…",
+"استرجاع %1 صورة…": "كنرجّع %1 تصويرة…",
+"%1 devis, %2 accords, %3 services et %4 photos restaurés": "ترجّعو %1 ديڤي، %2 ورقة، %3 خدمة و%4 تصويرة",
+"Fichier trop volumineux (120 Mo maximum)": "الملف كبير بزاف (الحد 120 ميغا)",
 "%1 copies gardées": "%1 نسخة محفوظة",
 "Brouillon": "مسودة",
 "Brouillons": "مسودات",
@@ -3349,20 +3354,38 @@ function backupObject(){
           settings:S.settings||{}, catalog:S.catalog||[], quotes:S.quotes||[], nextNo:S.nextNo||0,
           sheets:S.sheets||[], jobs:S.jobs||[]};
 }
+function photoIdsInUse(){
+  var ids=[];
+  (S.sheets||[]).forEach(function(sh){
+    (sh.stages||[]).forEach(function(st){ (st.photos||[]).forEach(function(p){ ids.push(p); }); });
+    (sh.extras||[]).forEach(function(ex){ (ex.photos||[]).forEach(function(p){ ids.push(p); }); });
+  });
+  return ids;
+}
 function exportData(){
   var b=backupObject();
-  var blob=new Blob([JSON.stringify(b,null,2)],{type:'application/json'});
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='devis-vite-'+todayISO()+'.json';
-  document.body.appendChild(a); a.click(); a.remove();
-  S.lastExportAt=new Date().toISOString(); save(); renderBackupNudge();
-  toast(t2('Sauvegarde téléchargée : %1 devis, %2 accords, %3 services',b.quotes.length,b.sheets.length,b.jobs.length));
+  var ids=photoIdsInUse();
+  if(ids.length) toast(t2('تحضير النسخة: %1 صورة…',ids.length));
+  Promise.all(ids.map(function(id){
+    return pget(id).then(function(r){ return (r&&r.data)?{id:r.id,w:r.w,h:r.h,size:r.size,data:r.data}:null; }).catch(function(){ return null; });
+  })).then(function(list){
+    b.photos=list.filter(Boolean);
+    var txt=JSON.stringify(b,null,2);
+    var mo=Math.round(txt.length/1048576*10)/10;
+    var blob=new Blob([txt],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='devis-vite-'+todayISO()+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },4000);
+    S.lastExportAt=new Date().toISOString(); save(); renderBackupNudge();
+    toast(t2('Sauvegarde téléchargée : %1 devis, %2 accords, %3 services, %4 photos (%5 Mo)',b.quotes.length,b.sheets.length,b.jobs.length,b.photos.length,mo));
+  }).catch(function(){ toast(t('L\'export a échoué. Réessayez.')); });
 }
 function importData(input){
   var f=input.files&&input.files[0]; if(!f) return;
   var fail=function(msg){ toast(msg); try{input.value='';}catch(e){} };
-  if(f.size>10*1024*1024){ fail(t('Fichier trop volumineux (10 Mo maximum)')); return; }
+  if(f.size>120*1024*1024){ fail(t('Fichier trop volumineux (120 Mo maximum)')); return; }
   var r=new FileReader();
   r.onerror=function(){ fail(t('Fichier illisible')); };
   r.onload=function(){
@@ -3375,8 +3398,13 @@ function importData(input){
     var hasSheets=Array.isArray(d.sheets), hasJobs=Array.isArray(d.jobs);
     var curS=(S.sheets||[]).length, curJ=(S.jobs||[]).length;
     var newS=hasSheets?d.sheets.length:curS, newJ=hasJobs?d.jobs.length:curJ;
-    if(!confirm(t2('Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services ? Les photos des accords ne sont pas dans ce fichier.',
-        (S.quotes||[]).length,curS,curJ,nb,newS,newJ))){ try{input.value='';}catch(e){} return; }
+    var nbPh=Array.isArray(d.photos)?d.photos.filter(function(x){return x&&x.id&&x.data;}).length:0;
+    var qmsg=nbPh
+      ? t2('Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services et %7 photos ?',
+           (S.quotes||[]).length,curS,curJ,nb,newS,newJ,nbPh)
+      : t2('Remplacer %1 devis, %2 accords et %3 services par ceux du fichier : %4 devis, %5 accords, %6 services ? Les photos des accords ne sont pas dans ce fichier.',
+           (S.quotes||[]).length,curS,curJ,nb,newS,newJ);
+    if(!confirm(qmsg)){ try{input.value='';}catch(e){} return; }
     var prev=S;
     snapBackup('avant import');
     try{
@@ -3405,7 +3433,17 @@ function importData(input){
         (sh.stages||[]).forEach(function(st){ (st.photos||[]).forEach(function(p){ if(!keepP[p]) pdel(p); }); });
         (sh.extras||[]).forEach(function(ex){ (ex.photos||[]).forEach(function(p){ if(!keepP[p]) pdel(p); }); });
       });
-      toast(t2('%1 devis, %2 accords et %3 services restaurés',nb,(back.sheets||[]).length,(back.jobs||[]).length));
+      if(nbPh){
+        toast(t2('استرجاع %1 صورة…',nbPh));
+        Promise.all(d.photos.filter(function(x){return x&&x.id&&x.data;}).map(function(r){
+          return pput({id:r.id,ts:Date.now(),w:r.w,h:r.h,size:r.size,data:r.data}).catch(function(){});
+        })).then(function(){
+          try{ renderStages(); renderExtras(); }catch(e){}
+          toast(t2('%1 devis, %2 accords, %3 services et %4 photos restaurés',nb,(back.sheets||[]).length,(back.jobs||[]).length,nbPh));
+        });
+      }else{
+        toast(t2('%1 devis, %2 accords et %3 services restaurés',nb,(back.sheets||[]).length,(back.jobs||[]).length));
+      }
     }catch(e){
       S=prev; save();
       fail(t('Import annulé : fichier illisible'));
