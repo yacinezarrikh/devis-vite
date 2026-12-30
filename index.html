@@ -1514,6 +1514,18 @@ function load(){
   migrate();
   LANG=(S.settings&&S.settings.lang==='ar')?'ar':'fr';
   save();
+  /* une ancienne copie rangee dans localStorage rejoint IndexedDB, une seule fois */
+  try{
+    var oldSnap=localStorage.getItem(BACKUP_KEY);
+    if(oldSnap){
+      var ob=JSON.parse(oldSnap);
+      if(ob&&ob.at&&ob.data&&Array.isArray(ob.data.quotes)){
+        snapPut({at:ob.at,why:ob.why||'ancienne copie',n:(ob.data.quotes||[]).length,ns:(ob.data.sheets||[]).length,nj:(ob.data.jobs||[]).length,data:JSON.stringify(ob.data)})
+          .then(function(){ return snapTrim(5); });
+      }
+      localStorage.removeItem(BACKUP_KEY);
+    }
+  }catch(e){}
   if((S.quotes||[]).length) snapBackup('ouverture');
 }
 /* v1 -> v2 : artisan/company split, client company, grouped lines. Nothing is dropped. */
@@ -1677,37 +1689,65 @@ function save(){
     return false;
   }
 }
+function snapPut(rec){
+  return pdbOpen().then(function(d){ return new Promise(function(ok,bad){
+    var tx=d.transaction('snaps','readwrite'); tx.objectStore('snaps').put(rec);
+    tx.oncomplete=function(){ ok(rec); }; tx.onerror=function(){ bad(tx.error); }; tx.onabort=function(){ bad(tx.error||new Error('abort')); };
+  }); });
+}
+function snapAll(){
+  return pdbOpen().then(function(d){ return new Promise(function(ok){
+    var out=[], tx=d.transaction('snaps','readonly'), q=tx.objectStore('snaps').openCursor();
+    q.onsuccess=function(e){ var c=e.target.result; if(c){ out.push(c.value); c.continue(); } else { out.sort(function(a,b){return b.at-a.at;}); ok(out); } };
+    q.onerror=function(){ ok(out); };
+  }); }).catch(function(){ return []; });
+}
+function snapDel(at){
+  return pdbOpen().then(function(d){ return new Promise(function(ok){
+    var tx=d.transaction('snaps','readwrite'); tx.objectStore('snaps').delete(at);
+    tx.oncomplete=function(){ ok(1); }; tx.onerror=function(){ ok(0); };
+  }); }).catch(function(){ return 0; });
+}
+function snapTrim(keep){
+  return snapAll().then(function(list){ return Promise.all(list.slice(keep).map(function(r){ return snapDel(r.at); })); });
+}
 function snapBackup(why){
   try{
     var json=JSON.stringify(S);
-    localStorage.setItem(BACKUP_KEY,'{"at":'+Date.now()+',"n":'+((S.quotes||[]).length)+',"why":"'+(why||'')+'","data":'+json+'}');
+    snapPut({at:Date.now(),why:why||'',n:(S.quotes||[]).length,ns:(S.sheets||[]).length,nj:(S.jobs||[]).length,data:json})
+      .then(function(){ return snapTrim(5); })
+      .then(function(){ paintBackup(); })
+      .catch(function(){});
   }catch(e){}
   paintBackup();
 }
 function backupInfo(){
-  var raw=null;
-  try{ raw=localStorage.getItem(BACKUP_KEY); }catch(e){ return null; }
-  if(!raw) return null;
-  try{
-    var b=JSON.parse(raw);
-    if(!b||typeof b!=='object'||!b.data||!Array.isArray(b.data.quotes)) return {bad:true,at:b&&b.at};
-    return {at:b.at,n:b.data.quotes.length,
-            ns:(b.data.sheets||[]).length, nj:(b.data.jobs||[]).length, data:b.data};
-  }catch(e){ return {bad:true}; }
+  return snapAll().then(function(list){
+    if(!list.length) return null;
+    var b=list[0];
+    try{
+      var data=JSON.parse(b.data);
+      if(!data||!Array.isArray(data.quotes)) return {bad:true,at:b.at};
+      return {at:b.at,n:data.quotes.length,ns:(data.sheets||[]).length,nj:(data.jobs||[]).length,count:list.length,why:b.why||'',data:data};
+    }catch(e){ return {bad:true}; }
+  });
 }
 function paintBackup(){
   var el=document.getElementById('backupInfo'), btn=document.getElementById('backupBtn');
   if(!el) return;
-  var b=backupInfo();
-  if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait à l\'ouverture de l\'app et avant chaque import ou effacement.'; if(btn) btn.classList.add('hide'); return; }
-  if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
-  var d=b.at?new Date(b.at):null;
-  var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
-  el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0);
-  if(btn) btn.classList.remove('hide');
+  backupInfo().then(function(b){
+    if(!b){ el.textContent='Aucune copie pour l\'instant. Elle se fait à l\'ouverture de l\'app et avant chaque import ou effacement.'; if(btn) btn.classList.add('hide'); return; }
+    if(b.bad){ el.textContent='La copie automatique est illisible. Vos données actuelles n\'ont pas été touchées.'; if(btn) btn.classList.add('hide'); return; }
+    var d=b.at?new Date(b.at):null;
+    var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
+    el.textContent=t2('Dernière copie : %1 · %2 devis, %3 accords, %4 services',when,b.n,b.ns||0,b.nj||0)+((b.count>1)?(' · '+(b.count)+' copies gardées'):'');
+    if(btn) btn.classList.remove('hide');
+  }).catch(function(){});
 }
 function restoreBackup(){
-  var b=backupInfo();
+  backupInfo().then(function(b){ restoreBackupWith(b); }).catch(function(){});
+}
+function restoreBackupWith(b){
   if(!b||b.bad){ paintBackup(); toast('Copie automatique illisible — rien n\'a été touché'); return; }
   var d=b.at?new Date(b.at):null;
   var when=d?(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')):'date inconnue';
@@ -3850,8 +3890,8 @@ function pdbOpen(){
     if(PDB) return ok(PDB);
     if(!window.indexedDB) return bad(new Error('idb'));
     var r;
-    try{ r=indexedDB.open('devis-vite-photos',1); }catch(e){ return bad(e); }
-    r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('p')) d.createObjectStore('p',{keyPath:'id'}); };
+    try{ r=indexedDB.open('devis-vite-photos',2); }catch(e){ return bad(e); }
+    r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('p')) d.createObjectStore('p',{keyPath:'id'}); if(!d.objectStoreNames.contains('snaps')) d.createObjectStore('snaps',{keyPath:'at'}); };
     r.onsuccess=function(){ PDB=r.result; ok(PDB); };
     r.onerror=function(){ bad(r.error||new Error('idb')); };
   });
