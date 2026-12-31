@@ -3834,7 +3834,7 @@ function quotePages(q){
     var y=M;
     /* en-tete */
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
-    line(t('Devis'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
+    line(rtl?'عرض الثمن':t('Devis'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
     line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),17,false,rtl?'right':'left',rtl?W-M:M,y+48);
     line(esc(q.no||'')+' · '+frDate(q.date)+' · '+t('Valable')+' '+frDate(q.valid||''),17,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=74; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=36;
@@ -3856,12 +3856,12 @@ function quotePages(q){
       if(rtl){ boxes.push({x0:cursor-wd,x1:cursor,a:c.a}); cursor-=wd; }
       else { boxes.push({x0:cursor,x1:cursor+wd,a:c.a}); cursor+=wd; }
     });
-    function cell(k,txt,px,bold,color){
+    function cell(k,txt,px,bold,color,dir){
       var b=boxes[k], pad=10;
       var xx=b.a==='right'?b.x1-pad:(b.a==='center'?(b.x0+b.x1)/2:b.x0+pad);
       var al=b.a==='right'?'right':(b.a==='center'?'center':'left');
       if(color){ x.fillStyle=color; }
-      line(txt,px,bold,al,xx,y+16);
+      line(txt,px,bold,al,xx,y+16,dir);
       x.fillStyle='#12211c';
     }
     x.fillStyle='#f1f4f2'; x.fillRect(M,y,CW,34); x.fillStyle='#12211c';
@@ -3874,9 +3874,9 @@ function quotePages(q){
       var rh=Math.max(34,dl.length*20+14);
       dl.forEach(function(ln,ix){ cell(0,ln,15,false); if(ix<dl.length-1) y+=20; });
       var ySave=y;
-      cell(1,String(qty).replace('.',','),15,false);
-      cell(2,money(pu),15,false);
-      cell(3,money(qty*pu),15,true);
+      cell(1,String(qty).replace('.',',')+(l.unit?' '+l.unit:''),15,false);
+      cell(2,money(pu),15,false,null,'ltr');
+      cell(3,money(qty*pu),15,true,null,'ltr');
       y=ySave+rh-20;
       x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y+10); x.lineTo(W-M,y+10); x.stroke(); x.strokeStyle='#12211c';
       y+=18;
@@ -3888,10 +3888,10 @@ function quotePages(q){
       rows.push([t('Sous-total'),money(T.ht)]);
       if(T.disc) rows.push([t('Remise'),'-'+money(T.disc)]);
       if((q.tvaOn!==false)&&T.tva) rows.push([t('TVA')+' '+tvaRateOf(q)+'%',money(T.tva)]);
-      rows.forEach(function(r){ line(r[0],17,false,rtl?'right':'left',rtl?W-M-300:M+300,y+18); line(r[1],17,false,rtl?'left':'right',rtl?M+300:W-M-300,y+18); y+=28; });
+      rows.forEach(function(r){ line(r[0],17,false,rtl?'right':'left',rtl?W-M-300:M+300,y+18); line(r[1],17,false,rtl?'left':'right',rtl?M+300:W-M-300,y+18,'ltr'); y+=28; });
       y+=6; x.beginPath(); x.lineWidth=2; x.moveTo(rtl?W-M-300:M+300,y); x.lineTo(rtl?W-M:M+300,y); x.stroke(); y+=30;
-      line(t('Total à payer'),22,true,rtl?'right':'left',rtl?W-M-300:M+300,y);
-      line(money(T.ttc),22,true,rtl?'left':'right',rtl?M+300:W-M-300,y);
+      line(rtl?'المجموع مع الضريبة':t('Total à payer'),22,true,rtl?'right':'left',rtl?W-M-300:M+300,y);
+      line(money(T.ttc),22,true,rtl?'left':'right',rtl?M+300:W-M-300,y,'ltr');
       y+=40;
       var cond=(q.cond||conditionsText(q)||'').trim();
       if(cond){
