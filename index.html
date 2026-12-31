@@ -3827,7 +3827,7 @@ function quotePages(q){
   function dirOfGlobal(txt){ var m=String(txt||'').match(/[A-Za-z\u0600-\u06FF]/); return (m&&/[A-Za-z]/.test(m[0]))?'ltr':'rtl'; }
   var measured=lines.map(function(l){ var dl=descLines(l.desc); return {l:l, dl:dl, h:Math.max(34,dl.length*20+14)}; });
   var chunks=[], curChunk=[], used=0;
-  var headRoom=380, footRoom=120, totalsRoom=260;
+  var headRoom=420, footRoom=110, totalsRoom=380;
   measured.forEach(function(m){
     var cap=H-headRoom-footRoom-(curChunk.length?0:totalsRoom);
     if(curChunk.length&&used+m.h>cap){ chunks.push(curChunk); curChunk=[]; used=0; }
