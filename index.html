@@ -851,6 +851,7 @@ textarea.in{resize:vertical;min-height:96px;line-height:1.5}
   <div class="noprint" style="max-width:820px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" onclick="closeDoc()">← Retour</button>
     <button class="btn hide" id="editBtn" onclick="editCurrent()">Modifier</button>
+    <button class="btn primary hide" id="quotePdfBtn" onclick="quoteSharePDF()">PDF + WhatsApp</button>
     <button class="btn primary hide" id="sheetPdfBtn" onclick="sheetSharePDF()">PDF + WhatsApp</button>
     <button class="btn primary hide" id="stagePdfBtn" onclick="stageSharePDF()">وصل الإنجاز PDF</button>
     <button class="btn hide" id="sheetStgBtn" onclick="sheetStagesOpen()">Extras et étapes</button>
@@ -2925,6 +2926,7 @@ function paintSaveBtn(){
   b.textContent=editing?'Enregistrer les modifications':(duplicating?'Enregistrer la copie':'Enregistrer et suivre');
 }
 function renderDocTools(){
+  var qb=document.getElementById('quotePdfBtn'); if(qb) qb.classList.toggle('hide',!(currentDoc&&!currentSheet&&!currentStage&&!currentExtra));
   var pb=document.getElementById('sheetPdfBtn'); if(pb) pb.classList.add('hide');
   var sp=document.getElementById('stagePdfBtn'); if(sp) sp.classList.add('hide');
   var xp=document.getElementById('extraPdfBtn'); if(xp) xp.classList.add('hide');
@@ -3802,6 +3804,130 @@ function sheetFromQuote(id){
   document.getElementById('shFormCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 /* ---------- PDF : la feuille dessinee puis emballee en PDF, partagee telle quelle ---------- */
+
+/* ---------- le devis en PDF, pour WhatsApp ---------- */
+function quotePages(q){
+  var W=1240,H=1754,M=84,CW=W-2*M;
+  var rtl=(LANG==='ar');
+  var co=S.settings||{};
+  var T=totals(q);
+  var lines=(q.lines||[]).filter(function(l){ return String(l.desc||'').trim()||(Number(l.qty)||0)>0||(Number(l.price)||0)>0; });
+  var perPage=16, chunks=[], i;
+  for(i=0;i<lines.length;i+=perPage) chunks.push(lines.slice(i,i+perPage));
+  if(!chunks.length) chunks=[[]];
+  var pages=[];
+  chunks.forEach(function(part,pi){
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var x=cv.getContext('2d');
+    x.fillStyle='#ffffff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#12211c'; x.strokeStyle='#12211c';
+    function setFont(px,bold,dir){ x.font=(bold?'700 ':'400 ')+px+'px "Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",sans-serif'; x.direction=dir||(rtl?'rtl':'ltr'); }
+    function dirOf(txt){ var m=String(txt||'').match(/[A-Za-z\u0600-\u06FF]/); return (m&&/[A-Za-z]/.test(m[0]))?'ltr':'rtl'; }
+    function wrap(txt,px,bold,maxW,dir){
+      setFont(px,bold,dir);
+      var words=String(txt||'').split(/\s+/), out=[], cur='';
+      words.forEach(function(w){ var test=cur?cur+' '+w:w; if(x.measureText(test).width>maxW&&cur){ out.push(cur); cur=w; } else cur=test; });
+      if(cur) out.push(cur);
+      return out;
+    }
+    function line(txt,px,bold,align,xx,yy,dir){ setFont(px,bold,dir); x.textAlign=align; x.fillText(txt,xx,yy); }
+    var y=M;
+    /* en-tete */
+    line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
+    line(t('Devis'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
+    line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),17,false,rtl?'right':'left',rtl?W-M:M,y+48);
+    line(esc(q.no||'')+' · '+frDate(q.date)+' · '+t('Valable')+' '+frDate(q.valid||''),17,false,rtl?'left':'right',rtl?M:W-M,y+48);
+    y+=74; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=36;
+    /* client */
+    line(t('Devis établi pour'),15,false,rtl?'right':'left',rtl?W-M:M,y);
+    y+=26;
+    line((q.client&&q.client.name)||'—',22,true,rtl?'right':'left',rtl?W-M:M,y);
+    y+=24;
+    var csub=[(q.client&&q.client.company)||'',(q.client&&q.client.address)||'',isoNum((q.client&&q.client.phone)||'')].filter(Boolean).join(' · ');
+    if(csub){ line(csub,16,false,rtl?'right':'left',rtl?W-M:M,y); y+=24; }
+    y+=18;
+    /* tableau */
+    var cols=rtl
+      ? [{w:.46,a:'right'},{w:.14,a:'center'},{w:.20,a:'left'},{w:.22,a:'left'}]
+      : [{w:.46,a:'left'},{w:.14,a:'center'},{w:.20,a:'right'},{w:.22,a:'right'}];
+    var boxes=[], cursor=rtl?W-M:M;
+    cols.forEach(function(c){
+      var wd=CW*c.w;
+      if(rtl){ boxes.push({x0:cursor-wd,x1:cursor,a:c.a}); cursor-=wd; }
+      else { boxes.push({x0:cursor,x1:cursor+wd,a:c.a}); cursor+=wd; }
+    });
+    function cell(k,txt,px,bold,color){
+      var b=boxes[k], pad=10;
+      var xx=b.a==='right'?b.x1-pad:(b.a==='center'?(b.x0+b.x1)/2:b.x0+pad);
+      var al=b.a==='right'?'right':(b.a==='center'?'center':'left');
+      if(color){ x.fillStyle=color; }
+      line(txt,px,bold,al,xx,y+16);
+      x.fillStyle='#12211c';
+    }
+    x.fillStyle='#f1f4f2'; x.fillRect(M,y,CW,34); x.fillStyle='#12211c';
+    cell(0,t('Désignation'),15,true); cell(1,t('Qté'),15,true); cell(2,t('P.U.'),15,true); cell(3,t('Total'),15,true);
+    y+=34;
+    part.forEach(function(l){
+      var desc=String(l.desc||''), qty=Number(l.qty)||0, pu=Number(l.price)||0;
+      var dl=wrap(desc,15,false,boxes[0].x1-boxes[0].x0-20,rtl?'rtl':(dirOf(desc)==='ltr'?'ltr':'rtl'));
+      if(dl.length>2) dl=dl.slice(0,2);
+      var rh=Math.max(34,dl.length*20+14);
+      dl.forEach(function(ln,ix){ cell(0,ln,15,false); if(ix<dl.length-1) y+=20; });
+      var ySave=y;
+      cell(1,String(qty).replace('.',','),15,false);
+      cell(2,money(pu),15,false);
+      cell(3,money(qty*pu),15,true);
+      y=ySave+rh-20;
+      x.beginPath(); x.lineWidth=1; x.strokeStyle='#e3e6e4'; x.moveTo(M,y+10); x.lineTo(W-M,y+10); x.stroke(); x.strokeStyle='#12211c';
+      y+=18;
+    });
+    y+=12;
+    /* totaux : seulement sur la derniere page */
+    if(pi===chunks.length-1){
+      var rows=[];
+      rows.push([t('Sous-total'),money(T.ht)]);
+      if(T.disc) rows.push([t('Remise'),'-'+money(T.disc)]);
+      if((q.tvaOn!==false)&&T.tva) rows.push([t('TVA')+' '+tvaRateOf(q)+'%',money(T.tva)]);
+      rows.forEach(function(r){ line(r[0],17,false,rtl?'right':'left',rtl?W-M-300:M+300,y+18); line(r[1],17,false,rtl?'left':'right',rtl?M+300:W-M-300,y+18); y+=28; });
+      y+=6; x.beginPath(); x.lineWidth=2; x.moveTo(rtl?W-M-300:M+300,y); x.lineTo(rtl?W-M:M+300,y); x.stroke(); y+=30;
+      line(t('Total à payer'),22,true,rtl?'right':'left',rtl?W-M-300:M+300,y);
+      line(money(T.ttc),22,true,rtl?'left':'right',rtl?M+300:W-M-300,y);
+      y+=40;
+      var cond=(q.cond||conditionsText(q)||'').trim();
+      if(cond){
+        var cl=wrap(cond,15,false,CW,rtl?'rtl':(dirOf(cond)==='ltr'?'ltr':'rtl'));
+        cl.slice(0,6).forEach(function(ln){ line(ln,15,false,rtl?'right':'left',rtl?W-M:M,y); y+=22; });
+      }
+    }
+    /* pied */
+    line(t('Devis gratuit, sans engagement.')+' · '+frDate(todayISO()),14,false,rtl?'right':'left',rtl?W-M:M,H-M);
+    if(pi<chunks.length-1) line((pi+1)+' / '+chunks.length,14,false,rtl?'left':'right',rtl?M:W-M,H-M);
+    pages.push(cv);
+  });
+  return pages;
+}
+function quotePDFBlob(q){
+  return new Promise(function(ok,bad){
+    try{
+      var pages=quotePages(q).map(function(cv){ return {b64:cv.toDataURL('image/jpeg',0.92).split(',')[1],w:cv.width,h:cv.height}; });
+      ok(new Blob([pdfFromJpegs(pages)],{type:'application/pdf'}));
+    }catch(e){ bad(e); }
+  });
+}
+function quoteSharePDF(){
+  var q=currentDoc||buildQuote();
+  var name='devis-'+(q.no||todayISO())+'.pdf';
+  quotePDFBlob(q).then(function(blob){
+    var file=null; try{ file=new File([blob],name,{type:'application/pdf'}); }catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],text:t('Devis')+' '+(q.no||'')}).catch(function(){});
+    }else{
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast(t('PDF enregistré — joignez-le à WhatsApp'));
+    }
+  }).catch(function(){ toast(t('PDF impossible. Réessayez.')); });
+}
 function sheetCanvas(s){
   return new Promise(function(done){
     var W=1240,H=1754,M=84;
