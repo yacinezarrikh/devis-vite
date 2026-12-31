@@ -1719,15 +1719,31 @@ function snapDel(at){
 function snapTrim(keep){
   return snapAll().then(function(list){ return Promise.all(list.slice(keep).map(function(r){ return snapDel(r.at); })); });
 }
+/* une copie par jour a l'ouverture : sinon ouvrir l'app cinq fois le matin
+   efface les cinq copies, et il ne reste plus rien d'hier. Les copies prises
+   avant un import, un effacement ou une restauration passent toujours. */
+function sameDay(a,b){
+  var x=new Date(a), y=new Date(b);
+  return x.getFullYear()===y.getFullYear() && x.getMonth()===y.getMonth() && x.getDate()===y.getDate();
+}
 function snapBackup(why){
-  try{
-    var json=JSON.stringify(S);
-    snapPut({at:Date.now(),why:why||'',n:(S.quotes||[]).length,ns:(S.sheets||[]).length,nj:(S.jobs||[]).length,data:json})
-      .then(function(){ return snapTrim(5); })
-      .then(function(){ paintBackup(); })
-      .catch(function(){});
-  }catch(e){}
-  paintBackup();
+  var auto=(why||'')==='ouverture';
+  var write=function(){
+    try{
+      var json=JSON.stringify(S);
+      snapPut({at:Date.now(),why:why||'',n:(S.quotes||[]).length,ns:(S.sheets||[]).length,nj:(S.jobs||[]).length,data:json})
+        .then(function(){ return snapTrim(5); })
+        .then(function(){ paintBackup(); })
+        .catch(function(){});
+    }catch(e){}
+    paintBackup();
+  };
+  if(!auto){ write(); return; }
+  snapAll().then(function(list){
+    var top=list[0];
+    if(top&&top.at&&sameDay(top.at,Date.now())){ paintBackup(); return; }
+    write();
+  }).catch(function(){ write(); });
 }
 function backupInfo(){
   return snapAll().then(function(list){
