@@ -3874,7 +3874,7 @@ function quotePages(q){
       var rh=Math.max(34,dl.length*20+14);
       dl.forEach(function(ln,ix){ cell(0,ln,15,false); if(ix<dl.length-1) y+=20; });
       var ySave=y;
-      cell(1,String(qty).replace('.',',')+(l.unit?' '+l.unit:''),15,false);
+      cell(1,String(qty).replace('.',',')+(l.unit?' '+l.unit:''),15,false,null,'ltr');
       cell(2,money(pu),15,false,null,'ltr');
       cell(3,money(qty*pu),15,true,null,'ltr');
       y=ySave+rh-20;
@@ -3887,7 +3887,7 @@ function quotePages(q){
       var rows=[];
       rows.push([t('Sous-total'),money(T.ht)]);
       if(T.disc) rows.push([t('Remise'),'-'+money(T.disc)]);
-      if((q.tvaOn!==false)&&T.tva) rows.push([t('TVA')+' '+tvaRateOf(q)+'%',money(T.tva)]);
+      if((q.tvaOn!==false)&&T.tva) rows.push([t('TVA')+' \u2066'+tvaRateOf(q)+'%\u2069',money(T.tva)]);
       rows.forEach(function(r){ line(r[0],17,false,rtl?'right':'left',rtl?W-M-300:M+300,y+18); line(r[1],17,false,rtl?'left':'right',rtl?M+300:W-M-300,y+18,'ltr'); y+=28; });
       y+=6; x.beginPath(); x.lineWidth=2; x.moveTo(rtl?W-M-300:M+300,y); x.lineTo(rtl?W-M:M+300,y); x.stroke(); y+=30;
       line(rtl?'المجموع مع الضريبة':t('Total à payer'),22,true,rtl?'right':'left',rtl?W-M-300:M+300,y);
