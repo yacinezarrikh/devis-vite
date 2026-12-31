@@ -3812,8 +3812,28 @@ function quotePages(q){
   var co=S.settings||{};
   var T=totals(q);
   var lines=(q.lines||[]).filter(function(l){ return String(l.desc||'').trim()||(Number(l.qty)||0)>0||(Number(l.price)||0)>0; });
-  var perPage=16, chunks=[], i;
-  for(i=0;i<lines.length;i+=perPage) chunks.push(lines.slice(i,i+perPage));
+  /* on mesure chaque description avant de paginer : aucune ligne n'est jamais coupee */
+  var meas=document.createElement('canvas').getContext('2d');
+  meas.font='400 15px "Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",sans-serif';
+  var descW=CW*0.46-20;
+  function descLines(txt){
+    var t=String(txt||'');
+    meas.direction=rtl?'rtl':(dirOfGlobal(t)==='ltr'?'ltr':'rtl');
+    var words=t.split(/\s+/), out=[], cur='';
+    words.forEach(function(w){ var test=cur?cur+' '+w:w; if(meas.measureText(test).width>descW&&cur){ out.push(cur); cur=w; } else cur=test; });
+    if(cur) out.push(cur);
+    return out.length?out:[''];
+  }
+  function dirOfGlobal(txt){ var m=String(txt||'').match(/[A-Za-z\u0600-\u06FF]/); return (m&&/[A-Za-z]/.test(m[0]))?'ltr':'rtl'; }
+  var measured=lines.map(function(l){ var dl=descLines(l.desc); return {l:l, dl:dl, h:Math.max(34,dl.length*20+14)}; });
+  var chunks=[], curChunk=[], used=0;
+  var headRoom=380, footRoom=120, totalsRoom=260;
+  measured.forEach(function(m){
+    var cap=H-headRoom-footRoom-(curChunk.length?0:totalsRoom);
+    if(curChunk.length&&used+m.h>cap){ chunks.push(curChunk); curChunk=[]; used=0; }
+    curChunk.push(m); used+=m.h;
+  });
+  if(curChunk.length) chunks.push(curChunk);
   if(!chunks.length) chunks=[[]];
   var pages=[];
   chunks.forEach(function(part,pi){
@@ -3868,11 +3888,9 @@ function quotePages(q){
     x.fillStyle='#f1f4f2'; x.fillRect(M,y,CW,34); x.fillStyle='#12211c';
     cell(0,t('Désignation'),15,true); cell(1,t('Qté'),15,true); cell(2,t('P.U.'),15,true); cell(3,t('Total'),15,true);
     y+=34;
-    part.forEach(function(l){
-      var desc=String(l.desc||''), qty=Number(l.qty)||0, pu=Number(l.price)||0;
-      var dl=wrap(desc,15,false,boxes[0].x1-boxes[0].x0-20,rtl?'rtl':(dirOf(desc)==='ltr'?'ltr':'rtl'));
-      if(dl.length>2) dl=dl.slice(0,2);
-      var rh=Math.max(34,dl.length*20+14);
+    part.forEach(function(item){
+      var l=item.l, dl=item.dl, qty=Number(l.qty)||0, pu=Number(l.price)||0;
+      var rh=item.h;
       dl.forEach(function(ln,ix){ cell(0,ln,15,false); if(ix<dl.length-1) y+=20; });
       var ySave=y;
       cell(1,String(qty).replace('.',',')+(l.unit?' '+l.unit:''),15,false,null,'ltr');
