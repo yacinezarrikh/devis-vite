@@ -3836,7 +3836,8 @@ function quotePages(q){
     line(co.company||t('Votre entreprise'),30,true,rtl?'right':'left',rtl?W-M:M,y+18);
     line(rtl?'عرض الثمن':t('Devis'),30,true,rtl?'left':'right',rtl?M:W-M,y+18);
     line([isoNum(co.phone),co.address].filter(Boolean).join(' · '),17,false,rtl?'right':'left',rtl?W-M:M,y+48);
-    line(esc(q.no||'')+' · '+frDate(q.date)+' · '+t('Valable')+' '+frDate(q.valid||''),17,false,rtl?'left':'right',rtl?M:W-M,y+48);
+    var meta=isoNum(q.no||'')+' · '+isoNum(frDate(q.date))+' · '+t('Valable')+' '+isoNum(frDate(q.valid||''));
+    line(rtl?('\u2066'+meta+'\u2069'):meta,17,false,rtl?'left':'right',rtl?M:W-M,y+48);
     y+=74; x.beginPath(); x.lineWidth=3; x.moveTo(M,y); x.lineTo(W-M,y); x.stroke(); y+=36;
     /* client */
     line(t('Devis établi pour'),15,false,rtl?'right':'left',rtl?W-M:M,y);
