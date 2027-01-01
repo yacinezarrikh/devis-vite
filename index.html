@@ -3286,6 +3286,14 @@ function mark(id,st){
      s'il faut encore appuyer sur un bouton pour le voir, il ne le verra pas */
   var made=null;
   if(st==='gagne'){ try{ made=moneyEnsureForQuote(q); }catch(e){} }
+  /* une fausse manip sur « gagné » ne doit pas laisser une dette fantome :
+     si rien n'a ete encaisse, le service disparait avec l'acceptation */
+  if(st!=='gagne'){
+    try{
+      var jj=jobByQuote(q.id);
+      if(jj && !(jj.pays||[]).length){ S.jobs=(S.jobs||[]).filter(function(x){ return x.id!==jj.id; }); }
+    }catch(e){}
+  }
   save(); renderQuotes();
   if(typeof renderMoney==='function'){ try{ renderMoney(); }catch(e){} }
   if(typeof moneyStrip==='function'){ try{ moneyStrip(); }catch(e){} }
