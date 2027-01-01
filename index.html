@@ -1373,7 +1373,7 @@ Object.assign(AR,{
  "%1 devis importés": "تم استيراد %1 عرضاً",
  "Devis %1 enregistré — suivi activé": "العرض %1 مسجّل — المتابعة مفعّلة",
  "Copie %1 enregistrée — suivi activé": "نسخة %1 مسجّلة — المتابعة مفعّلة",
- "Marqué gagné 🎉": "تم وسمه مكسوباً 🎉",
+ "Marqué gagné 🎉": "تم وسمه مكسوباً 🎉", "ajouté à Argent : %1": "تزاد ف الفلوس: %1",
  "Marqué perdu": "تم وسمه خاسراً",
  "Enregistré — à vérifier : %1": "تم التسجيل — تحقّق من: %1",
  "Réglages enregistrés": "تم تسجيل الإعدادات",
@@ -3279,7 +3279,19 @@ function markSent(q){
 }
 function sentNow(id){ var q=byId(id); if(!q) return; markSent(q); toast(t('Devis marqué envoyé — suivi activé')); }
 function viewQuote(id){ var q=byId(id); if(!q) return; currentDoc=q; document.getElementById('docNudge').classList.add('hide'); document.getElementById('docBody').innerHTML=docHTML(q); translateDom(document.getElementById('docBody')); renderDocTools(); translateDom(document.getElementById('docSheet')); document.getElementById('saveBtn').classList.add('hide'); document.getElementById('editBtn').classList.remove('hide'); document.getElementById('docSheet').classList.remove('hide'); }
-function mark(id,st){ var q=byId(id); if(!q) return; q.status=st; q.decidedAt=todayISO(); save(); renderQuotes(); toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu')); }
+function mark(id,st){
+  var q=byId(id); if(!q) return;
+  q.status=st; q.decidedAt=todayISO();
+  /* un devis accepte, c'est de l'argent qui doit apparaitre tout seul dans Argent :
+     s'il faut encore appuyer sur un bouton pour le voir, il ne le verra pas */
+  var made=null;
+  if(st==='gagne'){ try{ made=moneyEnsureForQuote(q); }catch(e){} }
+  save(); renderQuotes();
+  if(typeof renderMoney==='function'){ try{ renderMoney(); }catch(e){} }
+  if(typeof moneyStrip==='function'){ try{ moneyStrip(); }catch(e){} }
+  if(made) toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu')+' · '+t2('ajouté à Argent : %1',money(jobDue(made))));
+  else toast(t(st==='gagne'?'Marqué gagné 🎉':'Marqué perdu'));
+}
 function reopenQuote(id){ var q=byId(id); if(!q) return; q.status='envoye'; q.decidedAt=''; save(); renderQuotes(); }
 function delQuote(id){ var q=byId(id); if(!q) return; if(!confirm(t2('Supprimer le devis %1 ?',q.no))) return; S.quotes=S.quotes.filter(function(x){return x.id!==id;}); save(); renderQuotes(); }
 function relance(id){
@@ -5021,18 +5033,27 @@ function moneyTotals(){
   var ad=(S.sheets||[]).reduce(function(a,x){ return a+sheetDue(x); },0);
   return {jobs:jd,sheets:ad,total:jd+ad};
 }
-/* un devis accepte devient un service, avec son acompte propose */
+/* le service d'un devis accepte : cree une fois, jamais deux.
+   La date est celle de l'acceptation, pas celle du jour ou on y pense :
+   les jours de retard se comptent a partir du oui du client */
+function moneyEnsureForQuote(q){
+  if(!q||!q.id) return null;
+  var ex=jobByQuote(q.id); if(ex) return ex;
+  var tot=Math.round(totals(q).ttc*100)/100;
+  var first=(q.lines||[]).filter(function(l){ return l.desc; })[0];
+  var j={id:uid(),no:jobNo(),date:(q.decidedAt||todayISO()),
+         client:{name:(q.client&&q.client.name)||'',phone:(q.client&&q.client.phone)||''},
+         title:(first&&first.desc)||t('Service'),amount:tot,quoteId:q.id,quoteNo:q.no||'',pays:[],status:'encours'};
+  jobs().push(j); return j;
+}
+/* l'ancien bouton reste : les devis acceptes avant ce changement en ont besoin */
 function jobFromQuote(qid){
   var q=byId(qid); if(!q) return;
   var ex=jobByQuote(qid);
   if(ex){ go('money'); toast(t2('Ce devis a déjà son service : %1',ex.no)); return; }
-  var tot=Math.round(totals(q).ttc*100)/100;
   var pct=(q.pay==='acompte')?40:((q.pay==='etapes')?30:0);
-  var first=(q.lines||[]).filter(function(l){ return l.desc; })[0];
-  var j={id:uid(),no:jobNo(),date:todayISO(),
-         client:{name:(q.client&&q.client.name)||'',phone:(q.client&&q.client.phone)||''},
-         title:(first&&first.desc)||t('Service'),amount:tot,quoteId:qid,quoteNo:q.no||'',pays:[],status:'encours'};
-  jobs().push(j); save(); renderQuotes(); go('money'); renderMoney();
+  var j=moneyEnsureForQuote(q);
+  save(); renderQuotes(); go('money'); renderMoney();
   if(pct>0){
     var dep=Math.round(j.amount*pct/100*100)/100;
     if(confirm(t2('Le devis prévoit un acompte de %1. L’as-tu reçu ?',money(dep)))) jobPay(j.id,dep);
